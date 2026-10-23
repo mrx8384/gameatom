@@ -1,0 +1,108 @@
+/**
+ * Playable ATOM characters. Looks follow the official character sheets in
+ * /public/atom-world/references/characters/{boy,girl}/.
+ *
+ * `model` is null while only the TEMPORARY procedural model exists. When the final rigged GLB is
+ * ready, drop it in /public/atom-world/models/ and set `model` — nothing else has to change.
+ */
+export type CharacterId = "boy" | "girl";
+
+/** Animation states the controller drives. GLB clip names are mapped onto these. */
+export type AnimState = "idle" | "walk" | "run" | "jump" | "fall" | "turn" | "stairs" | "interact";
+
+export interface CharacterLook {
+  skin: string;
+  hair: string;
+  hairStyle: "short-messy" | "long-wavy";
+  jacket: string;
+  jacketAccent: string;
+  hoodie: string;
+  shirt: string;
+  pants: string;
+  pantsAccent: string;
+  shoe: string;
+  shoeAccent: string;
+  sole: string;
+  headphones: string;
+  headphonesAccent: string;
+  /** Colour of the ATOM logo printed on the clothes. */
+  logo: string;
+  hairClips?: string;
+}
+
+export interface CharacterDef {
+  id: CharacterId;
+  name: string;
+  tagline: string;
+  /** Brand accent used by the UI (selector lights, HUD). */
+  accent: string;
+  reference: string;
+  look: CharacterLook;
+  model: null | {
+    url: string;
+    /** Height the model should be scaled to, in metres. */
+    height: number;
+    /** Clip name in the GLB for every state (missing states fall back to idle/walk). */
+    clips: Partial<Record<AnimState, string>>;
+  };
+}
+
+export const characters: Record<CharacterId, CharacterDef> = {
+  boy: {
+    id: "boy",
+    name: "پسر اتم",
+    tagline: "مشکی و سبز نئونی",
+    accent: "#7CFC2A",
+    reference: "/atom-world/references/characters/boy/boy-character-sheet.png",
+    look: {
+      skin: "#f1c3a0",
+      hair: "#17120f",
+      hairStyle: "short-messy",
+      jacket: "#141517",
+      jacketAccent: "#7CFC2A",
+      hoodie: "#1b1c1f",
+      shirt: "#101113",
+      pants: "#131416",
+      pantsAccent: "#7CFC2A",
+      shoe: "#121214",
+      shoeAccent: "#7CFC2A",
+      sole: "#f4f4f4",
+      headphones: "#0d0d0e",
+      headphonesAccent: "#7CFC2A",
+      logo: "#7CFC2A",
+    },
+    model: null,
+  },
+  girl: {
+    id: "girl",
+    name: "دختر اتم",
+    tagline: "سفید و صورتی",
+    accent: "#FF5FA8",
+    reference: "/atom-world/references/characters/girl/girl-character-sheet.png",
+    look: {
+      skin: "#f3c6a6",
+      hair: "#3b2318",
+      hairStyle: "long-wavy",
+      jacket: "#f3eff0",
+      jacketAccent: "#ff86bf",
+      hoodie: "#ff8cc4",
+      shirt: "#f7f5f5",
+      pants: "#efebea",
+      pantsAccent: "#ff86bf",
+      shoe: "#f6f3f3",
+      shoeAccent: "#ff6fb0",
+      sole: "#ffffff",
+      headphones: "#141214",
+      headphonesAccent: "#ff6fb0",
+      logo: "#ff4fa0",
+      hairClips: "#ff7fb8",
+    },
+    model: null,
+  },
+};
+
+export const characterIds = Object.keys(characters) as CharacterId[];
+
+export function isCharacterId(v: unknown): v is CharacterId {
+  return v === "boy" || v === "girl";
+}

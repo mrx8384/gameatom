@@ -1,0 +1,14 @@
+/* Minimal globals for this stand-alone repo. The main site has its own (Tailwind) globals. */
+:root {
+  --brand-green: #00c96b;
+  --brand-cream: #faf9f3;
+  --brand-yellow: #ffdf00;
+  --brand-black: #111111;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+  font-family: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  background: var(--brand-cream);
+  color: var(--brand-black);
+}

@@ -1,0 +1,55 @@
+/**
+ * Machines / attractions shown in the 3D world.
+ *
+ * This is the single source of truth for what the info panel shows. 3D components only reference a
+ * machine by `id`. `price` stays null until the club records a real tariff on the site — the UI
+ * then says the tariff is not registered yet (never show invented prices).
+ */
+export interface MachineInfo {
+  id: string;
+  name: string;
+  /** Prompt shown when the player is close enough to interact. */
+  prompt: string;
+  emoji: string;
+  description: string;
+  /** Real photos of the machine in the club (paths under /public). */
+  photos: { src: string; alt: string }[];
+  /** Real tariff text from the site, or null when not registered. */
+  price: string | null;
+  /** Future mini-game hook (e.g. the construction-machines game). */
+  miniGame: string | null;
+}
+
+export const machines = {
+  "air-hockey": {
+    id: "air-hockey",
+    name: "ایرهاکی",
+    prompt: "🏒 مشاهده بازی ایرهاکی",
+    emoji: "🏒",
+    description:
+      "میزهای ایرهاکی طبقهٔ همکف مجموعه با سطح بادی سفید، نورپردازی LED دور میز و تابلوی امتیاز روی کمان وسط. بازی دونفره است: هر بازیکن با دستهٔ خود دیسک را به سمت دروازهٔ حریف می‌زند.",
+    photos: [
+      { src: "/atom-world/references/ground-floor/air-hockey-left-wall.jpg", alt: "میزهای ایرهاکی کنار دیوار نقاشی‌شده" },
+      { src: "/atom-world/references/ground-floor/hall-overview.jpg", alt: "نمای کلی سالن طبقهٔ همکف" },
+    ],
+    price: null,
+    miniGame: null,
+  },
+  "construction-machines": {
+    id: "construction-machines",
+    name: "دنیای ماشین‌آلات راه‌سازی",
+    prompt: "🚜 معرفی بازی ماشین‌آلات راه‌سازی",
+    emoji: "🚜",
+    description:
+      "محوطهٔ خاکی با بیل‌های مکانیکی و کامیون‌های کنترلی کوچک. (این بخش در فاز دوم و پس از تأیید محل دقیق آن در ساختمان، به نقشه اضافه می‌شود.)",
+    photos: [{ src: "/atom-world/references/construction-zone/construction-zone.jpg", alt: "محوطهٔ ماشین‌آلات راه‌سازی" }],
+    price: null,
+    miniGame: "construction-excavator",
+  },
+} satisfies Record<string, MachineInfo>;
+
+export type MachineId = keyof typeof machines;
+
+export function getMachine(id: string): MachineInfo | undefined {
+  return (machines as Record<string, MachineInfo>)[id];
+}

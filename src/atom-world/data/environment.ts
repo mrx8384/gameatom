@@ -1,0 +1,228 @@
+/**
+ * Ground-floor layout of ATOM GAME CLUB, in metres.
+ *
+ * ⚠️ TEMPORARY LAYOUT. No floor plan exists yet: every size and position below is estimated from the
+ * reference photos in /public/atom-world/references (see docs/ASSETS.md for which photo each item
+ * comes from). Replace these numbers once a measured plan is available — the 3D scene, colliders and
+ * mini-map are all generated from this file.
+ *
+ * Axes: looking from the entrance into the hall, +x is to the right, -z is "inwards", y is up.
+ * The glass entrance façade is at z = +HALL.halfLength, the back wall at z = -HALL.halfLength.
+ */
+
+export type Vec3 = [number, number, number];
+
+export interface Box {
+  min: Vec3;
+  max: Vec3;
+  /** Collision category. */
+  tag: "wall" | "glass" | "furniture" | "machine" | "stairs" | "barrier" | "slab";
+  /** Whether the third-person camera is pushed in by this box (default true). */
+  camera?: boolean;
+}
+
+export const HALL = {
+  width: 9,
+  halfWidth: 4.5,
+  length: 26,
+  halfLength: 13,
+  height: 5.6,
+  wallThickness: 0.3,
+  /** Light marble-look cladding on the lower part of the walls. */
+  wainscot: 1.5,
+  /** ATOM GAME CLUB branding strip just above the cladding. */
+  stripHeight: 0.26,
+} as const;
+
+/** Upper floor (mezzanine) over the back part of the hall. Walkable in phase 2. */
+export const MEZZANINE = { zBack: -HALL.halfLength, zFront: -4.0, top: 2.9, thickness: 0.3 } as const;
+
+/** Open-riser black staircase along the right wall, rising towards the back. */
+export const STAIRS = {
+  xMin: 3.35,
+  xMax: HALL.halfWidth,
+  /** z of the front edge of the first step. */
+  zStart: 0.2,
+  steps: 15,
+  run: 0.28,
+  tread: 0.06,
+  get rise() {
+    return MEZZANINE.top / this.steps;
+  },
+} as const;
+
+export interface PlacedItem {
+  id: string;
+  x: number;
+  z: number;
+  /** Rotation around y, radians. */
+  rotY?: number;
+}
+
+/** Air-hockey tables: long side faces the hall entrance (as in the photos). */
+export const AIR_HOCKEY_TABLES: PlacedItem[] = [
+  { id: "air-hockey-1", x: -1.3, z: 5.2 },
+  { id: "air-hockey-2", x: -1.3, z: 0.6 },
+  { id: "air-hockey-3", x: -1.3, z: -3.2 },
+];
+export const AIR_HOCKEY_SIZE = { x: 2.3, z: 1.25, height: 0.8 } as const;
+
+/** White & gold lounge by the entrance, under the lamppost mural. */
+export const LOUNGE = {
+  sofa: { x: -4.0, z: 9.5, length: 2.2, depth: 0.9 },
+  armchair: { x: -4.0, z: 7.65, width: 0.85, depth: 0.85 },
+  table: { x: -2.75, z: 8.6, radius: 0.4 },
+} as const;
+
+/** Shop counter with the ATOM badge (right side, in front of the stairs). */
+export const COUNTER = { xMin: 2.9, xMax: 3.5, zMin: 1.2, zMax: 5.0, height: 1.05 } as const;
+export const SHELF = { xMin: 4.1, xMax: HALL.halfWidth, zMin: 2.4, zMax: 4.9, height: 2.0 } as const;
+export const FRIDGE = { xMin: 3.85, xMax: HALL.halfWidth, zMin: 1.35, zMax: 2.1, height: 1.95 } as const;
+
+/** Kids' carpet beside / under the staircase and the small desk under the stairs. */
+export const KIDS_CARPET = { xMin: 1.5, xMax: 3.3, zMin: -3.8, zMax: -0.5 } as const;
+export const UNDER_STAIR_DESK = { xMin: 3.55, xMax: 4.4, zMin: -3.6, zMax: -2.6, height: 0.75 } as const;
+
+/** Wooden folding table + chair near the front right. */
+export const FOLDING_TABLE = { x: 3.2, z: 7.6, size: 0.8 } as const;
+
+/** Dark pilasters (columns) projecting from the side walls. */
+export const PILASTERS: { side: "left" | "right"; z: number }[] = [
+  { side: "left", z: 7.65 },
+  { side: "left", z: 3.15 },
+  { side: "right", z: 7.65 },
+  { side: "right", z: -4.3 },
+];
+export const PILASTER_SIZE = { depth: 0.3, width: 0.5 } as const;
+
+/** Potted plants inside the glass façade (seen in the photos next to the windows). */
+export const PLANTS: { x: number; z: number }[] = [
+  { x: -4.05, z: 12.45 },
+  { x: 4.05, z: 12.45 },
+];
+
+/** Glass door position in the façade (left side, next to the lounge). */
+export const ENTRANCE_DOOR = { xMin: -3.2, xMax: -1.5 } as const;
+
+/** Wall paintings on the left wall, in order from the entrance inwards (textures under /atom-world/textures). */
+export interface Mural {
+  id: string;
+  texture: string;
+  /** Centre along the wall (z), width along z, vertical range. */
+  z: number;
+  width: number;
+  yMin: number;
+  yMax: number;
+  source: string;
+}
+export const MURALS: Mural[] = [
+  {
+    id: "lamppost-man",
+    texture: "/atom-world/textures/mural-lamppost-man.jpg",
+    z: 9.95,
+    width: 3.9,
+    yMin: 1.78,
+    yMax: 5.58,
+    source: "entrance/entrance-glass-white-sofas.jpg",
+  },
+  {
+    id: "batman-joker",
+    texture: "/atom-world/textures/mural-batman-joker.jpg",
+    z: 5.35,
+    width: 3.8,
+    yMin: 1.78,
+    yMax: 5.58,
+    source: "entrance/entrance-glass-white-sofas.jpg",
+  },
+  {
+    id: "woman-lamp",
+    texture: "/atom-world/textures/mural-woman-lamp.jpg",
+    z: -1.1,
+    width: 5.7,
+    yMin: 2.0,
+    yMax: 4.12,
+    source: "ground-floor/air-hockey-left-wall.jpg",
+  },
+];
+export const CLOCK = { z: 2.3, y: 4.3 } as const;
+
+/** Just inside the glass door, far enough from the façade for the camera to sit behind the player. */
+export const SPAWN = { x: 0.6, z: 8.4, heading: Math.PI } as const;
+
+/** Interactables: one entry per physical machine, all pointing at a machine id in data/machines.ts. */
+export const INTERACTABLES = AIR_HOCKEY_TABLES.map((t) => ({
+  id: t.id,
+  machineId: "air-hockey" as const,
+  position: [t.x, 0.9, t.z] as Vec3,
+  radius: 2.1,
+}));
+
+function box(min: Vec3, max: Vec3, tag: Box["tag"], camera = true): Box {
+  return { min, max, tag, camera };
+}
+
+/** All static colliders of the ground floor. */
+export function buildGroundFloorColliders(): Box[] {
+  const { halfWidth: hw, halfLength: hl, height: h, wallThickness: t } = HALL;
+  const out: Box[] = [
+    // Shell
+    box([-hw - t, 0, -hl - t], [-hw, h, hl + t], "wall"),
+    box([hw, 0, -hl - t], [hw + t, h, hl + t], "wall"),
+    box([-hw, 0, -hl - t], [hw, h, -hl], "wall"),
+    box([-hw, 0, hl], [hw, h, hl + t], "glass"),
+    // Ceiling and mezzanine slab (camera only; the character never reaches them in phase 1)
+    box([-hw, h, -hl], [hw, h + t, hl], "slab"),
+    box([-hw, MEZZANINE.top - MEZZANINE.thickness, MEZZANINE.zBack], [hw, MEZZANINE.top, MEZZANINE.zFront], "slab"),
+  ];
+
+  for (const p of PILASTERS) {
+    const x0 = p.side === "left" ? -hw : hw - PILASTER_SIZE.depth;
+    out.push(box([x0, 0, p.z - PILASTER_SIZE.width / 2], [x0 + PILASTER_SIZE.depth, h, p.z + PILASTER_SIZE.width / 2], "wall"));
+  }
+
+  for (const tb of AIR_HOCKEY_TABLES) {
+    const sx = AIR_HOCKEY_SIZE.x / 2;
+    const sz = AIR_HOCKEY_SIZE.z / 2;
+    out.push(box([tb.x - sx, 0, tb.z - sz], [tb.x + sx, AIR_HOCKEY_SIZE.height, tb.z + sz], "machine", false));
+  }
+
+  const { sofa, armchair, table } = LOUNGE;
+  out.push(
+    box([sofa.x - sofa.depth / 2, 0, sofa.z - sofa.length / 2], [sofa.x + sofa.depth / 2, 0.95, sofa.z + sofa.length / 2], "furniture", false),
+    box([armchair.x - armchair.depth / 2, 0, armchair.z - armchair.width / 2], [armchair.x + armchair.depth / 2, 0.95, armchair.z + armchair.width / 2], "furniture", false),
+    box([table.x - table.radius, 0, table.z - table.radius], [table.x + table.radius, 0.45, table.z + table.radius], "furniture", false),
+    box([COUNTER.xMin, 0, COUNTER.zMin], [COUNTER.xMax, COUNTER.height, COUNTER.zMax], "furniture", false),
+    box([SHELF.xMin, 0, SHELF.zMin], [SHELF.xMax, SHELF.height, SHELF.zMax], "furniture", false),
+    box([FRIDGE.xMin, 0, FRIDGE.zMin], [FRIDGE.xMax, FRIDGE.height, FRIDGE.zMax], "furniture", false),
+    box([UNDER_STAIR_DESK.xMin, 0, UNDER_STAIR_DESK.zMin], [UNDER_STAIR_DESK.xMax, UNDER_STAIR_DESK.height, UNDER_STAIR_DESK.zMax], "furniture", false),
+    box(
+      [FOLDING_TABLE.x - FOLDING_TABLE.size / 2, 0, FOLDING_TABLE.z - FOLDING_TABLE.size / 2],
+      [FOLDING_TABLE.x + FOLDING_TABLE.size / 2, 0.75, FOLDING_TABLE.z + FOLDING_TABLE.size / 2],
+      "furniture",
+      false,
+    ),
+  );
+
+  for (const pl of PLANTS) out.push(box([pl.x - 0.3, 0, pl.z - 0.3], [pl.x + 0.3, 1.2, pl.z + 0.3], "furniture", false));
+
+  out.push(...buildStairColliders());
+  // Phase 1: the upper floor is not built yet, so a barrier closes the bottom of the stairs.
+  out.push(box([STAIRS.xMin - 0.05, 0, STAIRS.zStart], [STAIRS.xMax, 1.1, STAIRS.zStart + 0.35], "barrier", false));
+  return out;
+}
+
+/** Each tread is its own box, so the step-up logic of the character controller can climb them. */
+export function buildStairColliders(): Box[] {
+  const out: Box[] = [];
+  const rise = STAIRS.rise;
+  for (let i = 0; i < STAIRS.steps; i++) {
+    const top = (i + 1) * rise;
+    const zFront = STAIRS.zStart - i * STAIRS.run;
+    const zBack = zFront - STAIRS.run;
+    // Tread (camera ignores it so the view does not jump while climbing)
+    out.push(box([STAIRS.xMin, top - STAIRS.tread, zBack], [STAIRS.xMax, top, zFront], "stairs", false));
+    // Railing on the open (hall) side
+    out.push(box([STAIRS.xMin - 0.04, top, zBack], [STAIRS.xMin + 0.02, top + 0.95, zFront], "stairs", false));
+  }
+  return out;
+}

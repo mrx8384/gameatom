@@ -1,0 +1,116 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { CharacterId } from "./data/characters";
+import type { QualityLevel } from "./systems/QualityManager";
+
+/** UI state shared between the 3D scene and the HTML overlay. */
+export interface WorldState {
+  phase: "select" | "play";
+  character: CharacterId;
+  quality: QualityLevel;
+  /** Interactable the player is standing next to. */
+  nearby: { id: string; machineId: string } | null;
+  /** Machine whose info panel is open. */
+  panel: { id: string; machineId: string } | null;
+  menuOpen: boolean;
+  mapOpen: boolean;
+  helpOpen: boolean;
+  /** Last loading progress of the scene, 0..1. */
+  ready: boolean;
+}
+
+type Listener = () => void;
+
+export function createStore<T extends object>(initial: T) {
+  let state = initial;
+  const listeners = new Set<Listener>();
+  return {
+    get: () => state,
+    set(patch: Partial<T> | ((s: T) => Partial<T>)) {
+      const p = typeof patch === "function" ? patch(state) : patch;
+      let changed = false;
+      for (const k in p) {
+        if (!Object.is(state[k], p[k])) {
+          changed = true;
+          break;
+        }
+      }
+      if (!changed) return;
+      state = { ...state, ...p };
+      listeners.forEach((l) => l());
+    },
+    subscribe(l: Listener) {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
+  };
+}
+
+export const worldStore = createStore<WorldState>({
+  phase: "select",
+  character: "boy",
+  quality: "medium",
+  nearby: null,
+  panel: null,
+  menuOpen: false,
+  mapOpen: false,
+  helpOpen: false,
+  ready: false,
+});
+
+export function useWorld<S>(selector: (s: WorldState) => S): S {
+  return useSyncExternalStore(
+    worldStore.subscribe,
+    () => selector(worldStore.get()),
+    () => selector(worldStore.get()),
+  );
+}
+
+/** True while an overlay owns the input (menus, info panel). */
+export function inputBlocked(s: WorldState = worldStore.get()) {
+  return s.menuOpen || s.mapOpen || s.panel !== null;
+}
+
+/** Player pose for the mini-map; written by the controller (not reactive, read on an interval). */
+export const playerPose = { x: 0, z: 0, heading: 0, floor: 0 };
+
+const STORAGE = { character: "atom-world:character", quality: "atom-world:quality" } as const;
+
+export function loadPref(key: keyof typeof STORAGE): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE[key]);
+  } catch {
+    return null;
+  }
+}
+
+export function savePref(key: keyof typeof STORAGE, value: string) {
+  try {
+    window.localStorage.setItem(STORAGE[key], value);
+  } catch {
+    /* private mode: preference is just not remembered */
+  }
+}
+
+const HELP_KEY = "atom-world:help-seen";
+
+export function hasSeenHelp() {
+  try {
+    return window.localStorage.getItem(HELP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function closeHelp() {
+  try {
+    window.localStorage.setItem(HELP_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+  worldStore.set({ helpOpen: false });
+}
+

@@ -1,0 +1,63 @@
+"use client";
+
+import Link from "next/link";
+import { SITE_URL } from "../config";
+import { savePref, useWorld, worldStore } from "../store";
+import { QUALITY_LEVELS, QUALITY_PRESETS } from "../systems/QualityManager";
+import styles from "../styles/atomWorld.module.css";
+import { ControlsGuide } from "./GameHUD";
+
+/** Pause menu (Esc / ☰): resume, graphics quality, controls, change character, back to site. */
+export function GameMenu() {
+  const open = useWorld((s) => s.menuOpen);
+  const quality = useWorld((s) => s.quality);
+  if (!open) return null;
+  const close = () => worldStore.set({ menuOpen: false });
+
+  return (
+    <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
+      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-menu-title" style={{ maxWidth: 420 }}>
+        <div className={styles.panelHead}>
+          <h2 id="aw-menu-title" className={styles.panelTitle}>
+            منو
+          </h2>
+          <button type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="بستن" onClick={close}>
+            ✕
+          </button>
+        </div>
+        <div className={styles.menuList}>
+          <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={close} autoFocus>
+            ▶ ادامهٔ بازی
+          </button>
+          <div className={styles.sectionLabel}>کیفیت گرافیک</div>
+          <div className={styles.seg} role="group" aria-label="کیفیت گرافیک">
+            {QUALITY_LEVELS.map((q) => (
+              <button
+                key={q}
+                type="button"
+                aria-pressed={quality === q}
+                onClick={() => {
+                  savePref("quality", q);
+                  worldStore.set({ quality: q });
+                }}
+              >
+                {QUALITY_PRESETS[q].label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.sectionLabel}>راهنمای کنترل</div>
+          <div style={{ fontSize: "0.85rem", lineHeight: 1.9 }}>
+            <ControlsGuide />
+          </div>
+          <div className={styles.sectionLabel} />
+          <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, phase: "select" })}>
+            👤 تغییر شخصیت
+          </button>
+          <Link className={styles.btn} href={SITE_URL}>
+            ↩ بازگشت به سایت اصلی
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

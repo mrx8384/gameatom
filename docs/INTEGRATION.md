@@ -1,0 +1,24 @@
+# Merging ATOM World into the main site (mrx8384/gamenetsite)
+
+The module was built in this repo (`mrx8384/gameatom`) with the **same stack** as the main site
+(Next.js 16.4 App Router, React 19.3, TypeScript strict, Vazirmatn, RTL, same CSP rules) so it can be
+copied without changing existing pages. Nothing in the main site was modified.
+
+## Steps
+
+1. Copy into the site:
+   - `src/atom-world/` → `src/atom-world/` (self-contained module; CSS modules only, no Tailwind dependency)
+   - `src/app/atom-world/page.tsx` → `src/app/(public)/atom-world/page.tsx` **or** `src/app/atom-world/page.tsx`
+     (outside `(public)` is recommended: full-screen page without the site header/footer)
+   - `public/atom-world/` → `public/atom-world/`
+2. Add dependencies (reason: 3D rendering):
+   `pnpm add three@0.186.1 @react-three/fiber@9.8.2 && pnpm add -D @types/three@0.186`
+3. Add the entry button on the homepage hero: `integration/gamenetsite-hero-button.patch`
+   (`git apply` in the site repo) — adds «🎮 ورود به دنیای سه‌بعدی اتم» next to the two existing buttons,
+   using the site's own `<Button variant="outline">`.
+4. CSP: no change needed (`worker-src 'self' blob:` is already allowed; nothing loads from other origins).
+5. `NEXT_PUBLIC_ATOM_SITE_URL` is optional (defaults to `/`).
+6. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/smoke.mjs`.
+
+`cacheComponents` (site) is compatible: the page is a static server component that loads the game
+on the client only (`next/dynamic` with `ssr: false`).

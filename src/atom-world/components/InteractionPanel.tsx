@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { getMachine } from "../data/machines";
+import { useWorld, worldStore } from "../store";
+import styles from "../styles/atomWorld.module.css";
+
+/** Machine info window: name, real photos, description, tariff (only if registered), close. */
+export function InteractionPanel() {
+  const panel = useWorld((s) => s.panel);
+  if (!panel) return null;
+  return <PanelBody key={panel.id} machineId={panel.machineId} />;
+}
+
+function PanelBody({ machineId }: { machineId: string }) {
+  const m = getMachine(machineId);
+  const [photo, setPhoto] = useState(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => closeRef.current?.focus(), []);
+  if (!m) return null;
+  const close = () => worldStore.set({ panel: null });
+
+  return (
+    <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
+      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-machine-title">
+        <div className={styles.panelHead}>
+          <div>
+            <h2 id="aw-machine-title" className={styles.panelTitle}>
+              {m.emoji} {m.name}
+            </h2>
+            <div className={styles.panelSub}>ATOM GAME CLUB</div>
+          </div>
+          <button ref={closeRef} type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="بستن" onClick={close}>
+            ✕
+          </button>
+        </div>
+        {m.photos.length > 0 && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.photo} src={m.photos[photo].src} alt={m.photos[photo].alt} />
+            {m.photos.length > 1 && (
+              <div className={styles.thumbs}>
+                {m.photos.map((p, i) => (
+                  <button key={p.src} type="button" className={styles.thumb} aria-pressed={i === photo} aria-label={p.alt} onClick={() => setPhoto(i)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.src} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        <p className={styles.desc}>{m.description}</p>
+        <div className={styles.price}>
+          <span>تعرفه</span>
+          {m.price ? <strong>{m.price}</strong> : <span>تعرفهٔ این بازی هنوز در سایت ثبت نشده است. برای اطلاع از تعرفه با مجموعه تماس بگیرید.</span>}
+        </div>
+        <div className={styles.panelActions}>
+          <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={close}>
+            بازگشت به بازی
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,81 @@
+# ATOM World — reference files & 3D asset inventory
+
+Everything here is served from this origin (`/public/atom-world`), no CDN.
+
+## 1. Reference photos in the project
+
+| Path (under `public/atom-world/references/`) | Shows | Used for |
+|---|---|---|
+| `characters/boy/boy-character-sheet.png` | Official boy character sheet (front/side/back, expressions, details) | Colours & features of the temporary boy model; selector card |
+| `characters/girl/girl-character-sheet.png` | Official girl character sheet | Colours & features of the temporary girl model; selector card |
+| `entrance/entrance-glass-white-sofas.jpg` | Glass door from inside, white & gold sofas, lamppost-man and Batman/Joker murals | Lounge, façade, mural textures |
+| `ground-floor/hall-overview.jpg` | Whole ground-floor hall towards the back: Joker, air hockey, mezzanine with net, stairs, ATOM counter | Overall layout, counter, mezzanine, info-panel photo |
+| `ground-floor/air-hockey-left-wall.jpg` | Air-hockey row along the painted left wall, glass façade | Air-hockey model, side graphics texture, woman-lamp mural, info-panel photo |
+| `ground-floor/staircase.jpg` | Black open-riser stairs, rods & handrail, cladding + ATOM strip, kids' carpet, desk under the stairs | Staircase, kids' corner |
+| `upper-floor/foot-pool-field-and-mural.jpg` | Upper floor: big floor-pool field with orange-lit pockets, billiard/dice/cards mural | Phase 2 |
+| `upper-floor/footballs-tables-gray-sofa.jpg` | Upper floor: two "FOOTBALLS" cage tables with red seats & scoreboard, grey sofa | Phase 2 |
+| `construction-zone/construction-zone.jpg` | Construction-machines sand pit, excavator mural, RC excavators & trucks | Phase 2 (location in the building still unknown) |
+
+No photo exists yet of the **building from the street** (entrance steps, signboard, pots) — `references/entrance/` only has the inside view.
+
+## 2. Textures derived from the photos (TEMPORARY)
+
+Rectified with `scripts/extract-textures.sh` (perspective correction of a quad in the photo). They keep
+the real artwork, position and colours, but have photo noise, reflections and limited resolution.
+**Replace with the original print/artwork files** when the club can provide them.
+
+| `public/atom-world/textures/` | From |
+|---|---|
+| `mural-lamppost-man.jpg` | entrance-glass-white-sofas.jpg |
+| `mural-batman-joker.jpg` | entrance-glass-white-sofas.jpg |
+| `mural-woman-lamp.jpg` | air-hockey-left-wall.jpg |
+| `air-hockey-side-panel.jpg` | air-hockey-left-wall.jpg |
+
+Drawn in code (`src/atom-world/systems/textures.ts`): floor tiles, ceiling panels, marble-look
+cladding, wood panelling, **ATOM GAME CLUB branding strip (re-drawing — replace with the print file)**,
+counter "ATOM" lettering, clock, kids' carpet (generic pattern — the real one has licensed cartoon
+characters, which we do not copy), safety net. The round badge uses the official `/brand/atom-logo-256.png`.
+
+## 3. What is a temporary model right now
+
+| Item | Status |
+|---|---|
+| Boy & girl characters | **Temporary** procedural models (primitives + joints + procedural animation). Not the final characters. |
+| Air-hockey tables (×3) | Primitive model after the photos + rectified side graphic. Count/position estimated. |
+| Lounge (white & gold sofas, round table) | Primitive model after the photo. |
+| Counter, toy shelves, fridge, folding table, plants | Primitive models, positions estimated. |
+| Staircase | Built after the photo with real step colliders; closed by a barrier in phase 1. |
+| Mezzanine (upper floor) | Shell only (slab, railing, net). Interior = phase 2. |
+| Hall dimensions & layout | **Estimated from photos** (`src/atom-world/data/environment.ts`), mini-map marked «طرح موقت». |
+
+## 4. 3D files still needed
+
+Format: **GLB** (glTF 2.0 binary), Y-up, metres, model facing +Z, ≤ ~25k triangles per character,
+≤ 2048² textures (1024² preferred for mobile). Draco/Meshopt compression is fine (decoders will be self-hosted).
+
+| File (put in `public/atom-world/models/`) | Needs |
+|---|---|
+| `atom-boy.glb` | Rigged (humanoid skeleton), skinned, clips: `Idle`, `Walk`, `Run`, `Turn`, `Jump`, `Fall`, `Stairs` (up/down), `Interact` |
+| `atom-girl.glb` | Same rig and clip names as the boy |
+| `air-hockey.glb` | Optional: detailed table (the current one is primitive) |
+| `baroque-sofa.glb`, `baroque-armchair.glb` | Optional: white & gold sofas |
+| `basketball-machine.glb` / `footballs-table.glb` | Upper floor machines (phase 2) |
+| `excavator-rc.glb`, `dump-truck-rc.glb` | Construction zone (phase 2) |
+
+Then set `model` in `src/atom-world/data/characters.ts`:
+
+```ts
+model: { url: "/atom-world/models/atom-boy.glb", height: 1.55, clips: { idle: "Idle", walk: "Walk", run: "Run", turn: "Turn", jump: "Jump", fall: "Fall", stairs: "Stairs", interact: "Interact" } }
+```
+
+## 5. Information still needed for an accurate rebuild
+
+1. **Floor plan / measurements** of both floors (hall width & length, ceiling heights, mezzanine depth, stair position).
+2. **Photos from the street**: façade, entrance steps, signboard, flower pots (the game should start outside).
+3. **Where the construction-machines zone is** in the building (the back of the ground floor under the
+   mezzanine shows an excavator logo on a wood wall in `hall-overview.jpg`, but this is not confirmed — not placed).
+4. **Upper floor**: wide photos of every wall, the stair landing, the "basketball" area (the photos show
+   "FOOTBALLS" cage tables — please confirm what the basketball machines are), the yellow-lit dark field, grey sofas.
+5. The **number of air-hockey tables** (3 are visible across the photos) and their exact spots.
+6. Original **artwork files**: murals, ATOM branding strip, air-hockey graphics.
+7. **Tariffs / descriptions** of each game as registered on the site (none are shown until then).

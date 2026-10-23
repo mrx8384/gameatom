@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { SITE_URL } from "../config";
+import { characters } from "../data/characters";
+import { getMachine } from "../data/machines";
+import { closeHelp, useWorld, worldStore } from "../store";
+import styles from "../styles/atomWorld.module.css";
+
+const coarseQuery = "(pointer: coarse)";
+function useCoarsePointer() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(coarseQuery);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(coarseQuery).matches,
+    () => false,
+  );
+}
+
+/** Top bar (logo, character, floor, map/menu/back), interaction prompt and controls guide. */
+export function GameHUD() {
+  const character = useWorld((s) => s.character);
+  const nearby = useWorld((s) => s.nearby);
+  const panel = useWorld((s) => s.panel);
+  const menuOpen = useWorld((s) => s.menuOpen);
+  const helpOpen = useWorld((s) => s.helpOpen);
+  const touch = useCoarsePointer();
+  const machine = nearby ? getMachine(nearby.machineId) : undefined;
+  const c = characters[character];
+
+  return (
+    <div className={styles.hud}>
+      <div className={styles.topBar}>
+        <div className={styles.hudBrand}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/atom-logo-256.png" alt="ATOM GAME CLUB" />
+          <div>
+            <div className={styles.hudName} style={{ color: c.accent }}>
+              {c.name}
+            </div>
+            <div className={styles.hudFloor}>طبقهٔ همکف</div>
+          </div>
+        </div>
+        <div className={styles.hudButtons}>
+          <button type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="نقشه" title="نقشه" onClick={() => worldStore.set({ mapOpen: true })}>
+            🗺️
+          </button>
+          <button type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="منو" title="منو (Esc)" onClick={() => worldStore.set({ menuOpen: !menuOpen })}>
+            ☰
+          </button>
+          <Link className={styles.btn} href={SITE_URL} title="بازگشت به سایت">
+            <span aria-hidden>↩</span>
+            <span className={styles.hudBtnLabel}>بازگشت به سایت</span>
+          </Link>
+        </div>
+      </div>
+
+      {machine && !panel && !menuOpen && (
+        <button type="button" className={`${styles.prompt} ${touch ? styles.promptTouch : ""}`} onClick={() => worldStore.set({ panel: nearby })}>
+          {!touch && <span className={styles.key}>E</span>}
+          <span>{machine.prompt}</span>
+        </button>
+      )}
+
+      {helpOpen && !touch && (
+        <div className={styles.help} role="note">
+          <h3>راهنمای کنترل</h3>
+          <ControlsGuide />
+          <button type="button" className={`${styles.btn} ${styles.helpClose}`} onClick={closeHelp}>
+            متوجه شدم
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ControlsGuide() {
+  const rows: [string, string][] = [
+    ["W A S D", "حرکت"],
+    ["Shift", "دویدن"],
+    ["Space", "پریدن"],
+    ["E", "تعامل با دستگاه"],
+    ["ماوس", "کشیدن برای چرخاندن دوربین · چرخ برای زوم"],
+    ["Esc", "منو"],
+  ];
+  return (
+    <div>
+      {rows.map(([k, v]) => (
+        <div key={k} className={styles.helpRow}>
+          <span className={styles.key}>{k}</span>
+          <span>{v}</span>
+        </div>
+      ))}
+      <div className={styles.helpRow} style={{ marginTop: 6, color: "#a8ada9" }}>
+        موبایل: جوی‌استیک سمت چپ، کشیدن سمت راست برای دوربین، دو انگشت برای زوم
+      </div>
+    </div>
+  );
+}

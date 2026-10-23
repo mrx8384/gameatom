@@ -1,0 +1,197 @@
+"use client";
+
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type * as THREE from "three";
+import type { CharacterDef } from "../data/characters";
+import { inputBlocked, playerPose, worldStore } from "../store";
+import type { Body } from "../systems/CollisionSystem";
+import { useRuntimeRef } from "../systems/runtime";
+import { type AnimSource, CharacterModel } from "./CharacterModel";
+
+export const MOVE = {
+  walkSpeed: 2.6,
+  runSpeed: 5.4,
+  accel: 10,
+  gravity: 22,
+  jumpSpeed: 6.4,
+  radius: 0.28,
+  height: 1.65,
+  stepHeight: 0.33,
+  footRadius: 0.16,
+  turnSharpness: 12,
+} as const;
+
+/**
+ * Third-person character controller: camera-relative movement, walk/run, jump, gravity,
+ * wall collisions and step-up (stairs). Writes the pose for the camera, mini-map and HUD.
+ */
+export function CharacterController({ def, castShadow }: { def: CharacterDef; castShadow: boolean }) {
+  const rtRef = useRuntimeRef();
+  const group = useRef<THREE.Group>(null);
+  const shadowBlob = useRef<THREE.Mesh>(null);
+  const anim = useRef<AnimSource["current"]>({ state: "idle", phase: 0, speed: 0, turnRate: 0, interact: 0 });
+  const vel = useRef({ x: 0, z: 0 });
+  const interactT = useRef(0);
+  const airTime = useRef(0);
+  const body = useRef<Body | null>(null);
+
+  useFrame((_, delta) => {
+    const rt = rtRef.current;
+    const dt = Math.min(delta, 1 / 30);
+    const p = rt.player;
+    if (!body.current) body.current = { x: p.x, y: p.y, z: p.z, radius: MOVE.radius, height: MOVE.height, stepHeight: MOVE.stepHeight };
+    const inp = rt.input;
+    const blocked = inputBlocked();
+
+    // ── desired velocity (camera relative)
+    let mx = blocked ? 0 : inp.moveX;
+    let my = blocked ? 0 : inp.moveY;
+    const len = Math.hypot(mx, my);
+    if (len > 1) {
+      mx /= len;
+      my /= len;
+    }
+    const yaw = rt.camera.yaw;
+    const fx = -Math.sin(yaw);
+    const fz = -Math.cos(yaw);
+    const rx = Math.cos(yaw);
+    const rz = -Math.sin(yaw);
+    const speedMax = inp.run ? MOVE.runSpeed : MOVE.walkSpeed;
+    const tx = (rx * mx + fx * my) * speedMax;
+    const tz = (rz * mx + fz * my) * speedMax;
+    const k = 1 - Math.exp(-dt * (p.grounded ? MOVE.accel : MOVE.accel * 0.35));
+    vel.current.x += (tx - vel.current.x) * k;
+    vel.current.z += (tz - vel.current.z) * k;
+
+    // ── horizontal move in sub-steps + collision (runtime.player is authoritative, e.g. respawn)
+    const b = body.current;
+    b.x = p.x;
+    b.y = p.y;
+    b.z = p.z;
+    const dist = Math.hypot(vel.current.x, vel.current.z) * dt;
+    const steps = Math.max(1, Math.ceil(dist / 0.12));
+    const px = b.x;
+    const pz = b.z;
+    for (let i = 0; i < steps; i++) {
+      b.x += (vel.current.x * dt) / steps;
+      b.z += (vel.current.z * dt) / steps;
+      rt.world.resolve(b);
+    }
+    // keep velocity consistent with what actually happened (slide along walls)
+    if (dt > 0) {
+      vel.current.x = (b.x - px) / dt;
+      vel.current.z = (b.z - pz) / dt;
+    }
+
+    // ── vertical: jump, gravity, ground + step snapping
+    const wasGrounded = p.grounded;
+    if (inp.jump) {
+      inp.jump = false;
+      if (!blocked && (p.grounded || airTime.current < 0.12)) {
+        p.vy = MOVE.jumpSpeed;
+        p.grounded = false;
+        airTime.current = 1;
+      }
+    }
+    p.vy -= MOVE.gravity * dt;
+    const prevY = b.y;
+    b.y += p.vy * dt;
+    const ground = rt.world.groundHeight(b.x, b.z, MOVE.footRadius, Math.max(prevY, b.y), MOVE.stepHeight);
+    if (b.y <= ground) {
+      b.y = ground;
+      p.vy = 0;
+      p.grounded = true;
+    } else if (wasGrounded && p.vy <= 0 && b.y - ground <= MOVE.stepHeight + 0.02) {
+      // walking down a step: stay glued to the ground instead of "falling"
+      b.y = ground;
+      p.vy = 0;
+      p.grounded = true;
+    } else {
+      p.grounded = false;
+    }
+    airTime.current = p.grounded ? 0 : airTime.current + dt;
+
+    // ── facing
+    const hs = Math.hypot(vel.current.x, vel.current.z);
+    let turnRate = 0;
+    if (hs > 0.15 && Math.hypot(tx, tz) > 0.01) {
+      const want = Math.atan2(tx, tz);
+      let d = want - p.heading;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      const step = d * (1 - Math.exp(-dt * MOVE.turnSharpness));
+      p.heading += step;
+      turnRate = step / dt;
+    }
+
+    // ── interaction
+    if (inp.interact) {
+      inp.interact = false;
+      const s = worldStore.get();
+      if (!blocked && s.nearby) {
+        interactT.current = 0.001;
+        worldStore.set({ panel: s.nearby });
+      }
+    }
+    if (interactT.current > 0) {
+      interactT.current += dt / 0.9;
+      if (interactT.current >= 1) interactT.current = 0;
+    }
+
+    // ── animation state
+    const a = anim.current;
+    a.speed = hs;
+    a.turnRate = turnRate;
+    a.interact = interactT.current;
+    a.phase += dt * hs * (hs > 3.6 ? 2.35 : 3.1);
+    const onStairs = p.grounded && b.y > 0.02 && b.y < 2.95 && Math.abs(b.y - prevY) > 0.0001;
+    a.state = !p.grounded
+      ? p.vy > 0
+        ? "jump"
+        : "fall"
+      : interactT.current > 0
+        ? "interact"
+        : hs > 3.6
+          ? "run"
+          : hs > 0.25
+            ? onStairs
+              ? "stairs"
+              : "walk"
+            : Math.abs(turnRate) > 1.5
+              ? "turn"
+              : "idle";
+
+    p.x = b.x;
+    p.y = b.y;
+    p.z = b.z;
+    p.speed = hs;
+    playerPose.x = b.x;
+    playerPose.z = b.z;
+    playerPose.heading = p.heading;
+    playerPose.floor = b.y > 2.5 ? 1 : 0;
+
+    if (group.current) {
+      group.current.position.set(b.x, b.y, b.z);
+      group.current.rotation.y = p.heading;
+    }
+    if (shadowBlob.current) {
+      shadowBlob.current.position.set(b.x, ground + 0.012, b.z);
+      const s = Math.max(0.4, 1 - (b.y - ground) * 0.5);
+      shadowBlob.current.scale.setScalar(s);
+    }
+  });
+
+  return (
+    <>
+      <group ref={group}>
+        <CharacterModel def={def} anim={anim} castShadow={castShadow} />
+      </group>
+      {!castShadow && (
+        <mesh ref={shadowBlob} rotation-x={-Math.PI / 2} renderOrder={1}>
+          <circleGeometry args={[0.36, 24]} />
+          <meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} />
+        </mesh>
+      )}
+    </>
+  );
+}

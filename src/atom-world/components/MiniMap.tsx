@@ -1,0 +1,158 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  AIR_HOCKEY_SIZE,
+  AIR_HOCKEY_TABLES,
+  COUNTER,
+  ENTRANCE_DOOR,
+  FRIDGE,
+  HALL,
+  KIDS_CARPET,
+  LOUNGE,
+  MEZZANINE,
+  MURALS,
+  SHELF,
+  STAIRS,
+} from "../data/environment";
+import { playerPose, useWorld, worldStore } from "../store";
+import styles from "../styles/atomWorld.module.css";
+
+const PAD = 0.6;
+const VB = `${-HALL.halfWidth - PAD} ${-HALL.halfLength - PAD} ${HALL.width + PAD * 2} ${HALL.length + PAD * 2}`;
+
+/** Small always-on map (tap to enlarge). Generated from data/environment.ts — a TEMPORARY plan. */
+export function MiniMap() {
+  const mapOpen = useWorld((s) => s.mapOpen);
+  return (
+    <>
+      <button type="button" className={styles.minimap} onClick={() => worldStore.set({ mapOpen: true })} aria-label="باز کردن نقشهٔ بزرگ">
+        <div className={styles.mapLabel}>
+          <span>طبقهٔ همکف</span>
+          <span className={styles.mapTemp}>طرح موقت</span>
+        </div>
+        <FloorPlan window={12} />
+      </button>
+      {mapOpen && <BigMap />}
+    </>
+  );
+}
+
+/** Viewbox of `size` metres along z, centred on the player and clamped to the hall. */
+function windowBox(z: number, size: number) {
+  const top = Math.min(Math.max(z - size / 2, -HALL.halfLength - PAD), HALL.halfLength + PAD - size);
+  return `${-HALL.halfWidth - PAD} ${top} ${HALL.width + PAD * 2} ${size}`;
+}
+
+function BigMap() {
+  const close = () => worldStore.set({ mapOpen: false });
+  return (
+    <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
+      <section className={`${styles.panel} ${styles.bigMap}`} role="dialog" aria-modal="true" aria-labelledby="aw-map-title" style={{ maxWidth: 440 }}>
+        <div className={styles.panelHead}>
+          <div>
+            <h2 id="aw-map-title" className={styles.panelTitle}>
+              نقشهٔ مجموعه — طبقهٔ همکف
+            </h2>
+            <div className={styles.panelSub}>
+              <span className={styles.tempBadge}>طرح موقت</span> ابعاد و جانمایی از روی عکس‌ها تخمین زده شده؛ نقشهٔ دقیق ساختمان هنوز دریافت نشده است.
+            </div>
+          </div>
+          <button type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="بستن" onClick={close} autoFocus>
+            ✕
+          </button>
+        </div>
+        <FloorPlan labels />
+        <div className={styles.legend}>
+          <span style={{ "--c": "#39ff88" } as React.CSSProperties}>شما</span>
+          <span style={{ "--c": "#2f80ff" } as React.CSSProperties}>ایرهاکی (قابل تعامل)</span>
+          <span style={{ "--c": "#8b8f94" } as React.CSSProperties}>راه‌پله</span>
+          <span style={{ "--c": "#ffdf00" } as React.CSSProperties}>نقاشی دیواری</span>
+          <span style={{ "--c": "#5b5f66" } as React.CSSProperties}>طبقهٔ دوم (فاز دوم)</span>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function FloorPlan({ labels = false, window: win }: { labels?: boolean; window?: number }) {
+  const [pose, setPose] = useState({ x: playerPose.x, z: playerPose.z, heading: playerPose.heading });
+  const raf = useRef(0);
+  useEffect(() => {
+    let last = 0;
+    const tick = (t: number) => {
+      if (t - last > 100) {
+        last = t;
+        setPose({ x: playerPose.x, z: playerPose.z, heading: playerPose.heading });
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, []);
+  const nearbyId = useWorld((s) => s.nearby?.id);
+  const hw = HALL.halfWidth;
+  const hl = HALL.halfLength;
+  const deg = ((Math.PI - pose.heading) * 180) / Math.PI;
+  const rect = (x0: number, z0: number, x1: number, z1: number) => ({ x: x0, y: z0, width: x1 - x0, height: z1 - z0 });
+
+  return (
+    <svg viewBox={win ? windowBox(pose.z, win) : VB} role="img" aria-label="نقشهٔ طبقهٔ همکف و موقعیت شما">
+      <rect x={-hw} y={-hl} width={HALL.width} height={HALL.length} fill="#e9e9e6" stroke="#f6f7f5" strokeWidth={0.25} rx={0.2} />
+      {/* mezzanine (upper floor) */}
+      <rect {...rect(-hw, MEZZANINE.zBack, hw, MEZZANINE.zFront)} fill="#5b5f66" opacity={0.55} />
+      {/* murals on the left wall */}
+      {MURALS.map((m) => (
+        <rect key={m.id} x={-hw - 0.05} y={m.z - m.width / 2} width={0.32} height={m.width} fill="#ffdf00" />
+      ))}
+      {/* entrance (door gap) */}
+      <rect {...rect(ENTRANCE_DOOR.xMin, hl - 0.15, ENTRANCE_DOOR.xMax, hl + 0.25)} fill="#39ff88" />
+      {/* stairs */}
+      <rect {...rect(STAIRS.xMin, STAIRS.zStart - STAIRS.steps * STAIRS.run, STAIRS.xMax, STAIRS.zStart)} fill="#8b8f94" />
+      {Array.from({ length: STAIRS.steps }, (_, i) => (
+        <line key={i} x1={STAIRS.xMin} x2={STAIRS.xMax} y1={STAIRS.zStart - i * STAIRS.run} y2={STAIRS.zStart - i * STAIRS.run} stroke="#5d6166" strokeWidth={0.04} />
+      ))}
+      {/* furniture */}
+      <rect {...rect(COUNTER.xMin, COUNTER.zMin, COUNTER.xMax, COUNTER.zMax)} fill="#0f8f4a" />
+      <rect {...rect(SHELF.xMin, SHELF.zMin, SHELF.xMax, SHELF.zMax)} fill="#9a9a9a" />
+      <rect {...rect(FRIDGE.xMin, FRIDGE.zMin, FRIDGE.xMax, FRIDGE.zMax)} fill="#bdbdbd" />
+      <rect {...rect(KIDS_CARPET.xMin, KIDS_CARPET.zMin, KIDS_CARPET.xMax, KIDS_CARPET.zMax)} fill="#3f7fcf" opacity={0.6} />
+      <rect
+        {...rect(LOUNGE.sofa.x - LOUNGE.sofa.depth / 2, LOUNGE.sofa.z - LOUNGE.sofa.length / 2, LOUNGE.sofa.x + LOUNGE.sofa.depth / 2, LOUNGE.sofa.z + LOUNGE.sofa.length / 2)}
+        fill="#cfc8b8"
+        rx={0.15}
+      />
+      <circle cx={LOUNGE.table.x} cy={LOUNGE.table.z} r={LOUNGE.table.radius} fill="#6b5d52" />
+      {AIR_HOCKEY_TABLES.map((t) => (
+        <rect
+          key={t.id}
+          x={t.x - AIR_HOCKEY_SIZE.x / 2}
+          y={t.z - AIR_HOCKEY_SIZE.z / 2}
+          width={AIR_HOCKEY_SIZE.x}
+          height={AIR_HOCKEY_SIZE.z}
+          fill="#2f80ff"
+          stroke={nearbyId === t.id ? "#39ff88" : "none"}
+          strokeWidth={0.2}
+          rx={0.1}
+        />
+      ))}
+      {labels && (
+        <g fontSize={0.55} fill="#111" textAnchor="middle" fontFamily="inherit" style={{ direction: "rtl" }}>
+          <text x={0} y={hl - 0.5}>ورودی</text>
+          <text x={0} y={(MEZZANINE.zBack + MEZZANINE.zFront) / 2} fill="#fff">
+            طبقهٔ دوم (فاز دوم)
+          </text>
+          <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2}>راه‌پله</text>
+          <text x={(COUNTER.xMin + COUNTER.xMax) / 2 - 1.2} y={(COUNTER.zMin + COUNTER.zMax) / 2}>پیشخوان</text>
+          <text x={AIR_HOCKEY_TABLES[0].x} y={AIR_HOCKEY_TABLES[0].z - 0.9}>ایرهاکی</text>
+          <text x={LOUNGE.sofa.x + 1.6} y={LOUNGE.sofa.z + 0.2}>استراحت</text>
+        </g>
+      )}
+      {/* player */}
+      <g transform={`translate(${pose.x} ${pose.z}) rotate(${deg})`}>
+        <circle r={0.55} fill="#39ff88" opacity={0.25} />
+        <path d="M0 -0.6 L0.42 0.4 L0 0.18 L-0.42 0.4 Z" fill="#39ff88" stroke="#06210f" strokeWidth={0.06} />
+      </g>
+    </svg>
+  );
+}
