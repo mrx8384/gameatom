@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { CharacterId } from "./data/characters";
+import type { Area } from "./data/world";
 import type { QualityLevel } from "./systems/QualityManager";
 
 /** UI state shared between the 3D scene and the HTML overlay. */
@@ -16,8 +17,12 @@ export interface WorldState {
   menuOpen: boolean;
   mapOpen: boolean;
   helpOpen: boolean;
-  /** Last loading progress of the scene, 0..1. */
+  /** Scene assets loaded. */
   ready: boolean;
+  /** Where the player is (HUD floor label, mini-map). */
+  area: Area;
+  /** Request from the UI to move the player (handled inside the Canvas). */
+  travel: "hall" | "construction-zone" | null;
 }
 
 type Listener = () => void;
@@ -59,6 +64,8 @@ export const worldStore = createStore<WorldState>({
   mapOpen: false,
   helpOpen: false,
   ready: false,
+  area: "ground",
+  travel: null,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {

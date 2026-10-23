@@ -6,7 +6,10 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CharacterController } from "../characters/CharacterController";
 import { characters } from "../data/characters";
+import { ConstructionZone } from "../environments/ConstructionZone";
 import { GroundFloor } from "../environments/GroundFloor";
+import { UpperFloor } from "../environments/UpperFloor";
+import { StaticBatch } from "../systems/StaticBatch";
 import { InteractionSystem } from "../interactions/InteractionSystem";
 import { useWorld, worldStore } from "../store";
 import { releasePhotoTextures } from "../systems/AssetLoader";
@@ -18,6 +21,7 @@ import { RuntimeContext, type RuntimeRef, useRuntimeRef } from "../systems/runti
 export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
   const quality = useWorld((s) => s.quality);
   const characterId = useWorld((s) => s.character);
+  const inZone = useWorld((s) => s.area === "zone");
   const preset = QUALITY_PRESETS[quality];
 
   useEffect(() => () => releasePhotoTextures(), []);
@@ -43,7 +47,18 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
         <Lights preset={preset} />
         {preset.envMap && <RoomReflections />}
         <Suspense fallback={null}>
-          <GroundFloor castShadow={preset.shadows} floorTexSize={preset.maxTexture >= 1024 ? 1024 : 512} />
+          {/* only the area the player is in is drawn (the zone is a separate module) */}
+          <group visible={!inZone}>
+            <GroundFloor castShadow={preset.shadows} floorTexSize={preset.maxTexture >= 1024 ? 1024 : 512} />
+            <StaticBatch>
+              <UpperFloor castShadow={preset.shadows} />
+            </StaticBatch>
+          </group>
+          <group visible={inZone}>
+            <StaticBatch>
+              <ConstructionZone castShadow={preset.shadows} />
+            </StaticBatch>
+          </group>
           <Ready />
         </Suspense>
         <CharacterController def={characters[characterId]} castShadow={preset.shadows} />

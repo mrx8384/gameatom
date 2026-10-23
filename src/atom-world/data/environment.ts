@@ -157,12 +157,12 @@ export const INTERACTABLES = AIR_HOCKEY_TABLES.map((t) => ({
   radius: 2.1,
 }));
 
-function box(min: Vec3, max: Vec3, tag: Box["tag"], camera = true): Box {
+export function box(min: Vec3, max: Vec3, tag: Box["tag"], camera = true): Box {
   return { min, max, tag, camera };
 }
 
-/** All static colliders of the ground floor. */
-export function buildGroundFloorColliders(): Box[] {
+/** All static colliders of the ground floor. `stairsOpen: false` closes the stairs (phase-1 barrier). */
+export function buildGroundFloorColliders({ stairsOpen = true }: { stairsOpen?: boolean } = {}): Box[] {
   const { halfWidth: hw, halfLength: hl, height: h, wallThickness: t } = HALL;
   const out: Box[] = [
     // Shell
@@ -170,7 +170,7 @@ export function buildGroundFloorColliders(): Box[] {
     box([hw, 0, -hl - t], [hw + t, h, hl + t], "wall"),
     box([-hw, 0, -hl - t], [hw, h, -hl], "wall"),
     box([-hw, 0, hl], [hw, h, hl + t], "glass"),
-    // Ceiling and mezzanine slab (camera only; the character never reaches them in phase 1)
+    // Ceiling, and the mezzanine slab (its top is the upper floor)
     box([-hw, h, -hl], [hw, h + t, hl], "slab"),
     box([-hw, MEZZANINE.top - MEZZANINE.thickness, MEZZANINE.zBack], [hw, MEZZANINE.top, MEZZANINE.zFront], "slab"),
   ];
@@ -206,8 +206,7 @@ export function buildGroundFloorColliders(): Box[] {
   for (const pl of PLANTS) out.push(box([pl.x - 0.3, 0, pl.z - 0.3], [pl.x + 0.3, 1.2, pl.z + 0.3], "furniture", false));
 
   out.push(...buildStairColliders());
-  // Phase 1: the upper floor is not built yet, so a barrier closes the bottom of the stairs.
-  out.push(box([STAIRS.xMin - 0.05, 0, STAIRS.zStart], [STAIRS.xMax, 1.1, STAIRS.zStart + 0.35], "barrier", false));
+  if (!stairsOpen) out.push(box([STAIRS.xMin - 0.05, 0, STAIRS.zStart], [STAIRS.xMax, 1.1, STAIRS.zStart + 0.35], "barrier", false));
   return out;
 }
 

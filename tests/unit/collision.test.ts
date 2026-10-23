@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { ZONE_ORIGIN, ZONE_SPAWN } from "@/atom-world/data/constructionZone";
 import { buildGroundFloorColliders, HALL, MEZZANINE, SPAWN, STAIRS, type Box } from "@/atom-world/data/environment";
+import { FOOT_POOL } from "@/atom-world/data/upperFloor";
+import { areaAt, buildWorldColliders } from "@/atom-world/data/world";
 import { type Body, CollisionWorld } from "@/atom-world/systems/CollisionSystem";
 
 const body = (x: number, z: number, y = 0): Body => ({ x, y, z, radius: 0.28, height: 1.65, stepHeight: 0.33 });
@@ -50,7 +53,7 @@ describe("CollisionWorld", () => {
 });
 
 describe("ground floor layout", () => {
-  const world = new CollisionWorld(buildGroundFloorColliders());
+  const world = new CollisionWorld(buildWorldColliders());
 
   it("spawn point is free", () => {
     const b = body(SPAWN.x, SPAWN.z);
@@ -66,18 +69,46 @@ describe("ground floor layout", () => {
     expect(c.z).toBeLessThanOrEqual(HALL.halfLength - 0.27);
   });
 
-  it("phase-1 barrier blocks the stairs", () => {
+  it("the optional phase-1 barrier still blocks the stairs", () => {
+    const closed = new CollisionWorld(buildGroundFloorColliders({ stairsOpen: false }));
     const b = body((STAIRS.xMin + STAIRS.xMax) / 2, STAIRS.zStart + 1.0);
-    walk(world, b, 0, -0.05, 120);
+    walk(closed, b, 0, -0.05, 120);
     expect(b.y).toBe(0);
     expect(b.z).toBeGreaterThan(STAIRS.zStart);
   });
 
-  it("without the barrier the stairs are climbable step by step up to the mezzanine", () => {
-    const w = new CollisionWorld(buildGroundFloorColliders());
-    w.setTagEnabled("barrier", false);
+  it("the stairs are climbable step by step up to the upper floor (no teleport)", () => {
     const b = body((STAIRS.xMin + STAIRS.xMax) / 2 + 0.05, STAIRS.zStart + 0.6);
-    walk(w, b, 0, -0.05, 120);
+    let maxStep = 0;
+    for (let i = 0; i < 120; i++) {
+      const y0 = b.y;
+      walk(world, b, 0, -0.05, 1);
+      maxStep = Math.max(maxStep, b.y - y0);
+    }
     expect(b.y).toBeCloseTo(MEZZANINE.top, 2);
+    expect(maxStep).toBeLessThanOrEqual(STAIRS.rise + 1e-6);
+    expect(areaAt(b.x, b.y)).toBe("upper");
+  });
+
+  it("the net keeps the player on the upper floor", () => {
+    const b = body(-2, -6, MEZZANINE.top);
+    walk(world, b, 0, 0.1, 60);
+    expect(b.z).toBeLessThan(MEZZANINE.zFront);
+    expect(b.y).toBeCloseTo(MEZZANINE.top);
+  });
+
+  it("the foot-pool field blocks walking through it", () => {
+    const b = body((FOOT_POOL.xMin + FOOT_POOL.xMax) / 2, FOOT_POOL.zMax + 1, MEZZANINE.top);
+    walk(world, b, 0, -0.05, 80);
+    expect(b.z).toBeGreaterThan(FOOT_POOL.zMax);
+  });
+
+  it("construction zone: free spawn, counters stop the player at the pit", () => {
+    const b = body(ZONE_ORIGIN.x + ZONE_SPAWN.x, ZONE_ORIGIN.z + ZONE_SPAWN.z);
+    expect(world.resolve(b)).toBe(false);
+    expect(areaAt(b.x, b.y)).toBe("zone");
+    walk(world, b, 0, -0.05, 80);
+    expect(b.z).toBeGreaterThan(ZONE_ORIGIN.z + 0.9);
+    expect(b.y).toBe(0);
   });
 });

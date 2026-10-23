@@ -30,6 +30,9 @@ the real artwork, position and colours, but have photo noise, reflections and li
 | `mural-batman-joker.jpg` | entrance-glass-white-sofas.jpg |
 | `mural-woman-lamp.jpg` | air-hockey-left-wall.jpg |
 | `air-hockey-side-panel.jpg` | air-hockey-left-wall.jpg |
+| `mural-upper-back.jpg` | foot-pool-field-and-mural.jpg (foreshortened; shown stretched 1.5× vertically) |
+| `mural-upper-dice.jpg`, `mural-upper-cards.jpg` | footballs-tables-gray-sofa.jpg (also reused on side walls that have no photo) |
+| `mural-excavator.jpg` | construction-zone.jpg |
 
 Drawn in code (`src/atom-world/systems/textures.ts`): floor tiles, ceiling panels, marble-look
 cladding, wood panelling, **ATOM GAME CLUB branding strip (re-drawing — replace with the print file)**,
@@ -44,8 +47,9 @@ characters, which we do not copy), safety net. The round badge uses the official
 | Air-hockey tables (×3) | Primitive model after the photos + rectified side graphic. Count/position estimated. |
 | Lounge (white & gold sofas, round table) | Primitive model after the photo. |
 | Counter, toy shelves, fridge, folding table, plants | Primitive models, positions estimated. |
-| Staircase | Built after the photo with real step colliders; closed by a barrier in phase 1. |
-| Mezzanine (upper floor) | Shell only (slab, railing, net). Interior = phase 2. |
+| Staircase | Built after the photo with real step colliders; open since phase 2. |
+| Upper floor | Built from 2 photos. Field, FOOTBALLS tables, sofa, column are primitive models; side-wall graffiti placement is approximate (reuses the photographed sections). |
+| Construction zone | Primitive models of the toys and the pit; room size estimated; separate module (location unknown). |
 | Hall dimensions & layout | **Estimated from photos** (`src/atom-world/data/environment.ts`), mini-map marked «طرح موقت». |
 
 ## 4. 3D files still needed
@@ -74,8 +78,10 @@ model: { url: "/atom-world/models/atom-boy.glb", height: 1.55, clips: { idle: "I
 2. **Photos from the street**: façade, entrance steps, signboard, flower pots (the game should start outside).
 3. **Where the construction-machines zone is** in the building (the back of the ground floor under the
    mezzanine shows an excavator logo on a wood wall in `hall-overview.jpg`, but this is not confirmed — not placed).
-4. **Upper floor**: wide photos of every wall, the stair landing, the "basketball" area (the photos show
-   "FOOTBALLS" cage tables — please confirm what the basketball machines are), the yellow-lit dark field, grey sofas.
-5. The **number of air-hockey tables** (3 are visible across the photos) and their exact spots.
-6. Original **artwork files**: murals, ATOM branding strip, air-hockey graphics.
-7. **Tariffs / descriptions** of each game as registered on the site (none are shown until then).
+4. **Upper floor**: wide photos of every wall and of the stair landing; the photos show "FOOTBALLS" cage tables,
+   not basketball machines — if basketball machines exist, a photo of them is needed. Name/rules of the floor-pool
+   game and of the FOOTBALLS tables as the club calls them.
+5. **Construction zone**: room size, and what is outside the frame of the photo (walls left/front, entrance to it).
+6. The **number of air-hockey tables** (3 are visible across the photos) and their exact spots.
+7. Original **artwork files**: murals, ATOM branding strip, air-hockey graphics.
+8. **Tariffs / descriptions** of each game as registered on the site (none are shown until then).

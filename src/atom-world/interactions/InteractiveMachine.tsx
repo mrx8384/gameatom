@@ -14,10 +14,13 @@ const tmp = new THREE.Vector3();
 export function InteractiveMachine({
   id,
   markerHeight = 2.2,
+  markerAt = [0, 0],
   children,
 }: {
   id: string;
   markerHeight?: number;
+  /** Marker x/z in the group's space (default: the group origin). */
+  markerAt?: [number, number];
   children: React.ReactNode;
 }) {
   const near = useWorld((s) => s.nearby?.id === id);
@@ -40,7 +43,7 @@ export function InteractiveMachine({
   return (
     <group>
       {children}
-      <mesh ref={marker} position={[0, markerHeight, 0]} userData={{ noBatch: true }}>
+      <mesh ref={marker} position={[markerAt[0], markerHeight, markerAt[1]]} userData={{ noBatch: true }}>
         <octahedronGeometry args={[0.12, 0]} />
         <meshBasicMaterial ref={mat} color="#39ff88" transparent toneMapped={false} />
       </mesh>

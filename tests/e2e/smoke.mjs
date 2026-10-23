@@ -140,6 +140,73 @@ await page.getByRole("dialog", { name: "منو" }).waitFor();
 await page.screenshot({ path: `${SHOTS}/${tag}-9-menu.png` });
 await page.getByRole("button", { name: /ادامهٔ بازی/ }).click();
 
+// phase 2: climb the stairs (walk, no teleport) to the upper floor
+if (!MOBILE) {
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: 3.95, z: 1.0, y: 0, heading: Math.PI });
+    r.camera.yaw = 0;
+    r.camera.snap = true;
+  });
+  await page.keyboard.down("KeyW");
+  const climbed = await page.waitForFunction(() => window.__atomWorld.player.y > 2.85, null, { timeout: 180000 }).then(() => true, () => false);
+  await page.keyboard.up("KeyW");
+  check(climbed, "stairs are climbable to the upper floor");
+  await page.waitForFunction(() => document.body.innerText.includes("طبقهٔ دوم"), null, { timeout: 30000 });
+  check(true, "HUD shows «طبقهٔ دوم»");
+  await page.screenshot({ path: `${SHOTS}/${tag}-13-stairs-top.png` });
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: -1.9, z: -8.6, y: 2.9, heading: Math.PI });
+    r.camera.yaw = 0.3;
+    r.camera.pitch = 0.3;
+    r.camera.distance = 4.5;
+    r.camera.snap = true;
+  });
+  await page.waitForFunction(() => document.body.innerText.includes("مشاهده زمین فوت‌پول"), null, { timeout: 30000 });
+  check(true, "foot-pool field prompt on the upper floor");
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: `${SHOTS}/${tag}-14-upper-footpool.png` });
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: 2.2, z: -6.6, y: 2.9, heading: Math.PI });
+    r.camera.yaw = -0.5;
+    r.camera.pitch = 0.25;
+    r.camera.distance = 4;
+    r.camera.snap = true;
+  });
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: `${SHOTS}/${tag}-15-upper-footballs.png` });
+
+  // construction zone via the menu, and back through its exit
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /دنیای ماشین‌آلات راه‌سازی/ }).click();
+  await page.waitForFunction(() => window.__atomWorld.player.x > 30, null, { timeout: 30000 });
+  await page.waitForFunction(() => document.body.innerText.includes("معرفی بازی ماشین‌آلات راه‌سازی"), null, { timeout: 60000 }).catch(() => {});
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: `${SHOTS}/${tag}-16-zone.png` });
+  await page.keyboard.press("KeyE");
+  await page.getByRole("dialog", { name: /ماشین‌آلات راه‌سازی/ }).waitFor({ timeout: 10000 });
+  check(true, "construction zone info panel opens");
+  await page.getByRole("button", { name: "بازگشت به بازی" }).click();
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    r.camera.yaw = 0.9;
+    r.camera.pitch = 0.55;
+    r.camera.distance = 3.2;
+  });
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: `${SHOTS}/${tag}-17-zone-pit.png` });
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: 43.4, z: 2.9 });
+  });
+  await page.waitForFunction(() => document.body.innerText.includes("بازگشت به سالن اصلی"), null, { timeout: 30000 });
+  await page.keyboard.press("KeyE");
+  await page.waitForFunction(() => window.__atomWorld.player.x < 10, null, { timeout: 30000 });
+  check(true, "zone exit returns to the hall");
+}
+
 // camera overview screenshots
 await page.evaluate(() => {
   const r = window.__atomWorld;

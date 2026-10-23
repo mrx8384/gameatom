@@ -10,9 +10,9 @@ import { signTexture } from "../systems/textures";
  * Staircase after ground-floor/staircase.jpg: open-riser black diamond-plate treads on a central
  * steel stringer, black posts with a chrome ball on the first one, black handrail and four chrome
  * rods on the hall side. Each tread has a collider (data/environment.ts), so the step-up controller
- * can climb it. In phase 1 a barrier closes the bottom because the upper floor is not built yet.
+ * can climb it. `barrier` re-adds the phase-1 rope barrier (visual only; the collider is in data).
  */
-export function Staircase({ castShadow, barrier = true }: { castShadow: boolean; barrier?: boolean }) {
+export function Staircase({ castShadow, barrier = false }: { castShadow: boolean; barrier?: boolean }) {
   const rise = STAIRS.rise;
   const width = STAIRS.xMax - STAIRS.xMin;
   const cx = (STAIRS.xMin + STAIRS.xMax) / 2;

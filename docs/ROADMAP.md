@@ -14,12 +14,25 @@ Route: `/atom-world` (client-only, three.js + React Three Fiber, no runtime CDN)
 - HUD (logo, character, floor, map, menu, back to site), mini-map + big map (marked temporary), Low/Medium/High quality
 - Tests: unit (collision, stairs, quality, data) + browser smoke test (desktop & mobile)
 
-## Phase 2 — environment (needs: floor plan, street photos, upper-floor photos, zone location)
-- Start in front of the entrance (street, steps, sign, pots); walk up the steps and in
-- Measured ground-floor layout; remove the stair barrier (`Box.tag = "barrier"`), walkable mezzanine
-- Upper floor: floor-pool field with lit pockets, billiard/dice/cards murals, cage tables / basketball machines, grey sofas
-- Construction-machines zone as a separate connectable module (`environments/ConstructionZone`), placed once confirmed
-- Original artwork textures instead of photo rectifications; texture atlas for props
+## Phase 2 — environment ✅ partly (done with the photos available)
+Done:
+- Stairs open: real step-by-step climbing (no teleport), stair camera tilt, soft vertical camera follow
+- Walkable upper floor (`environments/UpperFloor`, `data/upperFloor.ts`): graffiti walls rectified from the two photos
+  (billiard balls, dice, cards, red/black/white), floor-pool field with six orange-lit pockets, two FOOTBALLS cage tables
+  with red seats, flip scoreboard, grey sofa, wood-clad column, AC, ceiling + lights, safety net keeps the player on the floor
+- Interactions: «⚽ مشاهده زمین فوت‌پول», «🥅 مشاهده میز FOOTBALLS» (no prices)
+- 🚜 Construction-machines zone as a stand-alone module (`environments/ConstructionZone`, `data/constructionZone.ts`):
+  stone walls, wood side wall, excavator mural (rectified), light/dark soil, ridge with curbs, tyre ring, wooden bridge,
+  shovel, RC excavators ×2, trucks, counters + sand bucket; info panel «🚜 معرفی بازی ماشین‌آلات راه‌سازی»;
+  reached from the menu, exit door back to the hall. **Not placed in the building** (location unconfirmed):
+  set `ZONE_ORIGIN` and add a doorway once confirmed. `MachineInfo.miniGame = "construction-excavator"` is the mini-game hook
+- Mini-map per area (ground / upper / zone), HUD floor label, only the current area is drawn
+
+Still blocked on information:
+- Start in front of the entrance (street, steps, sign, pots) — needs photos of the building from the street
+- Measured layout of both floors — needs a floor plan
+- Real position of the construction zone — needs the owner's confirmation
+- Original artwork files instead of photo rectifications; texture atlas for props
 
 ## Phase 3 — final characters
 - Import the rigged GLBs (boy, girl), map clips, tune capsule size/speeds, foot IK on stairs (optional)

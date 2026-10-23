@@ -369,3 +369,54 @@ export function signTexture(lines: string[], opts: { bg?: string; fg?: string; a
   });
   return toTexture(c, false);
 }
+
+/** Sand / soil with grain noise (construction zone). */
+export function soilTexture(base: [number, number, number], spread = 26, seed = 13) {
+  const s = 256;
+  const { c, ctx } = canvas(s, s);
+  const r = rng(seed);
+  const img = ctx.createImageData(s, s);
+  for (let i = 0; i < s * s; i++) {
+    const n = (r() - 0.5) * spread;
+    img.data[i * 4] = base[0] + n;
+    img.data[i * 4 + 1] = base[1] + n;
+    img.data[i * 4 + 2] = base[2] + n;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  for (let k = 0; k < 40; k++) {
+    ctx.fillStyle = `rgba(${base[0] - 30},${base[1] - 30},${base[2] - 30},0.12)`;
+    ctx.beginPath();
+    ctx.ellipse(r() * s, r() * s, 6 + r() * 30, 4 + r() * 14, r() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return toTexture(c);
+}
+
+/** White "FOOTBALLS" lettering on the black top rail of the cage tables. */
+export function footballsLabelTexture() {
+  const { c, ctx } = canvas(512, 96);
+  ctx.fillStyle = "#0c0c0c";
+  ctx.fillRect(0, 0, 512, 96);
+  ctx.font = "900 italic 64px Arial Black, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f4f4f4";
+  ctx.fillText("FOOTBALLS", 256, 72);
+  return toTexture(c, false);
+}
+
+/** Flip scoreboard showing 0 0 · 0 0 (as in the photo). */
+export function scoreboardTexture() {
+  const { c, ctx } = canvas(256, 128);
+  ctx.fillStyle = "#151515";
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.font = "900 84px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f2d21b";
+  ctx.fillText("0", 48, 100);
+  ctx.fillText("0", 208, 100);
+  ctx.font = "800 52px Arial, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("0 0", 128, 92);
+  return toTexture(c, false);
+}

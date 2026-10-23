@@ -29,6 +29,7 @@ export function CameraController() {
   const get = useThree((s) => s.get);
   const target = useRef<THREE.Vector3 | null>(null);
   const dist = useRef(4.2);
+  const stairTilt = useRef(0);
   const tmp = useRef(new THREE.Vector3());
 
   // ── pointer input on the canvas (mouse anywhere, touch on the right half)
@@ -103,8 +104,10 @@ export function CameraController() {
     inp.zoom = 0;
 
     // ── follow target (focus on a machine while its panel is open)
-    if (!target.current) {
-      target.current = new THREE.Vector3(rt.player.x, rt.player.y + CAMERA.targetHeight, rt.player.z);
+    if (!target.current || c.snap) {
+      c.snap = false;
+      target.current = target.current ?? new THREE.Vector3();
+      target.current.set(rt.player.x, rt.player.y + CAMERA.targetHeight, rt.player.z);
       dist.current = c.distance;
     }
     const t = target.current;
@@ -122,9 +125,13 @@ export function CameraController() {
       t.y += (p.y + CAMERA.targetHeight - t.y) * ky;
     }
 
+    // ── on the stairs the view tilts a little higher so the next steps stay visible
+    stairTilt.current += ((rt.player.onStairs ? 0.14 : 0) - stairTilt.current) * (1 - Math.exp(-dt * 3));
+    const pitch = Math.min(CAMERA.maxPitch, c.pitch + stairTilt.current);
+
     // ── desired position on the orbit
-    const cp = Math.cos(c.pitch);
-    const dir = tmp.current.set(Math.sin(c.yaw) * cp, Math.sin(c.pitch), Math.cos(c.yaw) * cp);
+    const cp = Math.cos(pitch);
+    const dir = tmp.current.set(Math.sin(c.yaw) * cp, Math.sin(pitch), Math.cos(c.yaw) * cp);
     // ── collision: ray from the target towards the camera
     const hit = rt.world.raycast(t.x, t.y, t.z, dir.x, dir.y, dir.z, wantDistance + CAMERA.wallPadding);
     const allowed = Math.max(0.35, Math.min(wantDistance, hit - CAMERA.wallPadding));

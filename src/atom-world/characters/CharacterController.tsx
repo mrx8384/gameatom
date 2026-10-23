@@ -6,7 +6,9 @@ import type * as THREE from "three";
 import type { CharacterDef } from "../data/characters";
 import { inputBlocked, playerPose, worldStore } from "../store";
 import type { Body } from "../systems/CollisionSystem";
-import { useRuntimeRef } from "../systems/runtime";
+import { travelTo, useRuntimeRef } from "../systems/runtime";
+import { getMachine } from "../data/machines";
+import { areaAt } from "../data/world";
 import { type AnimSource, CharacterModel } from "./CharacterModel";
 
 export const MOVE = {
@@ -40,6 +42,12 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     const rt = rtRef.current;
     const dt = Math.min(delta, 1 / 30);
     const p = rt.player;
+    const travel = worldStore.get().travel;
+    if (travel) {
+      travelTo(rt, travel);
+      vel.current.x = vel.current.z = 0;
+      worldStore.set({ travel: null });
+    }
     if (!body.current) body.current = { x: p.x, y: p.y, z: p.z, radius: MOVE.radius, height: MOVE.height, stepHeight: MOVE.stepHeight };
     const inp = rt.input;
     const blocked = inputBlocked();
@@ -124,13 +132,17 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
       turnRate = step / dt;
     }
 
-    // ── interaction
+    // ── interaction (info panel, or travel to another area)
     if (inp.interact) {
       inp.interact = false;
       const s = worldStore.get();
       if (!blocked && s.nearby) {
-        interactT.current = 0.001;
-        worldStore.set({ panel: s.nearby });
+        const travel = getMachine(s.nearby.machineId)?.travel;
+        if (travel) worldStore.set({ travel, nearby: null });
+        else {
+          interactT.current = 0.001;
+          worldStore.set({ panel: s.nearby });
+        }
       }
     }
     if (interactT.current > 0) {
@@ -144,7 +156,8 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     a.turnRate = turnRate;
     a.interact = interactT.current;
     a.phase += dt * hs * (hs > 3.6 ? 2.35 : 3.1);
-    const onStairs = p.grounded && b.y > 0.02 && b.y < 2.95 && Math.abs(b.y - prevY) > 0.0001;
+    const onStairs = p.grounded && b.y > 0.02 && b.y < 2.85 && hs > 0.1;
+    p.onStairs = onStairs;
     a.state = !p.grounded
       ? p.vy > 0
         ? "jump"
@@ -169,6 +182,8 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     playerPose.z = b.z;
     playerPose.heading = p.heading;
     playerPose.floor = b.y > 2.5 ? 1 : 0;
+    const area = areaAt(b.x, b.y);
+    if (area !== worldStore.get().area) worldStore.set({ area });
 
     if (group.current) {
       group.current.position.set(b.x, b.y, b.z);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PIT, PIT_COUNTERS, ZONE_EXIT, ZONE_ORIGIN, ZONE_ROOM } from "../data/constructionZone";
 import {
   AIR_HOCKEY_SIZE,
   AIR_HOCKEY_TABLES,
@@ -15,36 +16,43 @@ import {
   SHELF,
   STAIRS,
 } from "../data/environment";
+import { CAGE_STOOL, FOOT_POOL, FOOTBALLS_SIZE, FOOTBALLS_TABLES, GRAY_SOFA, WOOD_PILLAR } from "../data/upperFloor";
+import type { Area } from "../data/world";
 import { playerPose, useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
+import { AREA_LABEL } from "./GameHUD";
 
 const PAD = 0.6;
-const VB = `${-HALL.halfWidth - PAD} ${-HALL.halfLength - PAD} ${HALL.width + PAD * 2} ${HALL.length + PAD * 2}`;
+const hw = HALL.halfWidth;
+const hl = HALL.halfLength;
+const HALL_VB = { x: -hw - PAD, y: -hl - PAD, w: HALL.width + PAD * 2, h: HALL.length + PAD * 2 };
+const UPPER_VB = { x: -hw - PAD, y: MEZZANINE.zBack - PAD, w: HALL.width + PAD * 2, h: MEZZANINE.zFront - MEZZANINE.zBack + 4.6 };
+const ZONE_VB = {
+  x: ZONE_ORIGIN.x + ZONE_ROOM.xMin - PAD,
+  y: ZONE_ORIGIN.z + ZONE_ROOM.zMin - PAD,
+  w: ZONE_ROOM.xMax - ZONE_ROOM.xMin + PAD * 2,
+  h: ZONE_ROOM.zMax - ZONE_ROOM.zMin + PAD * 2,
+};
 
-/** Small always-on map (tap to enlarge). Generated from data/environment.ts — a TEMPORARY plan. */
+/** Small always-on map (tap to enlarge). Generated from the layout data — a TEMPORARY plan. */
 export function MiniMap() {
   const mapOpen = useWorld((s) => s.mapOpen);
+  const area = useWorld((s) => s.area);
   return (
     <>
       <button type="button" className={styles.minimap} onClick={() => worldStore.set({ mapOpen: true })} aria-label="باز کردن نقشهٔ بزرگ">
         <div className={styles.mapLabel}>
-          <span>طبقهٔ همکف</span>
+          <span>{AREA_LABEL[area]}</span>
           <span className={styles.mapTemp}>طرح موقت</span>
         </div>
-        <FloorPlan window={12} />
+        <FloorPlan area={area} window={area === "ground" ? 12 : undefined} />
       </button>
-      {mapOpen && <BigMap />}
+      {mapOpen && <BigMap area={area} />}
     </>
   );
 }
 
-/** Viewbox of `size` metres along z, centred on the player and clamped to the hall. */
-function windowBox(z: number, size: number) {
-  const top = Math.min(Math.max(z - size / 2, -HALL.halfLength - PAD), HALL.halfLength + PAD - size);
-  return `${-HALL.halfWidth - PAD} ${top} ${HALL.width + PAD * 2} ${size}`;
-}
-
-function BigMap() {
+function BigMap({ area }: { area: Area }) {
   const close = () => worldStore.set({ mapOpen: false });
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
@@ -52,30 +60,32 @@ function BigMap() {
         <div className={styles.panelHead}>
           <div>
             <h2 id="aw-map-title" className={styles.panelTitle}>
-              نقشهٔ مجموعه — طبقهٔ همکف
+              نقشهٔ مجموعه — {AREA_LABEL[area]}
             </h2>
             <div className={styles.panelSub}>
-              <span className={styles.tempBadge}>طرح موقت</span> ابعاد و جانمایی از روی عکس‌ها تخمین زده شده؛ نقشهٔ دقیق ساختمان هنوز دریافت نشده است.
+              <span className={styles.tempBadge}>طرح موقت</span>{" "}
+              {area === "zone"
+                ? "این بخش جدا نمایش داده می‌شود؛ محل آن در ساختمان هنوز تأیید نشده است."
+                : "ابعاد و جانمایی از روی عکس‌ها تخمین زده شده؛ نقشهٔ دقیق ساختمان هنوز دریافت نشده است."}
             </div>
           </div>
           <button type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="بستن" onClick={close} autoFocus>
             ✕
           </button>
         </div>
-        <FloorPlan labels />
+        <FloorPlan area={area} labels />
         <div className={styles.legend}>
           <span style={{ "--c": "#39ff88" } as React.CSSProperties}>شما</span>
-          <span style={{ "--c": "#2f80ff" } as React.CSSProperties}>ایرهاکی (قابل تعامل)</span>
-          <span style={{ "--c": "#8b8f94" } as React.CSSProperties}>راه‌پله</span>
-          <span style={{ "--c": "#ffdf00" } as React.CSSProperties}>نقاشی دیواری</span>
-          <span style={{ "--c": "#5b5f66" } as React.CSSProperties}>طبقهٔ دوم (فاز دوم)</span>
+          <span style={{ "--c": "#2f80ff" } as React.CSSProperties}>دستگاه قابل تعامل</span>
+          {area !== "zone" && <span style={{ "--c": "#8b8f94" } as React.CSSProperties}>راه‌پله</span>}
+          {area === "ground" && <span style={{ "--c": "#ffdf00" } as React.CSSProperties}>نقاشی دیواری</span>}
         </div>
       </section>
     </div>
   );
 }
 
-function FloorPlan({ labels = false, window: win }: { labels?: boolean; window?: number }) {
+function usePose() {
   const [pose, setPose] = useState({ x: playerPose.x, z: playerPose.z, heading: playerPose.heading });
   const raf = useRef(0);
   useEffect(() => {
@@ -90,29 +100,60 @@ function FloorPlan({ labels = false, window: win }: { labels?: boolean; window?:
     raf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf.current);
   }, []);
+  return pose;
+}
+
+const rect = (x0: number, z0: number, x1: number, z1: number) => ({ x: x0, y: z0, width: x1 - x0, height: z1 - z0 });
+
+function FloorPlan({ area, labels = false, window: win }: { area: Area; labels?: boolean; window?: number }) {
+  const pose = usePose();
   const nearbyId = useWorld((s) => s.nearby?.id);
-  const hw = HALL.halfWidth;
-  const hl = HALL.halfLength;
   const deg = ((Math.PI - pose.heading) * 180) / Math.PI;
-  const rect = (x0: number, z0: number, x1: number, z1: number) => ({ x: x0, y: z0, width: x1 - x0, height: z1 - z0 });
+  const hot = (id: string) => (nearbyId === id ? "#39ff88" : "none");
+
+  let vb = area === "zone" ? ZONE_VB : area === "upper" ? UPPER_VB : HALL_VB;
+  if (win && area === "ground") {
+    const top = Math.min(Math.max(pose.z - win / 2, -hl - PAD), hl + PAD - win);
+    vb = { ...HALL_VB, y: top, h: win };
+  }
 
   return (
-    <svg viewBox={win ? windowBox(pose.z, win) : VB} role="img" aria-label="نقشهٔ طبقهٔ همکف و موقعیت شما">
-      <rect x={-hw} y={-hl} width={HALL.width} height={HALL.length} fill="#e9e9e6" stroke="#f6f7f5" strokeWidth={0.25} rx={0.2} />
-      {/* mezzanine (upper floor) */}
-      <rect {...rect(-hw, MEZZANINE.zBack, hw, MEZZANINE.zFront)} fill="#5b5f66" opacity={0.55} />
-      {/* murals on the left wall */}
-      {MURALS.map((m) => (
-        <rect key={m.id} x={-hw - 0.05} y={m.z - m.width / 2} width={0.32} height={m.width} fill="#ffdf00" />
-      ))}
-      {/* entrance (door gap) */}
-      <rect {...rect(ENTRANCE_DOOR.xMin, hl - 0.15, ENTRANCE_DOOR.xMax, hl + 0.25)} fill="#39ff88" />
-      {/* stairs */}
+    <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label={`نقشهٔ ${AREA_LABEL[area]} و موقعیت شما`}>
+      {area === "ground" && <GroundPlan labels={labels} hot={hot} />}
+      {area === "upper" && <UpperPlan labels={labels} hot={hot} />}
+      {area === "zone" && <ZonePlan labels={labels} hot={hot} />}
+      <g transform={`translate(${pose.x} ${pose.z}) rotate(${deg})`}>
+        <circle r={0.55} fill="#39ff88" opacity={0.25} />
+        <path d="M0 -0.6 L0.42 0.4 L0 0.18 L-0.42 0.4 Z" fill="#39ff88" stroke="#06210f" strokeWidth={0.06} />
+      </g>
+    </svg>
+  );
+}
+
+type PlanProps = { labels: boolean; hot: (id: string) => string };
+const LABEL_PROPS = { fontSize: 0.55, fill: "#111", textAnchor: "middle", fontFamily: "inherit", style: { direction: "rtl" } } as const;
+
+function Stairs() {
+  return (
+    <>
       <rect {...rect(STAIRS.xMin, STAIRS.zStart - STAIRS.steps * STAIRS.run, STAIRS.xMax, STAIRS.zStart)} fill="#8b8f94" />
       {Array.from({ length: STAIRS.steps }, (_, i) => (
         <line key={i} x1={STAIRS.xMin} x2={STAIRS.xMax} y1={STAIRS.zStart - i * STAIRS.run} y2={STAIRS.zStart - i * STAIRS.run} stroke="#5d6166" strokeWidth={0.04} />
       ))}
-      {/* furniture */}
+    </>
+  );
+}
+
+function GroundPlan({ labels, hot }: PlanProps) {
+  return (
+    <>
+      <rect x={-hw} y={-hl} width={HALL.width} height={HALL.length} fill="#e9e9e6" stroke="#f6f7f5" strokeWidth={0.25} rx={0.2} />
+      <rect {...rect(-hw, MEZZANINE.zBack, hw, MEZZANINE.zFront)} fill="#5b5f66" opacity={0.35} />
+      {MURALS.map((m) => (
+        <rect key={m.id} x={-hw - 0.05} y={m.z - m.width / 2} width={0.32} height={m.width} fill="#ffdf00" />
+      ))}
+      <rect {...rect(ENTRANCE_DOOR.xMin, hl - 0.15, ENTRANCE_DOOR.xMax, hl + 0.25)} fill="#39ff88" />
+      <Stairs />
       <rect {...rect(COUNTER.xMin, COUNTER.zMin, COUNTER.xMax, COUNTER.zMax)} fill="#0f8f4a" />
       <rect {...rect(SHELF.xMin, SHELF.zMin, SHELF.xMax, SHELF.zMax)} fill="#9a9a9a" />
       <rect {...rect(FRIDGE.xMin, FRIDGE.zMin, FRIDGE.xMax, FRIDGE.zMax)} fill="#bdbdbd" />
@@ -131,16 +172,16 @@ function FloorPlan({ labels = false, window: win }: { labels?: boolean; window?:
           width={AIR_HOCKEY_SIZE.x}
           height={AIR_HOCKEY_SIZE.z}
           fill="#2f80ff"
-          stroke={nearbyId === t.id ? "#39ff88" : "none"}
+          stroke={hot(t.id)}
           strokeWidth={0.2}
           rx={0.1}
         />
       ))}
       {labels && (
-        <g fontSize={0.55} fill="#111" textAnchor="middle" fontFamily="inherit" style={{ direction: "rtl" }}>
+        <g {...LABEL_PROPS}>
           <text x={0} y={hl - 0.5}>ورودی</text>
           <text x={0} y={(MEZZANINE.zBack + MEZZANINE.zFront) / 2} fill="#fff">
-            طبقهٔ دوم (فاز دوم)
+            زیر طبقهٔ دوم
           </text>
           <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2}>راه‌پله</text>
           <text x={(COUNTER.xMin + COUNTER.xMax) / 2 - 1.2} y={(COUNTER.zMin + COUNTER.zMax) / 2}>پیشخوان</text>
@@ -148,11 +189,68 @@ function FloorPlan({ labels = false, window: win }: { labels?: boolean; window?:
           <text x={LOUNGE.sofa.x + 1.6} y={LOUNGE.sofa.z + 0.2}>استراحت</text>
         </g>
       )}
-      {/* player */}
-      <g transform={`translate(${pose.x} ${pose.z}) rotate(${deg})`}>
-        <circle r={0.55} fill="#39ff88" opacity={0.25} />
-        <path d="M0 -0.6 L0.42 0.4 L0 0.18 L-0.42 0.4 Z" fill="#39ff88" stroke="#06210f" strokeWidth={0.06} />
-      </g>
-    </svg>
+    </>
+  );
+}
+
+function UpperPlan({ labels, hot }: PlanProps) {
+  const f = FOOT_POOL;
+  return (
+    <>
+      <rect {...rect(-hw, MEZZANINE.zBack, hw, MEZZANINE.zFront)} fill="#e9e9e6" stroke="#f6f7f5" strokeWidth={0.25} />
+      <line x1={-hw} x2={STAIRS.xMin} y1={MEZZANINE.zFront} y2={MEZZANINE.zFront} stroke="#ffffff" strokeWidth={0.18} strokeDasharray="0.3 0.15" />
+      <Stairs />
+      <rect {...rect(f.xMin, f.zMin, f.xMax, f.zMax)} fill="#1b2541" stroke={hot("foot-pool")} strokeWidth={0.2} />
+      <rect {...rect(f.xMin + f.border, f.zMin + f.border, f.xMax - f.border, f.zMax - f.border)} fill="#2f80ff" opacity={0.7} />
+      <rect {...rect(WOOD_PILLAR.xMin, WOOD_PILLAR.zMin, WOOD_PILLAR.xMax, WOOD_PILLAR.zMax)} fill="#b98b56" />
+      {FOOTBALLS_TABLES.map((t) => (
+        <g key={t.id}>
+          <rect
+            {...rect(t.x - FOOTBALLS_SIZE.x / 2, t.z - FOOTBALLS_SIZE.z / 2, t.x + FOOTBALLS_SIZE.x / 2, t.z + FOOTBALLS_SIZE.z / 2)}
+            fill="#2f80ff"
+            stroke={hot(t.id)}
+            strokeWidth={0.2}
+          />
+          <rect {...rect(t.x - CAGE_STOOL.x / 2, t.z + FOOTBALLS_SIZE.z / 2 + 0.05, t.x + CAGE_STOOL.x / 2, t.z + FOOTBALLS_SIZE.z / 2 + 0.05 + CAGE_STOOL.z)} fill="#d32626" />
+        </g>
+      ))}
+      <rect
+        {...rect(GRAY_SOFA.x - GRAY_SOFA.depth / 2, GRAY_SOFA.z - GRAY_SOFA.length / 2, GRAY_SOFA.x + GRAY_SOFA.depth / 2, GRAY_SOFA.z + GRAY_SOFA.length / 2)}
+        fill="#566273"
+        rx={0.15}
+      />
+      {labels && (
+        <g {...LABEL_PROPS}>
+          <text x={(f.xMin + f.xMax) / 2} y={f.zMax + 0.8}>فوت‌پول</text>
+          <text x={FOOTBALLS_TABLES[0].x + 0.6} y={FOOTBALLS_TABLES[0].z + 2.3}>FOOTBALLS</text>
+          <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2.2}>راه‌پله</text>
+          <text x={0} y={MEZZANINE.zFront + 0.8} fontSize={0.45}>
+            لبهٔ نیم‌طبقه (تور)
+          </text>
+        </g>
+      )}
+    </>
+  );
+}
+
+function ZonePlan({ labels, hot }: PlanProps) {
+  const o = ZONE_ORIGIN;
+  const R = ZONE_ROOM;
+  return (
+    <>
+      <rect {...rect(o.x + R.xMin, o.z + R.zMin, o.x + R.xMax, o.z + R.zMax)} fill="#e9e9e6" stroke="#f6f7f5" strokeWidth={0.2} />
+      <rect {...rect(o.x + PIT.xMin, o.z + PIT.zMin, o.x + PIT.xMax, o.z + PIT.zMax)} fill="#b8ad98" stroke={hot("construction-zone")} strokeWidth={0.15} />
+      <circle cx={o.x} cy={o.z - 0.85} r={0.42} fill="#5a4636" />
+      {PIT_COUNTERS.map((c) => (
+        <rect key={`${c.xMin}${c.zMin}`} {...rect(o.x + c.xMin, o.z + c.zMin, o.x + c.xMax, o.z + c.zMax)} fill="#ffffff" stroke="#bbb" strokeWidth={0.03} />
+      ))}
+      <rect {...rect(o.x + ZONE_EXIT.x - 0.5, o.z + R.zMax - 0.15, o.x + ZONE_EXIT.x + 0.5, o.z + R.zMax + 0.2)} fill="#39ff88" stroke={hot("zone-exit")} strokeWidth={0.1} />
+      {labels && (
+        <g {...LABEL_PROPS} fontSize={0.32}>
+          <text x={o.x - 0.3} y={o.z - 1.6}>محوطهٔ خاکی</text>
+          <text x={o.x + ZONE_EXIT.x} y={o.z + R.zMax - 0.35}>خروج</text>
+        </g>
+      )}
+    </>
   );
 }

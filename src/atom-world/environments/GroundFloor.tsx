@@ -200,7 +200,7 @@ function Mezzanine(props: {
   netWidth: number;
   netHeight: number;
 }) {
-  const { halfWidth: hw, width: W, height: h } = HALL;
+  const { halfWidth: hw, width: W } = HALL;
   const depth = MEZZANINE.zFront - MEZZANINE.zBack;
   const cz = (MEZZANINE.zFront + MEZZANINE.zBack) / 2;
   const bottom = MEZZANINE.top - MEZZANINE.thickness;
@@ -247,11 +247,6 @@ function Mezzanine(props: {
         <planeGeometry args={[props.netWidth, props.netHeight]} />
         <meshBasicMaterial map={props.netTex} transparent side={THREE.DoubleSide} depthWrite={false} color="#ffffff" />
       </mesh>
-      {/* the upper floor itself is phase 2 */}
-      <mesh position={[0, (MEZZANINE.top + h) / 2, MEZZANINE.zBack + 0.01]}>
-        <planeGeometry args={[W, h - MEZZANINE.top]} />
-        <meshStandardMaterial color="#202124" roughness={0.9} />
-      </mesh>
     </group>
   );
 }
@@ -263,6 +258,7 @@ function CeilingLights() {
   const xs = [-2.4, 0, 2.4];
   const frontZ = [11.4, 9.0, 6.6, 4.2, 1.8, -0.6, -3.0];
   const underZ = [-5.8, -8.4, -11.0];
+  const upper = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
@@ -277,6 +273,12 @@ function CeilingLights() {
       for (const z of underZ) {
         under.current?.setMatrixAt(i++, m.compose(new THREE.Vector3(x, MEZZANINE.top - MEZZANINE.thickness - 0.01, z), q, s));
       }
+    i = 0;
+    for (const x of xs)
+      for (const z of underZ) {
+        upper.current?.setMatrixAt(i++, m.compose(new THREE.Vector3(x, HALL.height - 0.012, z), q, s));
+      }
+    if (upper.current) upper.current.instanceMatrix.needsUpdate = true;
     if (front.current) front.current.instanceMatrix.needsUpdate = true;
     if (under.current) under.current.instanceMatrix.needsUpdate = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -284,6 +286,10 @@ function CeilingLights() {
   return (
     <>
       <instancedMesh ref={front} args={[undefined, undefined, xs.length * frontZ.length]}>
+        <planeGeometry args={[0.6, 0.6]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+      </instancedMesh>
+      <instancedMesh ref={upper} args={[undefined, undefined, xs.length * underZ.length]}>
         <planeGeometry args={[0.6, 0.6]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </instancedMesh>

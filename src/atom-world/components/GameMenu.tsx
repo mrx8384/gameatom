@@ -11,6 +11,7 @@ import { ControlsGuide } from "./GameHUD";
 export function GameMenu() {
   const open = useWorld((s) => s.menuOpen);
   const quality = useWorld((s) => s.quality);
+  const area = useWorld((s) => s.area);
   if (!open) return null;
   const close = () => worldStore.set({ menuOpen: false });
 
@@ -29,6 +30,15 @@ export function GameMenu() {
           <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={close} autoFocus>
             ▶ ادامهٔ بازی
           </button>
+          {area === "zone" ? (
+            <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: "hall" })}>
+              🚪 بازگشت به سالن اصلی
+            </button>
+          ) : (
+            <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: "construction-zone" })}>
+              🚜 دنیای ماشین‌آلات راه‌سازی
+            </button>
+          )}
           <div className={styles.sectionLabel}>کیفیت گرافیک</div>
           <div className={styles.seg} role="group" aria-label="کیفیت گرافیک">
             {QUALITY_LEVELS.map((q) => (

@@ -11,3 +11,8 @@ py $R/entrance/entrance-glass-white-sofas.jpg $T/mural-lamppost-man.jpg 1024 100
 py $R/entrance/entrance-glass-white-sofas.jpg $T/mural-batman-joker.jpg 800 800 872 168 1185 285 1185 617 872 630
 py $R/ground-floor/air-hockey-left-wall.jpg $T/mural-woman-lamp.jpg 1400 520 845 122 1440 244 1440 398 845 378
 py $R/ground-floor/air-hockey-left-wall.jpg $T/air-hockey-side-panel.jpg 1280 200 58 686 903 634 875 738 75 828
+# phase 2: upper floor + construction zone
+py $R/upper-floor/foot-pool-field-and-mural.jpg $T/mural-upper-back.jpg 1600 330 0 0 1440 0 1440 290 0 290
+py $R/upper-floor/footballs-tables-gray-sofa.jpg $T/mural-upper-dice.jpg 900 530 700 35 1300 30 1300 380 700 380
+py $R/upper-floor/footballs-tables-gray-sofa.jpg $T/mural-upper-cards.jpg 600 420 0 55 400 55 400 330 0 330
+py $R/construction-zone/construction-zone.jpg $T/mural-excavator.jpg 900 560 480 0 925 0 925 275 480 275

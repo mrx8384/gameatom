@@ -18,6 +18,8 @@ export interface MachineInfo {
   price: string | null;
   /** Future mini-game hook (e.g. the construction-machines game). */
   miniGame: string | null;
+  /** If set, interacting moves the player to this area instead of opening the info panel. */
+  travel?: "hall" | "construction-zone";
 }
 
 export const machines = {
@@ -41,10 +43,43 @@ export const machines = {
     prompt: "🚜 معرفی بازی ماشین‌آلات راه‌سازی",
     emoji: "🚜",
     description:
-      "محوطهٔ خاکی با بیل‌های مکانیکی و کامیون‌های کنترلی کوچک. (این بخش در فاز دوم و پس از تأیید محل دقیق آن در ساختمان، به نقشه اضافه می‌شود.)",
+      "محوطهٔ خاکی محصور با بیل‌های مکانیکی و کامیون‌های کنترلی کوچک، مسیرهای خاکی، جدول‌ها، فضای دایره‌ای وسط و پل چوبی کوچک؛ روی دیوار اصلی نقاشی بزرگ بیل مکانیکی زرد و نارنجی کشیده شده است. محل دقیق این بخش در ساختمان هنوز تأیید نشده و فعلاً به‌صورت بخش مستقل نمایش داده می‌شود.",
     photos: [{ src: "/atom-world/references/construction-zone/construction-zone.jpg", alt: "محوطهٔ ماشین‌آلات راه‌سازی" }],
     price: null,
     miniGame: "construction-excavator",
+  },
+  "foot-pool": {
+    id: "foot-pool",
+    name: "فوت‌پول (بیلیارد فوتبالی)",
+    prompt: "⚽ مشاهده زمین فوت‌پول",
+    emoji: "⚽",
+    description:
+      "زمین بزرگ بیلیارد در طبقهٔ دوم با فرش سرمه‌ای، دیواره‌های سفید با رویهٔ خاکستری و شش جیب با نورپردازی نارنجی. در این بازی توپ‌ها با ضربهٔ پا به سمت جیب‌ها زده می‌شوند.",
+    photos: [{ src: "/atom-world/references/upper-floor/foot-pool-field-and-mural.jpg", alt: "زمین فوت‌پول طبقهٔ دوم" }],
+    price: null,
+    miniGame: null,
+  },
+  "footballs-table": {
+    id: "footballs-table",
+    name: "میز بازی FOOTBALLS",
+    prompt: "🥅 مشاهده میز FOOTBALLS",
+    emoji: "🥅",
+    description:
+      "دو میز بازی FOOTBALLS در طبقهٔ دوم با بدنهٔ فلزی مشکی، قفس و تور محافظ، نشیمن‌های قرمز و تابلوی امتیاز دستی. توضیح نحوهٔ بازی پس از تأیید مجموعه تکمیل می‌شود.",
+    photos: [{ src: "/atom-world/references/upper-floor/footballs-tables-gray-sofa.jpg", alt: "میزهای FOOTBALLS و مبل خاکستری" }],
+    price: null,
+    miniGame: null,
+  },
+  "travel-hall": {
+    id: "travel-hall",
+    name: "بازگشت به سالن اصلی",
+    prompt: "🚪 بازگشت به سالن اصلی",
+    emoji: "🚪",
+    description: "",
+    photos: [],
+    price: null,
+    miniGame: null,
+    travel: "hall",
   },
 } satisfies Record<string, MachineInfo>;
 

@@ -28,6 +28,7 @@ export function GameHUD() {
   const panel = useWorld((s) => s.panel);
   const menuOpen = useWorld((s) => s.menuOpen);
   const helpOpen = useWorld((s) => s.helpOpen);
+  const area = useWorld((s) => s.area);
   const touch = useCoarsePointer();
   const machine = nearby ? getMachine(nearby.machineId) : undefined;
   const c = characters[character];
@@ -42,7 +43,7 @@ export function GameHUD() {
             <div className={styles.hudName} style={{ color: c.accent }}>
               {c.name}
             </div>
-            <div className={styles.hudFloor}>طبقهٔ همکف</div>
+            <div className={styles.hudFloor}>{AREA_LABEL[area]}</div>
           </div>
         </div>
         <div className={styles.hudButtons}>
@@ -60,7 +61,7 @@ export function GameHUD() {
       </div>
 
       {machine && !panel && !menuOpen && (
-        <button type="button" className={`${styles.prompt} ${touch ? styles.promptTouch : ""}`} onClick={() => worldStore.set({ panel: nearby })}>
+        <button type="button" className={`${styles.prompt} ${touch ? styles.promptTouch : ""}`} onClick={() => worldStore.set(machine.travel ? { travel: machine.travel, nearby: null } : { panel: nearby })}>
           {!touch && <span className={styles.key}>E</span>}
           <span>{machine.prompt}</span>
         </button>
@@ -78,6 +79,8 @@ export function GameHUD() {
     </div>
   );
 }
+
+export const AREA_LABEL = { ground: "طبقهٔ همکف", upper: "طبقهٔ دوم", zone: "🚜 ماشین‌آلات راه‌سازی" } as const;
 
 export function ControlsGuide() {
   const rows: [string, string][] = [
