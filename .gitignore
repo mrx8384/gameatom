@@ -54,3 +54,6 @@ next-env.d.ts
 
 # test-only third-party models, downloaded on demand by tests/e2e/model.mjs (not redistributed)
 /tests/fixtures/
+
+# stand-alone preview build
+/dist/

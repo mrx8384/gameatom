@@ -42,7 +42,8 @@ function useModelAvailable(url: string | undefined) {
   useEffect(() => {
     if (!url) return;
     let alive = true;
-    fetch(url, { method: "HEAD" })
+    // in-page blob/data URLs exist by construction (and HEAD is not allowed on them)
+    (url.startsWith("blob:") || url.startsWith("data:") ? Promise.resolve(new Response(null, { status: 200 })) : fetch(url, { method: "HEAD" }))
       .then((r) => r.ok)
       .catch(() => false)
       .then((ok) => {

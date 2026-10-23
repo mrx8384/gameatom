@@ -22,6 +22,9 @@ MOBILE=1 BASE_URL=http://localhost:3000 pnpm test:e2e # mobile / touch
 
 `/` is only a stand-in for the main site's homepage (with the entry button).
 
+Online preview (no server): `node scripts/build-preview.mjs` → `dist/preview/` (one page with the game inline,
+models embedded, textures/photos beside it; links to the main site are disabled there).
+
 Character models: `pnpm dev`, then `BASE_URL=http://localhost:3000 node scripts/export-characters.mjs` rebuilds
 `public/atom-world/models/atom-{boy,girl}.glb`; `/atom-world/model-lab` (dev only) shows a front/side/back turnaround.
 
