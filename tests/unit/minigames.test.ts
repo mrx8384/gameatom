@@ -105,12 +105,49 @@ describe("excavator", () => {
     expect(totalSoil(s)).toBeCloseTo(before, 3);
   });
 
-  it("swings to the other side only when the bucket is out of the ground", () => {
+  it("swings to the other side and back", () => {
     const s = createExcavator();
-    expect(swing(s)).toBe(true);
+    expect(swing(s)).toBe("ok");
+    run(s, idle, () => s.swingT >= 1 && !s.swingPending, 200);
     expect(s.facing).toBe(-1);
-    run(s, idle, () => s.swingT >= 1, 120);
-    expect(swing(s)).toBe(true);
+    expect(swing(s)).toBe("ok");
+    run(s, idle, () => s.swingT >= 1 && !s.swingPending, 200);
+    expect(s.facing).toBe(1);
+  });
+
+  it("a full bucket can be lifted out of the soil, and swing then lifts it clear by itself", () => {
+    const s = createExcavator();
+    s.bucket = -0.6;
+    run(s, { ...idle, boom: -1 }, () => false, 60);
+    run(s, { ...idle, boom: -1, bucket: -1 }, () => false, 90);
+    expect(s.load).toBeGreaterThan(BUCKET_CAP * 0.9);
+    const boom0 = s.boom;
+    run(s, { ...idle, boom: 1 }, () => false, 20);
+    expect(s.boom).toBeGreaterThan(boom0); // not stuck
+    expect(swing(s)).toBe("ok");
+    run(s, idle, () => s.facing === -1 && s.swingT >= 1, 300);
+    expect(s.facing).toBe(-1);
+    expect(s.load).toBeGreaterThan(BUCKET_CAP * 0.9); // the load stays in the bucket
+  });
+
+  it("a full round with the controls only: dig, swing, dump into the truck", () => {
+    const s = createExcavator();
+    s.bucket = -0.6;
+    run(s, { ...idle, boom: -1 }, () => false, 60);
+    run(s, { ...idle, boom: -1, bucket: -1 }, () => s.load >= BUCKET_CAP * 0.9, 300);
+    swing(s);
+    run(s, idle, () => s.facing === -1 && s.swingT >= 1, 300);
+    // from the starting spot the swing brings the bucket over the truck bed
+    expect(armPose(s).wrist.x).toBeGreaterThan(TRUCK.x0 + 0.3);
+    expect(armPose(s).wrist.x).toBeLessThan(TRUCK.x1);
+    run(s, { ...idle, bucket: 1 }, () => s.load === 0 && s.grains.length === 0, 600);
+    expect(s.delivered).toBeGreaterThan(BUCKET_CAP * 0.5);
+  });
+
+  it("ignores a second swing while turning", () => {
+    const s = createExcavator();
+    swing(s);
+    expect(swing(s)).toBe("busy");
   });
 
   it("ends when the timer runs out", () => {

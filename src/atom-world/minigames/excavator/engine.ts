@@ -13,7 +13,9 @@ export const LIMITS = {
   bucket: [-2.6, 1.15],
   baseX: [4.3, 7.7],
 } as const;
-const SPEED = { drive: 1.3, boom: 0.75, stick: 0.95, bucket: 1.7, swing: 1 / 0.7 };
+const SPEED = { drive: 1.3, boom: 0.75, stick: 0.95, bucket: 1.7, swing: 1 / 0.9, autoLift: 1.1 };
+/** Clearance the bucket needs over the ground / truck before the cab may turn. */
+const SWING_CLEAR = 0.08;
 export const BUCKET_CAP = 0.34; // soil area a full bucket holds
 export const TRUCK = { x0: 0.6, x1: 3.4, bed: 1.0, wall: 1.6, cap: 1.25 } as const;
 export const GAME_TIME = 120;
@@ -35,7 +37,14 @@ export interface Grain {
   amount: number;
 }
 
-export type DigEvent = { type: "dig" } | { type: "pour" } | { type: "deliver"; amount: number } | { type: "truckFull" } | { type: "blocked" };
+export type DigEvent =
+  | { type: "dig" }
+  | { type: "pour" }
+  | { type: "deliver"; amount: number }
+  | { type: "truckFull" }
+  | { type: "blocked" }
+  | { type: "swingStart" }
+  | { type: "swingBlocked" };
 
 export interface ExcavatorState {
   baseX: number;
@@ -43,6 +52,8 @@ export interface ExcavatorState {
   facing: 1 | -1;
   /** Swing animation 0..1 (1 = settled). */
   swingT: number;
+  /** Swing asked for: the boom lifts by itself until the bucket clears the ground, then the cab turns. */
+  swingPending: boolean;
   boom: number;
   stick: number;
   bucket: number;
@@ -73,6 +84,7 @@ export function createExcavator(): ExcavatorState {
     baseX: 6.3,
     facing: 1,
     swingT: 1,
+    swingPending: false,
     boom: 0.55,
     stick: -1.55,
     bucket: -1.9,
@@ -132,10 +144,26 @@ export function stepExcavator(s: ExcavatorState, c: Controls, dtIn: number): Dig
 
   // swing animation (arm locked while turning)
   if (s.swingT < 1) s.swingT = Math.min(1, s.swingT + dt * SPEED.swing);
+  if (s.swingPending) {
+    if (swingClear(s)) {
+      s.facing = s.facing === 1 ? -1 : 1;
+      s.swingT = 0;
+      s.swingPending = false;
+      ev.push({ type: "swingStart" });
+    } else if (s.boom >= LIMITS.boom[1] - 1e-6) {
+      s.swingPending = false;
+      ev.push({ type: "swingBlocked" });
+    } else {
+      // lift the boom first (the operator's hands are off the joysticks meanwhile)
+      s.boom = clamp(s.boom + SPEED.autoLift * dt, LIMITS.boom);
+    }
+  }
 
   // tracks: the machine cannot drive while the bucket is in the ground
   const prev = { baseX: s.baseX, boom: s.boom, stick: s.stick, bucket: s.bucket };
-  if (s.swingT >= 1) {
+  const prevPose = armPose(s);
+  const prevDepth = surfaceAt(s, prevPose.tip.x) - prevPose.tip.y;
+  if (s.swingT >= 1 && !s.swingPending) {
     s.baseX = clamp(s.baseX + c.drive * SPEED.drive * dt, LIMITS.baseX);
     s.boom = clamp(s.boom + c.boom * SPEED.boom * dt, LIMITS.boom);
     s.stick = clamp(s.stick + c.stick * SPEED.stick * dt, LIMITS.stick);
@@ -156,8 +184,8 @@ export function stepExcavator(s: ExcavatorState, c: Controls, dtIn: number): Dig
         s.load += took;
         ev.push({ type: "dig" });
       }
-      if (surfaceAt(s, tip.x) - tip.y > 0.08) blocked = true;
-    } else if (floor - tip.y > 0.08) blocked = true;
+      if (pushedDeeper(surfaceAt(s, tip.x) - tip.y, prevDepth)) blocked = true;
+    } else if (pushedDeeper(floor - tip.y, prevDepth)) blocked = true;
   }
   if (blocked) {
     Object.assign(s, prev);
@@ -229,17 +257,35 @@ export function stepExcavator(s: ExcavatorState, c: Controls, dtIn: number): Dig
   return ev;
 }
 
-/** Turns the cab to the other side. */
-export function swing(s: ExcavatorState) {
-  if (s.swingT < 1 || s.over) return false;
-  const next = { ...s, facing: (s.facing === 1 ? -1 : 1) as 1 | -1 };
-  const tip = armPose(next).tip;
-  // can't swing with the bucket inside the soil
-  if (tip.y < surfaceAt(s, tip.x) || inTruckBody(s, tip.x, tip.y)) return false;
-  if (armPose(s).tip.y < surfaceAt(s, armPose(s).tip.x)) return false;
-  s.facing = next.facing;
-  s.swingT = 0;
-  return true;
+/** A full bucket can always be pulled out of the soil; it just can't be pushed deeper. */
+function pushedDeeper(depth: number, prevDepth: number) {
+  return depth > 0.08 && depth > prevDepth + 1e-4;
+}
+
+/** Bucket clear of the ground on this side and of the ground / truck on the other side. */
+function swingClear(s: ExcavatorState) {
+  const here = armPose(s).tip;
+  const there = armPose({ ...s, facing: -s.facing }).tip;
+  return (
+    here.y >= surfaceAt(s, here.x) + SWING_CLEAR &&
+    there.y >= surfaceAt(s, there.x) + SWING_CLEAR &&
+    !inTruckBody(s, there.x, there.y - SWING_CLEAR) &&
+    there.x > 0.05 &&
+    there.x < SCENE.width - 0.05
+  );
+}
+
+export type SwingResult = "ok" | "busy" | "over";
+
+/**
+ * Asks the cab to turn to the other side (truck ↔ soil pile). If the bucket is low, the boom is
+ * lifted automatically first, as an operator would. The load stays in the bucket.
+ */
+export function swing(s: ExcavatorState): SwingResult {
+  if (s.over) return "over";
+  if (s.swingT < 1 || s.swingPending) return "busy";
+  s.swingPending = true;
+  return "ok";
 }
 
 function carve(s: ExcavatorState, x: number, y: number, room: number) {

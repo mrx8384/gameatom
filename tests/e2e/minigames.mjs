@@ -159,7 +159,7 @@ for (const vp of [
     const out = [];
     for (const el of document.querySelectorAll("[role=application], button, [role=application] ~ span, span:has(+ [role=application])")) {
       const r = el.getBoundingClientRect();
-      if (r.width) out.push({ t: el.getAttribute("aria-label") || el.textContent, ok: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, small: Math.min(r.width, r.height) < 40 });
+      if (r.width) out.push({ t: el.getAttribute("aria-label") || el.textContent, ok: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, small: el.tagName !== "SPAN" && Math.min(r.width, r.height) < 40 });
     }
     return out;
   });

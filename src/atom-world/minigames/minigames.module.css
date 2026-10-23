@@ -133,6 +133,12 @@
   cursor: pointer;
   direction: rtl;
 }
+/* phones: between the joysticks, where the thumbs are */
+.swingBtnTouch { top: auto; bottom: calc(0.8rem + env(safe-area-inset-bottom)); min-height: 52px; padding-inline: 1rem; z-index: 2; }
+@media (orientation: landscape) {
+  /* landscape: the scene sits low, the free space is at the top */
+  .swingBtnTouch { top: 0.6rem; bottom: auto; }
+}
 .swingBtn:focus-visible { outline: 2px solid var(--aw-green); outline-offset: 2px; }
 
 .stickWrap { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; direction: rtl; }

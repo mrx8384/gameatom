@@ -61,7 +61,7 @@ export default function ExcavatorGame({ paused, onHud, onEnd }: MiniGameProps) {
   }, [msg]);
 
   function trySwing() {
-    if (!swing(sim.current)) setMsg("اول جام را از خاک بیرون بیاورید");
+    swing(sim.current);
   }
 
   const canvas = useCanvasLoop((ctx, w, h, dt) => {
@@ -90,6 +90,10 @@ export default function ExcavatorGame({ paused, onHud, onEnd }: MiniGameProps) {
         } else if (e.type === "blocked" && fx.blocked <= 0 && (c.boom || c.stick || c.bucket || c.drive)) {
           audio.blocked();
           fx.blocked = 0.5;
+        } else if (e.type === "swingStart") {
+          audio.blocked();
+        } else if (e.type === "swingBlocked") {
+          setMsg("این‌جا جای چرخیدن نیست؛ کمی جلو یا عقب بروید");
         } else if (e.type === "truckFull") {
           audio.truckHorn();
           setMsg(`کامیون پر شد! +${fa(50)} امتیاز`);
@@ -144,7 +148,7 @@ export default function ExcavatorGame({ paused, onHud, onEnd }: MiniGameProps) {
           </div>
         </>
       )}
-      <button type="button" className={`${styles.swingBtn}`} onClick={trySwing}>
+      <button type="button" className={`${styles.swingBtn} ${touch ? styles.swingBtnTouch : ""}`} onClick={trySwing} aria-label="چرخش کابین به سمت دیگر">
         🔄 چرخش
       </button>
     </div>
@@ -248,7 +252,8 @@ function drawTruck(ctx: CanvasRenderingContext2D, s: ExcavatorState, X: (x: numb
 }
 
 function drawExcavator(ctx: CanvasRenderingContext2D, s: ExcavatorState, X: (x: number) => number, Y: (y: number) => number, scale: number) {
-  const f = s.facing * (2 * s.swingT - 1); // -1..1 while turning (seen edge-on at 0)
+  // seen from the side, a turning cab looks like its arm shortens and comes back on the other side
+  const f = -s.facing * Math.cos(Math.PI * s.swingT);
   const bx = s.baseX;
   // tracks
   ctx.fillStyle = "#1d1d1d";
