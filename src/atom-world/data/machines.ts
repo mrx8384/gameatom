@@ -1,3 +1,6 @@
+import { useSyncExternalStore } from "react";
+import { createStore } from "../store";
+
 /**
  * Machines / attractions shown in the 3D world.
  *
@@ -5,6 +8,8 @@
  * machine by `id`. `price` stays null until the club records a real tariff on the site — the UI
  * then says the tariff is not registered yet (never show invented prices).
  */
+export type MiniGameId = "air-hockey" | "construction-excavator";
+
 export interface MachineInfo {
   id: string;
   name: string;
@@ -16,8 +21,8 @@ export interface MachineInfo {
   photos: { src: string; alt: string }[];
   /** Real tariff text from the site, or null when not registered. */
   price: string | null;
-  /** Future mini-game hook (e.g. the construction-machines game). */
-  miniGame: string | null;
+  /** Mini-game started from the info panel («شروع مینی‌گیم»). */
+  miniGame: MiniGameId | null;
   /** If set, interacting moves the player to this area instead of opening the info panel. */
   travel?: "hall" | "construction-zone";
   /** Buttons to pages of the main site (paths relative to the site root). */
@@ -41,7 +46,7 @@ export const machines = {
       { src: "/atom-world/photos/hall-overview.webp", alt: "نمای کلی سالن طبقهٔ همکف" },
     ],
     price: null,
-    miniGame: null,
+    miniGame: "air-hockey",
   },
   "construction-machines": {
     id: "construction-machines",
@@ -105,6 +110,25 @@ export const machines = {
 
 export type MachineId = keyof typeof machines;
 
+/**
+ * Live machine data: the local defaults above, with whatever the club saved in the site's admin
+ * panel merged over them (see data/remoteMachines.ts). Starts with the local data, so the world
+ * works the same when the site is unreachable.
+ */
+export const machineStore = createStore<{ byId: Record<string, MachineInfo> }>({ byId: { ...machines } });
+
 export function getMachine(id: string): MachineInfo | undefined {
-  return (machines as Record<string, MachineInfo>)[id];
+  return machineStore.get().byId[id];
+}
+
+export function allMachines(): MachineInfo[] {
+  return Object.values(machineStore.get().byId);
+}
+
+export function useMachines(): Record<string, MachineInfo> {
+  return useSyncExternalStore(machineStore.subscribe, () => machineStore.get().byId, () => machineStore.get().byId);
+}
+
+export function useMachine(id: string): MachineInfo | undefined {
+  return useMachines()[id];
 }

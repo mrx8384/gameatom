@@ -24,6 +24,8 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
   const characterId = useWorld((s) => s.character);
   const inZone = useWorld((s) => s.area === "zone");
   const ready = useWorld((s) => s.ready);
+  // a mini-game covers the screen: stop drawing the 3D world (battery, GPU) until it closes
+  const miniGame = useWorld((s) => s.miniGame !== null);
   const preset = QUALITY_PRESETS[quality];
   const [hidden, setHidden] = useState(false);
 
@@ -43,7 +45,7 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
   return (
     <Canvas
       key={quality}
-      frameloop={hidden ? "never" : "always"}
+      frameloop={hidden || miniGame ? "never" : "always"}
       shadows={preset.shadows}
       dpr={[1, preset.maxDpr]}
       gl={{ antialias: preset.antialias, powerPreference: "high-performance", stencil: false }}

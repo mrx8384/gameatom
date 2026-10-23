@@ -1,0 +1,225 @@
+/**
+ * Mini-games + admin-panel data: opens the air-hockey and excavator mini-games from the world,
+ * plays a little with mouse / keys / joysticks, forces the end of each round and checks the
+ * result card; then loads machine info from a mocked site endpoint (?machinesUrl=) and checks
+ * the info panel shows it. Usage: BASE_URL=http://localhost:3000 node tests/e2e/minigames.mjs
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const SHOTS = process.env.SHOTS ?? "tests/e2e/shots";
+mkdirSync(SHOTS, { recursive: true });
+let failures = 0;
+const check = (cond, msg) => {
+  console.log(`${cond ? "ok" : "FAIL"} - ${msg}`);
+  if (!cond) failures++;
+};
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium",
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
+
+async function open(opts, query = "") {
+  const ctx = await browser.newContext({ locale: "fa-IR", ...opts });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(BASE + "/atom-world");
+  await page.evaluate(() => {
+    localStorage.setItem("atom-world:quality", "low");
+    localStorage.setItem("atom-world:help-seen", "1");
+    localStorage.removeItem("atom-world:best:construction-excavator");
+  });
+  await page.goto(BASE + "/atom-world?debug=1" + query);
+  await page.getByRole("button", { name: "شروع ماجراجویی" }).click();
+  await page.waitForFunction(() => !!window.__atomWorld && !document.body.innerText.includes("در حال بارگذاری سالن"), null, { timeout: 120000 });
+  return { ctx, page, errors };
+}
+
+async function openFromList(page, name) {
+  await page.getByRole("button", { name: "منو" }).first().click();
+  await page.getByRole("button", { name: /بازی‌ها و خدمات/ }).click();
+  const item = page.getByRole("listitem").filter({ hasText: name });
+  await item.getByRole("button", { name: /مینی‌گیم/ }).click();
+}
+
+const frameloop = (page) => page.evaluate(() => window.__atomWorldRenderer?.getContext?.() && document.querySelector("canvas") !== null);
+
+const ONLY = process.env.ONLY ?? "";
+const run = (k) => !ONLY || ONLY.split(",").includes(k);
+
+// ── desktop: air hockey from the info panel
+if (run("hockey")) {
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: -1.3, z: 6.9, y: 0, heading: Math.PI });
+    r.camera.snap = true;
+  });
+  await page.getByRole("button", { name: /مشاهده بازی ایرهاکی/ }).click();
+  await page.getByRole("dialog", { name: /ایرهاکی/ }).waitFor();
+  await page.getByRole("button", { name: /مینی‌گیم ایرهاکی/ }).click();
+  const dlg = page.getByRole("dialog", { name: "ایرهاکی" });
+  await dlg.waitFor();
+  check(await frameloop(page), "3D canvas still mounted (paused) under the mini-game");
+  const res = await new AxeBuilder({ page }).disableRules(["region"]).analyze();
+  const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  check(bad.length === 0, `mini-game intro accessibility${bad.length ? " → " + bad.map((v) => v.id).join(", ") : ""}`);
+  await page.getByRole("button", { name: "سخت" }).click();
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  const box = await page.locator("canvas").last().boundingBox();
+  const before = await page.evaluate(() => ({ ...window.__atomMiniGame.player }));
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.5);
+  await page.waitForTimeout(1500);
+  const after = await page.evaluate(() => ({ ...window.__atomMiniGame.player }));
+  check(Math.hypot(after.x - before.x, after.y - before.y) > 0.05, "the mallet follows the mouse");
+  check(await page.evaluate(() => window.__atomMiniGame.difficulty === "hard"), "difficulty choice is used");
+  await page.screenshot({ path: `${SHOTS}/mg-hockey-desktop.png` });
+  // pause with Esc, resume
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "ادامهٔ بازی" }).waitFor();
+  const t0 = await page.evaluate(() => window.__atomMiniGame.elapsed);
+  await page.waitForTimeout(1200);
+  check((await page.evaluate(() => window.__atomMiniGame.elapsed)) === t0, "Esc pauses the match");
+  await page.getByRole("button", { name: "ادامهٔ بازی" }).click();
+  // force the winning goal
+  await page.evaluate(() => {
+    const s = window.__atomMiniGame;
+    s.score.player = 4;
+    s.pause = 0;
+    s.ai.x = s.aiTarget.x = 0.4;
+    s.aiThink = 99;
+    Object.assign(s.puck, { x: 0, y: -0.8, vx: 0, vy: -4 });
+  });
+  await page.getByText("🏆 بردید!").waitFor({ timeout: 30000 });
+  check(true, "winning shows the result card");
+  await page.screenshot({ path: `${SHOTS}/mg-hockey-result.png` });
+  await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
+  await page.getByRole("dialog", { name: "ایرهاکی" }).waitFor({ state: "detached" });
+  check(await page.evaluate(() => window.__atomWorld.player.x > -2), "back in the world after the mini-game");
+  check(errors.length === 0, `desktop: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
+// ── desktop: excavator from the games list, keyboard
+if (run("excavator")) {
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
+  await openFromList(page, "ماشین‌آلات");
+  await page.getByRole("dialog", { name: /بیل مکانیکی/ }).waitFor();
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  const b0 = await page.evaluate(() => ({ boom: window.__atomMiniGame.boom, x: window.__atomMiniGame.baseX }));
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("d");
+  await page.waitForTimeout(3000);
+  await page.keyboard.up("ArrowUp");
+  await page.keyboard.up("d");
+  const b1 = await page.evaluate(() => ({ boom: window.__atomMiniGame.boom, x: window.__atomMiniGame.baseX }));
+  check(b1.boom > b0.boom, "↑ raises the boom");
+  check(b1.x > b0.x, "D drives the tracks");
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(800);
+  check(await page.evaluate(() => window.__atomMiniGame.facing === -1), "Space swings the cab towards the truck");
+  // put a full bucket over the truck and dump it with →
+  await page.evaluate(() => Object.assign(window.__atomMiniGame, { swingT: 1, facing: -1, baseX: 4.3, boom: 1.1, stick: -2.28, bucket: -1.96, load: 0.34 }));
+  await page.keyboard.down("ArrowRight");
+  await page.waitForFunction(() => window.__atomMiniGame.score > 10, null, { timeout: 60000 });
+  await page.keyboard.up("ArrowRight");
+  check(true, "dumping over the truck scores");
+  await page.screenshot({ path: `${SHOTS}/mg-excavator-desktop.png` });
+  await page.evaluate(() => (window.__atomMiniGame.timeLeft = 0.2));
+  await page.getByText(/وقت تمام شد/).first().waitFor({ timeout: 30000 });
+  check(await page.getByText(/رکورد جدید/).isVisible(), "a first score is saved as the record");
+  await page.screenshot({ path: `${SHOTS}/mg-excavator-result.png` });
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: /بیل مکانیکی/ }).waitFor({ state: "detached" });
+  check(errors.length === 0, `excavator: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
+// ── phones: excavator joysticks (portrait + landscape), hockey touch
+for (const vp of [
+  { name: "portrait", viewport: { width: 390, height: 844 } },
+  { name: "landscape", viewport: { width: 844, height: 390 } },
+].filter(() => run("touch"))) {
+  const { ctx, page, errors } = await open({ viewport: vp.viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await openFromList(page, "ماشین‌آلات");
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  const sticks = page.getByRole("application");
+  check((await sticks.count()) === 2, `${vp.name}: two joysticks`);
+  const layout = await page.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll("[role=application], button")) {
+      const r = el.getBoundingClientRect();
+      if (r.width) out.push({ t: el.getAttribute("aria-label") || el.textContent, ok: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, small: Math.min(r.width, r.height) < 40 });
+    }
+    return out;
+  });
+  const outside = layout.filter((l) => !l.ok);
+  check(outside.length === 0, `${vp.name}: controls inside the screen${outside.length ? " → " + outside.map((o) => o.t).join(", ") : ""}`);
+  const small = layout.filter((l) => l.small);
+  check(small.length === 0, `${vp.name}: touch targets ≥ 40px${small.length ? " → " + small.map((o) => o.t).join(", ") : ""}`);
+  // right stick up = boom up (drag with a touch-like pointer)
+  const rs = await sticks.nth(1).boundingBox();
+  const boom0 = await page.evaluate(() => window.__atomMiniGame.boom);
+  const cx = rs.x + rs.width / 2;
+  const cy = rs.y + rs.height / 2;
+  await sticks.nth(1).dispatchEvent("pointerdown", { pointerId: 7, clientX: cx, clientY: cy, pointerType: "touch", isPrimary: true, buttons: 1 });
+  await sticks.nth(1).dispatchEvent("pointermove", { pointerId: 7, clientX: cx, clientY: cy - rs.height / 2, pointerType: "touch", isPrimary: true, buttons: 1 });
+  await page.waitForTimeout(2500);
+  await sticks.nth(1).dispatchEvent("pointerup", { pointerId: 7, clientX: cx, clientY: cy, pointerType: "touch", isPrimary: true });
+  check((await page.evaluate(() => window.__atomMiniGame.boom)) > boom0, `${vp.name}: right joystick up raises the boom`);
+  await page.screenshot({ path: `${SHOTS}/mg-excavator-${vp.name}.png` });
+  await page.getByRole("button", { name: "خروج از مینی‌گیم" }).click();
+  // hockey on touch
+  await openFromList(page, "ایرهاکی");
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: `${SHOTS}/mg-hockey-${vp.name}.png` });
+  check(errors.length === 0, `${vp.name}: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
+// ── machine info from the site's admin panel (mocked endpoint)
+if (run("admin")) {
+  const ctxOpts = { viewport: { width: 1280, height: 720 } };
+  const c2 = await browser.newContext({ locale: "fa-IR", ...ctxOpts });
+  await c2.route((u) => u.pathname === "/mock-admin/machines.json", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ version: 1, machines: { "air-hockey": { price: "تعرفهٔ آزمایشی از پنل", description: "توضیح ویرایش‌شده در پنل مدیریت." }, "foot-pool": { listed: false } } }),
+    }),
+  );
+  const page = await c2.newPage();
+  await page.goto(BASE + "/atom-world");
+  await page.evaluate(() => {
+    localStorage.setItem("atom-world:quality", "low");
+    localStorage.setItem("atom-world:help-seen", "1");
+  });
+  await page.goto(BASE + "/atom-world?debug=1&machinesUrl=/mock-admin/machines.json");
+  await page.getByRole("button", { name: "شروع ماجراجویی" }).click({ timeout: 90000 });
+  await page.waitForFunction(() => !!window.__atomWorld && !document.body.innerText.includes("در حال بارگذاری سالن"), null, { timeout: 120000 });
+  await page.getByRole("button", { name: "منو" }).first().click();
+  await page.getByRole("button", { name: /بازی‌ها و خدمات/ }).click();
+  check(!(await page.getByRole("listitem").filter({ hasText: "فوت‌پول" }).count()), "an item hidden in the panel is not listed");
+  await page.getByRole("listitem").filter({ hasText: "ایرهاکی" }).getByRole("button", { name: "اطلاعات" }).click();
+  await page.getByText("تعرفهٔ آزمایشی از پنل").waitFor({ timeout: 10000 });
+  check(await page.getByText("توضیح ویرایش‌شده در پنل مدیریت.").isVisible(), "info panel shows the tariff and description from the admin panel");
+  await page.screenshot({ path: `${SHOTS}/mg-admin-data.png` });
+  await c2.close();
+}
+
+await browser.close();
+if (failures) {
+  console.log(`\n${failures} check(s) failed`);
+  process.exit(1);
+}

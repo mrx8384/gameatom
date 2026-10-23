@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getMachine } from "../data/machines";
+import { useMachine } from "../data/machines";
+import { MINI_GAMES } from "../minigames/registry";
 import { useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
 import { SITE_URL } from "../config";
@@ -19,7 +20,7 @@ export function InteractionPanel() {
 }
 
 function PanelBody({ machineId }: { machineId: string }) {
-  const m = getMachine(machineId);
+  const m = useMachine(machineId);
   const [photo, setPhoto] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
@@ -73,6 +74,11 @@ function PanelBody({ machineId }: { machineId: string }) {
               {l.label} ↗
             </a>
           ))}
+          {m.miniGame && (
+            <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ panel: null, miniGame: m.miniGame })}>
+              🎮 مینی‌گیم {MINI_GAMES[m.miniGame].title}
+            </button>
+          )}
           <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={close}>
             بازگشت به بازی
           </button>

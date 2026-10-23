@@ -1,2 +1,9 @@
 /** Where «بازگشت به سایت» goes. Same origin by default (the game lives at /atom-world of the site). */
 export const SITE_URL = process.env.NEXT_PUBLIC_ATOM_SITE_URL || "/";
+
+/**
+ * JSON endpoint with the machine info edited in the site's admin panel (tariff, description,
+ * photos). Unset = only the built-in data is used. After the merge: "/api/atom-world/machines".
+ * Contract: docs/ADMIN_MACHINES.md.
+ */
+export const MACHINES_URL = process.env.NEXT_PUBLIC_ATOM_MACHINES_URL || "";

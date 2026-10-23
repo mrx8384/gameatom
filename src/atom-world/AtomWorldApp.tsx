@@ -14,6 +14,8 @@ import { releaseCharacterModels } from "./characters/GltfCharacter";
 import { InteractionPanel } from "./components/InteractionPanel";
 import { MiniMap } from "./components/MiniMap";
 import { MobileControls } from "./components/MobileControls";
+import { loadRemoteMachines } from "./data/remoteMachines";
+import { MiniGameHost } from "./minigames/MiniGameHost";
 import { type CharacterId, isCharacterId } from "./data/characters";
 import { closeHelp, hasSeenHelp, loadPref, savePref, useWorld, worldStore } from "./store";
 import { KeyboardInput } from "./systems/input";
@@ -117,12 +119,17 @@ function GameSession() {
     apply();
     audio.startAmbient();
     let panel = worldStore.get().panel;
+    let mini = worldStore.get().miniGame;
     const unsub = worldStore.subscribe(() => {
       apply();
-      const next = worldStore.get().panel;
-      if (next && !panel) audio.openPanel();
-      if (!next && panel) audio.closePanel();
-      panel = next;
+      const st = worldStore.get();
+      if (st.panel && !panel) audio.openPanel();
+      if (!st.panel && panel && !st.miniGame) audio.closePanel();
+      panel = st.panel;
+      // the hall ambience stops while a mini-game is open
+      if (st.miniGame && !mini) audio.stopAmbient();
+      if (!st.miniGame && mini) audio.startAmbient();
+      mini = st.miniGame;
     });
     const unlock = () => {
       audio.unlock();
@@ -138,11 +145,17 @@ function GameSession() {
     };
   }, []);
 
+  // tariffs / descriptions / photos edited in the site's admin panel (if configured)
+  useEffect(() => {
+    void loadRemoteMachines();
+  }, []);
+
   useEffect(() => {
     const kb = new KeyboardInput(
       runtime.current.input,
       () => {
         const s = worldStore.get();
+        if (s.miniGame) return; // the mini-game handles Esc itself (pause)
         if (s.panel) worldStore.set({ panel: null });
         else if (s.mapOpen) worldStore.set({ mapOpen: false, mapFocus: null });
         else if (s.listOpen) worldStore.set({ listOpen: false });
@@ -151,7 +164,7 @@ function GameSession() {
       },
       () => {
         const s = worldStore.get();
-        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null;
+        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null;
       },
     );
     kb.attach();
@@ -162,7 +175,7 @@ function GameSession() {
     }
     return () => {
       kb.detach();
-      worldStore.set({ nearby: null, panel: null, menuOpen: false, mapOpen: false });
+      worldStore.set({ nearby: null, panel: null, menuOpen: false, mapOpen: false, miniGame: null });
     };
   }, [runtime]);
 
@@ -175,6 +188,7 @@ function GameSession() {
       <InteractionPanel />
       <GameMenu />
       <MachineList />
+      <MiniGameHost />
       <Toast />
       {!ready && (
         <div className={styles.loading}>

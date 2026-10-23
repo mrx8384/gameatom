@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { CharacterId } from "./data/characters";
+import type { MiniGameId } from "./data/machines";
 import type { Area } from "./data/world";
 import type { QualityLevel } from "./systems/QualityManager";
 
@@ -35,6 +36,8 @@ export interface WorldState {
   loadProgress: number;
   /** The WebGL context was lost. */
   contextLost: boolean;
+  /** Mini-game being played (the 3D world is paused meanwhile). */
+  miniGame: MiniGameId | null;
 }
 
 type Listener = () => void;
@@ -85,6 +88,7 @@ export const worldStore = createStore<WorldState>({
   toast: null,
   loadProgress: 0,
   contextLost: false,
+  miniGame: null,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {
@@ -97,7 +101,7 @@ export function useWorld<S>(selector: (s: WorldState) => S): S {
 
 /** True while an overlay owns the input (menus, info panel). */
 export function inputBlocked(s: WorldState = worldStore.get()) {
-  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null;
+  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null;
 }
 
 /** Player pose for the mini-map; written by the controller (not reactive, read on an interval). */

@@ -45,6 +45,10 @@ What changed:
   no horizontal scroll, every button on screen, touch targets ≥ 40 px, RTL, axe accessibility (no serious/critical
   issues) on selector, menu and info panel.
 
+- Phase 6: unit tests for the mini-game engines and admin data (35 unit tests in total) and `tests/e2e/minigames.mjs`
+  (26 checks: both games on desktop, 390×844 and 844×390; mouse / keys / joysticks; pause; results; record; axe on
+  the intro; admin data shown in the info panel and list).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 

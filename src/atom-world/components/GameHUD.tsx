@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { SITE_URL } from "../config";
 import { characters } from "../data/characters";
-import { getMachine } from "../data/machines";
+import { useMachines } from "../data/machines";
 import { closeHelp, useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
 
@@ -30,7 +30,8 @@ export function GameHUD() {
   const helpOpen = useWorld((s) => s.helpOpen);
   const area = useWorld((s) => s.area);
   const touch = useCoarsePointer();
-  const machine = nearby ? getMachine(nearby.machineId) : undefined;
+  const all = useMachines();
+  const machine = nearby ? all[nearby.machineId] : undefined;
   const c = characters[character];
 
   return (

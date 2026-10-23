@@ -142,6 +142,55 @@ class AudioManager {
     this.tone(740, { gain: 0.05, decay: 0.12, slideTo: 520 });
   }
 
+  // ── mini-games
+  /** Mallet / puck hit; v = speed (0..5). */
+  hockeyHit(v: number) {
+    const k = Math.min(1, v / 4);
+    this.tone(1300 + k * 600, { gain: 0.05 + 0.1 * k, decay: 0.04, type: "square" });
+    this.burst({ freq: 3000, q: 1.2, gain: 0.06 + 0.08 * k, decay: 0.04 });
+  }
+
+  hockeyWall(v: number) {
+    const k = Math.min(1, v / 4);
+    this.burst({ freq: 1800, q: 2, gain: 0.04 + 0.07 * k, decay: 0.05 });
+  }
+
+  /** Goal horn: rising for the player, falling for the computer. */
+  goal(good: boolean) {
+    const notes = good ? [523, 659, 784, 1047] : [440, 370, 311];
+    notes.forEach((f, i) => this.tone(f, { gain: 0.08, decay: 0.22, type: "triangle", at: i * 0.11 }));
+  }
+
+  /** Bucket biting into the soil. */
+  dig() {
+    this.burst({ freq: 240, q: 0.8, type: "lowpass", gain: 0.12, decay: 0.12, rate: 0.6 });
+  }
+
+  /** Soil pouring (call a few times per second while pouring). */
+  pour() {
+    this.burst({ freq: 1400, q: 0.5, gain: 0.05, attack: 0.03, decay: 0.25, rate: 0.5 });
+  }
+
+  /** Hydraulics straining against a limit. */
+  blocked() {
+    this.tone(120, { gain: 0.05, decay: 0.12, type: "sawtooth" });
+  }
+
+  truckHorn() {
+    this.tone(392, { gain: 0.07, decay: 0.3, type: "square" });
+    this.tone(392, { gain: 0.07, decay: 0.35, type: "square", at: 0.38 });
+  }
+
+  countdown(last: boolean) {
+    this.tone(last ? 1175 : 784, { gain: 0.08, decay: last ? 0.35 : 0.15 });
+  }
+
+  /** Match result jingle. */
+  result(won: boolean) {
+    const notes = won ? [523, 659, 784, 1047, 1319] : [392, 349, 330, 262];
+    notes.forEach((f, i) => this.tone(f, { gain: 0.07, decay: 0.28, type: "triangle", at: i * 0.13 }));
+  }
+
   /** Air-hockey puck clacks, louder when closer (0..1). */
   puck(near: number) {
     if (near <= 0.02) return;

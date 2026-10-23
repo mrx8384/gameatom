@@ -61,8 +61,6 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - Sound effects synthesised with Web Audio (`systems/AudioManager.ts`, no audio files): footsteps per surface
   (tiles, metal stairs, carpet, sidewalk), jump/land, UI clicks, panel chime, soft hall ambience, air-hockey puck
   clacks that get louder near the tables; audio starts only after a user gesture
-- Next data step: read tariffs/descriptions from the main site's database (map `MachineInfo.id` to a site record)
-- Mini-game hook: `MachineInfo.miniGame` (e.g. `construction-excavator`)
 
 ## Phase 5 — optimisation & release ✅ (except merging — owner: do not merge yet)
 - Download −75 % at the selector (8.1 → 2.0 MB) and −43 % entering the game; Meshopt + WebP GLBs (−86 %), WebP
@@ -70,3 +68,19 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - Auto quality drop on low fps, pause in background tabs, lost-context recovery, memory released on exit
 - Device-matrix + accessibility tests (`tests/e2e/devices.mjs`), fixes from them — see `docs/QA.md`
 - Remaining: real-phone checks (`docs/DEVICE_TEST_CHECKLIST.fa.md`), then merging into the main site (`docs/INTEGRATION.md`)
+
+## Phase 6 — mini-games & admin-panel data ✅ (game side; site side planned, not merged)
+- Mini-game layer (`src/atom-world/minigames/`): opened from the info panel («🎮 مینی‌گیم …») or the games list;
+  intro with how-to (touch / desktop), 3-2-1 countdown, pause (Esc, button, background tab), result card, best
+  score kept in the browser. The 3D world stops rendering and the hall ambience stops while a mini-game is open.
+  Each game is a separate lazy chunk and draws on a 2D canvas (no second WebGL context on phones).
+- 🏒 Air hockey vs the computer (easy / normal / hard), first to 5 goals; mouse, keys or finger; portrait = player at
+  the bottom, landscape = player on the right; white table with green / pink LED rails like the club's tables.
+- 🚜 RC excavator (side view of the sand area): tracks, cab swing, boom, stick and bucket like a real machine (ISO
+  two-joystick layout on phones, keys on desktop); the bucket carves a soil height field, carries a load and pours
+  where its mouth faces down; soil in the truck scores, a full truck gives a bonus and is replaced; 2 minutes.
+  Models are temporary simplified toys (marked on the intro card).
+- Machine info from the site's admin panel: validated JSON contract merged over the built-in data, live-updating UI,
+  never invents a tariff — see `docs/ADMIN_MACHINES.md` (site-side steps are a plan; not applied per the owner).
+- Tests: engine unit tests (physics, AI, digging, soil conservation, truck delivery), admin data validation, and
+  `tests/e2e/minigames.mjs` (both games on desktop + phone portrait / landscape, accessibility, mocked admin data).

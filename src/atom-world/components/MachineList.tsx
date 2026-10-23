@@ -1,6 +1,6 @@
 "use client";
 
-import { type MachineInfo, machines } from "../data/machines";
+import { useMachines } from "../data/machines";
 import { areaAt, WORLD_INTERACTABLES } from "../data/world";
 import { useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
@@ -9,9 +9,10 @@ import { AREA_LABEL } from "./GameHUD";
 /** Every game / service of the club with where it is, its info and «نمایش روی نقشه». */
 export function MachineList() {
   const open = useWorld((s) => s.listOpen);
+  const machines = useMachines();
   if (!open) return null;
   const close = () => worldStore.set({ listOpen: false });
-  const entries = (Object.values(machines) as MachineInfo[])
+  const entries = Object.values(machines)
     .filter((m) => m.listed !== false)
     .map((m) => {
       const spots = WORLD_INTERACTABLES.filter((i) => i.machineId === m.id);
@@ -48,6 +49,11 @@ export function MachineList() {
                 </span>
               </div>
               <div className={styles.listActions}>
+                {m.miniGame && (
+                  <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ listOpen: false, miniGame: m.miniGame })}>
+                    🎮 مینی‌گیم
+                  </button>
+                )}
                 <button type="button" className={styles.btn} onClick={() => worldStore.set({ listOpen: false, panel: first ? { id: first.id, machineId: m.id } : null })}>
                   اطلاعات
                 </button>
