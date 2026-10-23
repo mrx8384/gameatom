@@ -54,6 +54,11 @@ What changed:
   screen on phones (an env var missing from the preview build; the build now fails if one is left) and broken layout
   (no doctype → quirks mode, where minified class names like `ne` / `Ne` clash).
 
+- Phase 7: 53 unit tests (foot-pool physics, score table, achievements, prize parsing, excavator swing and a full
+  round with the controls only); `tests/e2e/minigames.mjs` now 37 checks (adds foot-pool by mouse and touch, a tap
+  not kicking, score submit, scores panel + axe). Draw calls with the hall visitors: low 155, medium 223, high 283
+  (entrance view, 1280×720).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 
