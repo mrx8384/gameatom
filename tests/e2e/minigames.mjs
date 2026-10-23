@@ -157,7 +157,7 @@ for (const vp of [
   check((await sticks.count()) === 2, `${vp.name}: two joysticks`);
   const layout = await page.evaluate(() => {
     const out = [];
-    for (const el of document.querySelectorAll("[role=application], button")) {
+    for (const el of document.querySelectorAll("[role=application], button, [role=application] ~ span, span:has(+ [role=application])")) {
       const r = el.getBoundingClientRect();
       if (r.width) out.push({ t: el.getAttribute("aria-label") || el.textContent, ok: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, small: Math.min(r.width, r.height) < 40 });
     }

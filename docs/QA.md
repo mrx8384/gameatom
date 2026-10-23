@@ -49,6 +49,11 @@ What changed:
   (26 checks: both games on desktop, 390×844 and 844×390; mouse / keys / joysticks; pause; results; record; axe on
   the intro; admin data shown in the info panel and list).
 
+- `tests/e2e/preview.mjs` (`pnpm test:preview`): the stand-alone preview on a phone inside a sandboxed frame —
+  standards mode, mobile viewport, selector → game → mini-game, no page errors. Added after the preview showed a black
+  screen on phones (an env var missing from the preview build; the build now fails if one is left) and broken layout
+  (no doctype → quirks mode, where minified class names like `ne` / `Ne` clash).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 

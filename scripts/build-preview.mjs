@@ -39,6 +39,8 @@ const result = await build({
   define: {
     "process.env.NODE_ENV": '"production"',
     "process.env.NEXT_PUBLIC_ATOM_SITE_URL": '"#"',
+    // the preview has no site behind it: built-in machine data only
+    "process.env.NEXT_PUBLIC_ATOM_MACHINES_URL": '""',
     // three's DRACOLoader builds default paths from import.meta.url (unused: we set our own path)
     "import.meta.url": "document.baseURI",
   },
@@ -46,11 +48,25 @@ const result = await build({
   logLevel: "warning",
 });
 
+// any process.env.* left in the bundle would crash the page in the browser (no Node there)
+const leftover = result.outputFiles.find((f) => f.path.endsWith(".js")).text.match(/process\.env\.[A-Z_]+/g);
+if (leftover) {
+  console.error(`Undefined env vars in the preview bundle: ${[...new Set(leftover)].join(", ")} — add them to "define".`);
+  process.exit(1);
+}
+
 const js = result.outputFiles.find((f) => f.path.endsWith(".js")).text.replace(/<\/script/gi, "<\\/script");
 const css = result.outputFiles.find((f) => f.path.endsWith(".css"))?.text ?? "";
 const font = readFileSync(`${root}src/app/fonts/Vazirmatn-Variable.woff2`).toString("base64");
 
-const html = `<title>دنیای سه‌بعدی اتم</title>
+// a real document (standards mode): in quirks mode class names are case-insensitive and the
+// minified CSS-module names (e.g. "ne" / "Ne") would clash
+const html = `<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دنیای سه‌بعدی اتم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 @font-face{font-family:"Vazirmatn";src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900;font-display:swap}
@@ -59,9 +75,20 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:#f6f7f5;font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif}
 ${css}
 </style>
-<div id="atom-root" dir="rtl" lang="fa"></div>
+</head>
+<body>
+<div id="atom-root" dir="rtl" lang="fa"><div id="atom-boot" style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;line-height:1.9">در حال بارگذاری دنیای اتم…</div></div>
+<script>
+// shows start-up errors on screen instead of a black page (preview only)
+window.addEventListener("error", function (e) {
+  var b = document.getElementById("atom-boot") || document.getElementById("atom-root");
+  if (b && !document.querySelector("#atom-root canvas, #atom-root button")) b.textContent = "خطا در اجرای پیش‌نمایش: " + (e.message || e);
+});
+</script>
 ${["boy", "girl"].map((c) => `<script type="application/octet-stream" id="glb-${c}">${readFileSync(`${root}public/atom-world/models/atom-${c}.glb`).toString("base64")}</script>`).join("\n")}
 <script>${js}</script>
+</body>
+</html>
 `;
 writeFileSync(`${out}/index.html`, html);
 
