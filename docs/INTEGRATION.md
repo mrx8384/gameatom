@@ -17,7 +17,8 @@ copied without changing existing pages. Nothing in the main site was modified.
    (`git apply` in the site repo) — adds «🎮 ورود به دنیای سه‌بعدی اتم» next to the two existing buttons,
    using the site's own `<Button variant="outline">`.
 4. CSP: add `'wasm-unsafe-eval'` to `script-src` (lets the self-hosted Draco/Meshopt decoders compile WebAssembly; it
-   does not allow JS `eval`). `worker-src 'self' blob:` is already allowed. Nothing loads from other origins.
+   does not allow JS `eval`), and `blob:` to `connect-src` (textures embedded in the character GLBs are decoded from
+   in-page blob URLs). `worker-src 'self' blob:` is already allowed. Nothing loads from other origins.
 5. `NEXT_PUBLIC_ATOM_SITE_URL` is optional (defaults to `/`).
 6. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/smoke.mjs`.
 

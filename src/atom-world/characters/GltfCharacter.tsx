@@ -8,6 +8,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { AnimState, CharacterModelDef } from "../data/characters";
+import { toonGradient } from "../systems/textures";
 import type { AnimSource } from "./CharacterModel";
 
 /** Self-hosted decoders: compressed GLBs (Draco / Meshopt) never need a CDN. */
@@ -18,10 +19,24 @@ function configureLoader(loader: GLTFLoader) {
   if (!draco) {
     draco = new DRACOLoader();
     draco.setDecoderPath(DRACO_PATH);
-    draco.setDecoderConfig({ type: "wasm" });
   }
   loader.setDRACOLoader(draco);
   loader.setMeshoptDecoder(MeshoptDecoder);
+}
+
+let ramp: THREE.Texture | null = null;
+/** Same 4-step shading ramp as the procedural characters. */
+function toToon(src: THREE.MeshStandardMaterial) {
+  ramp ??= toonGradient();
+  return new THREE.MeshToonMaterial({
+    name: src.name,
+    color: src.color,
+    map: src.map,
+    vertexColors: src.vertexColors,
+    transparent: src.transparent,
+    alphaTest: src.alphaTest,
+    gradientMap: ramp,
+  });
 }
 
 /** States played once and held (the rest loop). */
@@ -44,12 +59,13 @@ export function GltfCharacter({ model, anim, castShadow }: { model: CharacterMod
         m.castShadow = !!castShadow;
         // skinned meshes animate outside their bind-pose bounds
         m.frustumCulled = false;
+        if (model.toon) m.material = toToon(m.material as THREE.MeshStandardMaterial);
       }
     });
     scene.updateMatrixWorld(true);
     const bbox = new THREE.Box3().setFromObject(scene);
     const h = bbox.max.y - bbox.min.y || 1;
-    const s = model.height / h;
+    const s = model.height > 0 ? model.height / h : 1;
     const wrapper = new THREE.Group();
     const inner = new THREE.Group();
     inner.scale.setScalar(s);
@@ -76,8 +92,9 @@ export function GltfCharacter({ model, anim, castShadow }: { model: CharacterMod
   const current = useRef<{ state: AnimState; action: THREE.AnimationAction } | null>(null);
   useEffect(
     () => () => {
+      // (no uncacheRoot: in dev, React re-runs effects and the same actions are reused)
       mixer.stopAllAction();
-      mixer.uncacheRoot(mixer.getRoot());
+      current.current = null;
     },
     [mixer],
   );

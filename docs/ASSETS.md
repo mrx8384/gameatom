@@ -44,7 +44,7 @@ characters, which we do not copy), safety net. The round badge uses the official
 
 | Item | Status |
 |---|---|
-| Boy & girl characters | **Temporary** procedural models (primitives + joints + procedural animation). Not the final characters. |
+| Boy & girl characters | **v1 rigged GLBs** `public/atom-world/models/atom-{boy,girl}.glb` (22 bones, skinned, 8 baked clips, ~1 MB each), built from the sheets by the ATOM character builder (stylised primitives, not sculpted). An artist-made GLB can replace them 1:1 (`CHARACTER_MODEL_BRIEF.md`). Fallback if the file is missing: the same character built in code. |
 | Air-hockey tables (×3) | Primitive model after the photos + rectified side graphic. Count/position estimated. |
 | Lounge (white & gold sofas, round table) | Primitive model after the photo. |
 | Counter, toy shelves, fridge, folding table, plants | Primitive models, positions estimated. |

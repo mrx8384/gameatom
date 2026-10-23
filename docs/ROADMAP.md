@@ -46,8 +46,12 @@ Done:
 - Debug override to try any GLB without code changes (`?debug=1&testModel=…`)
 - Browser test with a real rigged, animated GLB (`tests/e2e/model.mjs`, three.js Xbot sample as fixture)
 - Delivery spec for the 3D artist: `docs/CHARACTER_MODEL_BRIEF.md`
-Remaining (needs the files): drop `atom-boy.glb` / `atom-girl.glb` into `public/atom-world/models/`, set `model` in
-`data/characters.ts`, tune speeds / camera height to the final proportions
+- v1 character models made in-house (owner request, 2026-10-23): closer to the sheets (messy layered hair, big eyes,
+  longer arms, cargo pockets & straps, rounded backpack), converted to a real skeleton + skinning, clips baked
+  (Idle, Walk, Run, Turn, Jump, Fall, Stairs, Interact), exported to `public/atom-world/models/atom-{boy,girl}.glb`
+  by `scripts/export-characters.mjs` (runs the exporter at `/atom-world/model-lab`, a dev-only page with a
+  front/side/back turnaround). The game and the selector load these GLBs.
+Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md` replaces the files 1:1
 
 ## Phase 4 — interactions
 - Info for every machine/service (from the site's data/API when available), camera focus polish, sounds, menu extras

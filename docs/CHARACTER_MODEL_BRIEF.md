@@ -2,6 +2,8 @@
 
 این سند مشخصات تحویل مدل نهایی **پسر اتم** و **دختر اتم** است. با رعایت آن، فایل‌ها بدون تغییر کد وارد بازی می‌شوند.
 
+نسخهٔ ۱ مدل‌ها همین الان در `public/atom-world/models/atom-boy.glb` و `atom-girl.glb` وجود دارد (اسکلت ۲۲ استخوانی و ۸ انیمیشن). مدل‌ساز می‌تواند آن‌ها را در Blender باز کند و به‌عنوان مرجع ابعاد، نام استخوان‌ها و کلیپ‌ها استفاده کند.
+
 ## مرجع طراحی
 - پسر: `public/atom-world/references/characters/boy/boy-character-sheet.png`
 - دختر: `public/atom-world/references/characters/girl/girl-character-sheet.png`

@@ -14,7 +14,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isProd ? "" : " ws: wss:"}`,
+  // blob: — textures embedded in GLB files are decoded from in-page blob URLs
+  `connect-src 'self' blob:${isProd ? "" : " ws: wss:"}`,
   "media-src 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",

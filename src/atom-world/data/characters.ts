@@ -2,8 +2,9 @@
  * Playable ATOM characters. Looks follow the official character sheets in
  * /public/atom-world/references/characters/{boy,girl}/.
  *
- * `model` is null while only the TEMPORARY procedural model exists. When the final rigged GLB is
- * ready, drop it in /public/atom-world/models/ and set `model` — nothing else has to change.
+ * `model` points at the rigged GLB (bones + skinning + baked clips) exported from the ATOM character
+ * builder (scripts/export-characters.mjs). If the file is missing, the procedural build of the same
+ * character is used. An artist-made GLB can replace the file later (docs/CHARACTER_MODEL_BRIEF.md).
  */
 export type CharacterId = "boy" | "girl";
 
@@ -33,12 +34,14 @@ export interface CharacterLook {
 /** Final rigged model (GLB/GLTF). See docs/CHARACTER_MODEL_BRIEF.md for the delivery spec. */
 export interface CharacterModelDef {
   url: string;
-  /** Height the model is scaled to, in metres (feet are put on y = 0). */
+  /** Height the model is scaled to, in metres (feet are put on y = 0); 0 keeps the file's own scale. */
   height: number;
   /** Which way the model faces in the file (default +z). */
   forward?: "+z" | "-z";
   /** Clip name in the GLB for every state (missing states fall back to idle / walk). */
   clips: Partial<Record<AnimState, string>>;
+  /** Re-shade the model's materials with the game's toon ramp (for the vertex-coloured ATOM exports). */
+  toon?: boolean;
   /** Ground speed (m/s) the walk / run clips were authored for; playback speed follows the real speed. */
   clipSpeed?: { walk?: number; run?: number };
 }
@@ -78,7 +81,13 @@ export const characters: Record<CharacterId, CharacterDef> = {
       headphonesAccent: "#7CFC2A",
       logo: "#7CFC2A",
     },
-    model: null,
+    model: {
+      url: "/atom-world/models/atom-boy.glb",
+      height: 0,
+      toon: true,
+      clips: { idle: "Idle", walk: "Walk", run: "Run", stairs: "Stairs", turn: "Turn", jump: "Jump", fall: "Fall", interact: "Interact" },
+      clipSpeed: { walk: 2.6, run: 5.4 },
+    },
   },
   girl: {
     id: "girl",
@@ -104,7 +113,13 @@ export const characters: Record<CharacterId, CharacterDef> = {
       logo: "#ff4fa0",
       hairClips: "#ff7fb8",
     },
-    model: null,
+    model: {
+      url: "/atom-world/models/atom-girl.glb",
+      height: 0,
+      toon: true,
+      clips: { idle: "Idle", walk: "Walk", run: "Run", stairs: "Stairs", turn: "Turn", jump: "Jump", fall: "Fall", interact: "Interact" },
+      clipSpeed: { walk: 2.6, run: 5.4 },
+    },
   },
 };
 

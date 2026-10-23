@@ -80,10 +80,11 @@ export function buildToonCharacter(look: CharacterLook, castShadow = true): Toon
   const box = geo(new THREE.BoxGeometry(1, 1, 1));
   const cyl = geo(new THREE.CylinderGeometry(1, 1, 1, 18));
   const plane = geo(new THREE.PlaneGeometry(1, 1));
-  const thighGeo = geo(new THREE.CapsuleGeometry(0.088, 0.24, 6, 14));
-  const shinGeo = geo(new THREE.CapsuleGeometry(0.078, 0.22, 6, 14));
-  const upperArmGeo = geo(new THREE.CapsuleGeometry(0.062, 0.18, 6, 12));
-  const foreArmGeo = geo(new THREE.CapsuleGeometry(0.056, 0.16, 6, 12));
+  // baggy cargo thighs tapering to elasticated cuffs; arms long enough to reach mid-thigh (sheet)
+  const thighGeo = geo(new THREE.CapsuleGeometry(0.094, 0.22, 6, 14));
+  const shinGeo = geo(new THREE.CapsuleGeometry(0.074, 0.22, 6, 14));
+  const upperArmGeo = geo(new THREE.CapsuleGeometry(0.063, 0.22, 6, 12));
+  const foreArmGeo = geo(new THREE.CapsuleGeometry(0.056, 0.2, 6, 12));
   const jacketGeo = geo(new THREE.CapsuleGeometry(0.17, 0.26, 8, 18));
 
   const root = new THREE.Group();
@@ -104,9 +105,10 @@ export function buildToonCharacter(look: CharacterLook, castShadow = true): Toon
   const makeLeg = (side: 1 | -1) => {
     const leg = group(pelvis, [0.095 * side, 0, 0]);
     mesh(thighGeo, toon(look.pants), leg, [0, -0.17, 0]);
-    // cargo pocket + accent strap
-    mesh(box, toon(look.pants), leg, [0.075 * side, -0.2, 0.01], [0.04, 0.12, 0.1]);
-    mesh(box, toon(look.pantsAccent), leg, [0.095 * side, -0.27, 0.01], [0.008, 0.11, 0.025]);
+    // cargo pocket with flap, hanging accent strap
+    mesh(box, toon(look.pants), leg, [0.083 * side, -0.24, 0.01], [0.04, 0.13, 0.11]);
+    mesh(box, toon(look.pantsAccent), leg, [0.084 * side, -0.18, 0.01], [0.044, 0.02, 0.112]);
+    mesh(box, toon(look.pantsAccent), leg, [0.106 * side, -0.33, 0.05], [0.008, 0.16, 0.022]);
     const knee = group(leg, [0, -0.36, 0]);
     mesh(shinGeo, toon(look.pants), knee, [0, -0.15, 0]);
     mesh(cyl, toon(look.pants), knee, [0, -0.28, 0], [0.072, 0.05, 0.072]);
@@ -145,24 +147,25 @@ export function buildToonCharacter(look: CharacterLook, castShadow = true): Toon
   mesh(sphere, look.hairStyle === "long-wavy" ? toon(look.hoodie) : jacket, torso, [0, 0.54, -0.08], [0.15, 0.09, 0.1]);
   mesh(sphere, toon(look.hairStyle === "long-wavy" ? look.hoodie : look.jacketAccent), torso, [0, 0.555, -0.03], [0.12, 0.06, 0.08]);
 
-  // backpack (girl's sheet shows one)
+  // rounded backpack (girl's sheet shows one)
   if (look.hairStyle === "long-wavy") {
-    mesh(box, toon(look.jacket), torso, [0, 0.3, -0.17], [0.24, 0.28, 0.1]);
-    mesh(box, toon(look.jacketAccent), torso, [0, 0.24, -0.225], [0.17, 0.12, 0.03]);
-    mesh(plane, logoBack, torso, [0, 0.36, -0.2215], [0.12, 0.12, 1], [0, Math.PI, 0]);
+    mesh(sphere, toon(look.jacket), torso, [0, 0.31, -0.17], [0.13, 0.15, 0.065]);
+    mesh(sphere, toon(look.jacketAccent), torso, [0, 0.24, -0.21], [0.09, 0.065, 0.03]);
+    mesh(plane, logoBack, torso, [0, 0.36, -0.233], [0.1, 0.1, 1], [0, Math.PI, 0]);
     for (const sx of [-1, 1]) mesh(box, toon(look.headphones), torso, [0.11 * sx, 0.37, 0.13], [0.035, 0.26, 0.02]);
   }
 
   // ── Arms
   const makeArm = (side: 1 | -1) => {
-    const arm = group(torso, [0.215 * side, 0.49, 0]);
-    mesh(sphere, jacket, arm, [0, -0.01, 0], [0.075, 0.07, 0.075]);
-    mesh(upperArmGeo, look.hairStyle === "long-wavy" ? accent : jacket, arm, [0, -0.13, 0]);
-    if (look.hairStyle !== "long-wavy") mesh(cyl, accent, arm, [0, -0.17, 0], [0.066, 0.03, 0.066]);
-    const elbow = group(arm, [0, -0.26, 0]);
-    mesh(foreArmGeo, jacket, elbow, [0, -0.11, 0]);
-    mesh(cyl, accent, elbow, [0, -0.21, 0], [0.06, 0.04, 0.06]);
-    mesh(sphere, skin, elbow, [0, -0.27, 0.005], [0.05, 0.055, 0.045]);
+    const arm = group(torso, [0.212 * side, 0.49, 0]);
+    const sleeveTop = look.hairStyle === "long-wavy" ? accent : jacket;
+    mesh(sphere, sleeveTop, arm, [0, -0.015, 0], [0.068, 0.06, 0.068]);
+    mesh(upperArmGeo, sleeveTop, arm, [0, -0.15, 0]);
+    if (look.hairStyle !== "long-wavy") mesh(cyl, accent, arm, [0, -0.2, 0], [0.067, 0.03, 0.067]);
+    const elbow = group(arm, [0, -0.31, 0]);
+    mesh(foreArmGeo, jacket, elbow, [0, -0.13, 0]);
+    mesh(cyl, accent, elbow, [0, -0.255, 0], [0.06, 0.045, 0.06]);
+    mesh(sphere, skin, elbow, [0, -0.32, 0.005], [0.05, 0.058, 0.045]);
     return { arm, elbow };
   };
   const AL = makeArm(1);
@@ -202,28 +205,41 @@ export function buildToonCharacter(look: CharacterLook, castShadow = true): Toon
   const iris = toon("#4a2b1a");
   const pupil = toon("#140c08");
   for (const sx of [-1, 1]) {
-    const eye = group(face, [0.07 * sx, 0.015, 0.152]);
-    mesh(sphereLo, white, eye, [0, 0, 0], [0.042, 0.05, 0.02]);
-    mesh(sphereLo, iris, eye, [0.004 * sx, -0.004, 0.012], [0.028, 0.034, 0.012]);
-    mesh(sphereLo, pupil, eye, [0.004 * sx, -0.004, 0.019], [0.014, 0.017, 0.006]);
-    mesh(sphereLo, white, eye, [0.014 * sx, 0.01, 0.024], [0.007, 0.007, 0.004]);
-    mesh(box, hair, face, [0.072 * sx, 0.085, 0.165], [0.075, 0.017, 0.02], [0, 0, -0.16 * sx]);
+    // big expressive cartoon eyes, thick dark brows (sheet)
+    const eye = group(face, [0.073 * sx, 0.005, 0.15]);
+    mesh(sphereLo, white, eye, [0, 0, 0], [0.05, 0.061, 0.022]);
+    mesh(sphereLo, iris, eye, [0.004 * sx, -0.006, 0.013], [0.034, 0.042, 0.012]);
+    mesh(sphereLo, pupil, eye, [0.004 * sx, -0.006, 0.021], [0.017, 0.021, 0.006]);
+    mesh(sphereLo, white, eye, [0.016 * sx, 0.012, 0.026], [0.009, 0.009, 0.004]);
+    mesh(box, hair, face, [0.075 * sx, 0.088, 0.163], [0.085, 0.022, 0.02], [0, 0, -0.18 * sx]);
+    if (look.hairStyle === "long-wavy") mesh(box, toon("#1a110c"), face, [0.11 * sx, 0.05, 0.16], [0.03, 0.01, 0.01], [0, 0, 0.5 * sx]);
     eyes.push(eye);
   }
 
   // ── Hair
   const hairCap = geo(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.58));
-  mesh(hairCap, hair, face, [0, 0.015, -0.012], [0.205, 0.215, 0.2], [-0.25, 0, 0]);
+  mesh(hairCap, hair, face, [0, 0.015, -0.012], [0.21, 0.222, 0.205], [-0.25, 0, 0]);
   if (look.hairStyle === "short-messy") {
-    const tufts: [number, number, number, number][] = [
-      [0, 0.19, 0.06, 0.09], [0.09, 0.17, 0.05, 0.08], [-0.09, 0.17, 0.06, 0.085], [0.05, 0.2, -0.05, 0.09],
-      [-0.06, 0.2, -0.06, 0.09], [0.14, 0.1, -0.02, 0.075], [-0.14, 0.11, 0.0, 0.075], [0, 0.12, -0.15, 0.1],
-      [0.1, 0.06, -0.13, 0.08], [-0.1, 0.07, -0.13, 0.08], [0.02, 0.13, 0.13, 0.07],
+    // voluminous messy black hair: layered tufts swept up and to the side, swoop over the forehead
+    const tufts: [number, number, number, number, number, number, number, number][] = [
+      // x, y, z, sx, sy, sz, rx, rz
+      [0.0, 0.2, 0.04, 0.12, 0.08, 0.13, -0.2, 0.1],
+      [-0.09, 0.2, 0.0, 0.06, 0.11, 0.07, -0.4, 0.5],
+      [0.08, 0.21, -0.02, 0.06, 0.11, 0.07, -0.5, -0.45],
+      [-0.02, 0.23, -0.07, 0.06, 0.1, 0.07, -0.9, 0.15],
+      [0.05, 0.18, -0.13, 0.08, 0.1, 0.07, -1.3, -0.3],
+      [-0.07, 0.16, -0.14, 0.08, 0.1, 0.07, -1.3, 0.35],
+      [0.0, 0.05, -0.17, 0.15, 0.13, 0.07, -0.2, 0],
+      [0.15, 0.1, -0.05, 0.06, 0.09, 0.08, 0, -0.8],
+      [-0.15, 0.1, -0.04, 0.06, 0.09, 0.08, 0, 0.8],
+      [0.17, 0.0, 0.0, 0.028, 0.07, 0.05, 0, -0.1],
+      [-0.17, 0.0, 0.0, 0.028, 0.07, 0.05, 0, 0.1],
     ];
-    for (const [x, y, z, r] of tufts) mesh(sphereLo, hair, face, [x, y, z], [r, r * 0.85, r]);
-    // fringe falling over the forehead
-    const fringe: [number, number, number, number][] = [[-0.07, 0.15, 0.15, 0.5], [0.0, 0.165, 0.16, 0.2], [0.07, 0.155, 0.15, -0.3], [0.13, 0.12, 0.12, -0.6]];
-    for (const [x, y, z, rz] of fringe) mesh(sphereLo, hair, face, [x, y, z], [0.035, 0.06, 0.03], [0.5, 0, rz]);
+    for (const [x, y, z, sx, sy, sz, rx, rz] of tufts) mesh(sphereLo, hair, face, [x, y, z], [sx, sy, sz], [rx, 0, rz]);
+    // swoop across the forehead (kept above the brows), with two locks falling forward
+    mesh(sphereLo, hair, face, [0.02, 0.165, 0.135], [0.15, 0.055, 0.06], [0.3, 0, -0.25]);
+    mesh(sphereLo, hair, face, [-0.07, 0.13, 0.155], [0.03, 0.055, 0.025], [0.5, 0, 0.6]);
+    mesh(sphereLo, hair, face, [0.1, 0.14, 0.145], [0.03, 0.05, 0.025], [0.5, 0, -0.7]);
   } else {
     // long dark-brown wavy hair down the back and over the shoulders
     mesh(sphere, hair, face, [0, -0.1, -0.09], [0.2, 0.26, 0.13]);

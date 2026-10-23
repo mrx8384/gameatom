@@ -29,7 +29,7 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
   return (
     <Canvas
       key={quality}
-      shadows={preset.shadows ? "soft" : false}
+      shadows={preset.shadows}
       dpr={[1, preset.maxDpr]}
       gl={{ antialias: preset.antialias, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 55, near: 0.1, far: 60, position: [0, 3, 14] }}

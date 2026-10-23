@@ -99,7 +99,7 @@ export function CharacterSelector({ onStart }: { onStart: (id: CharacterId) => v
           شروع ماجراجویی
         </button>
         <p className={styles.hint}>
-          برای چرخاندن شخصیت بکشید · <span className={styles.tempBadge}>مدل سه‌بعدی موقت — نسخهٔ نهایی در فاز سوم</span>
+          برای چرخاندن شخصیت بکشید · <span className={styles.tempBadge}>مدل سه‌بعدی نسخهٔ ۱ — قابل ارتقا توسط مدل‌ساز</span>
         </p>
       </footer>
     </div>
