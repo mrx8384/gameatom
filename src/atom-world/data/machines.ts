@@ -20,6 +20,12 @@ export interface MachineInfo {
   miniGame: string | null;
   /** If set, interacting moves the player to this area instead of opening the info panel. */
   travel?: "hall" | "construction-zone";
+  /** Buttons to pages of the main site (paths relative to the site root). */
+  links?: { label: string; href: string }[];
+  /** Hide the tariff block (for services that are not a game). */
+  noPrice?: boolean;
+  /** Shown in the menu's list of games & services (default true). */
+  listed?: boolean;
 }
 
 export const machines = {
@@ -70,6 +76,19 @@ export const machines = {
     price: null,
     miniGame: null,
   },
+  "shop-counter": {
+    id: "shop-counter",
+    name: "پیشخوان و فروشگاه اتم",
+    prompt: "🛍️ پیشخوان و فروشگاه اتم",
+    emoji: "🛍️",
+    description:
+      "پیشخوان مجموعه در طبقهٔ همکف، کنار راه‌پله، با لوگوی بزرگ اتم، قفسهٔ اسباب‌بازی‌ها و یخچال نوشیدنی. محصولات فروشگاه اتم را می‌توانید در فروشگاه آنلاین سایت ببینید.",
+    photos: [{ src: "/atom-world/references/ground-floor/hall-overview.jpg", alt: "پیشخوان اتم سمت راست سالن" }],
+    price: null,
+    miniGame: null,
+    noPrice: true,
+    links: [{ label: "ورود به فروشگاه آنلاین اتم", href: "/shop" }],
+  },
   "travel-hall": {
     id: "travel-hall",
     name: "بازگشت به سالن اصلی",
@@ -80,6 +99,7 @@ export const machines = {
     price: null,
     miniGame: null,
     travel: "hall",
+    listed: false,
   },
 } satisfies Record<string, MachineInfo>;
 

@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { getMachine } from "../data/machines";
 import { useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
+import { SITE_URL } from "../config";
+
+/** Path on the main site (the game lives on the same site at /atom-world). */
+function siteHref(path: string) {
+  return `${SITE_URL.replace(/\/$/, "")}${path}`;
+}
 
 /** Machine info window: name, real photos, description, tariff (only if registered), close. */
 export function InteractionPanel() {
@@ -51,11 +57,18 @@ function PanelBody({ machineId }: { machineId: string }) {
           </>
         )}
         <p className={styles.desc}>{m.description}</p>
-        <div className={styles.price}>
-          <span>تعرفه</span>
-          {m.price ? <strong>{m.price}</strong> : <span>تعرفهٔ این بازی هنوز در سایت ثبت نشده است. برای اطلاع از تعرفه با مجموعه تماس بگیرید.</span>}
-        </div>
+        {!m.noPrice && (
+          <div className={styles.price}>
+            <span>تعرفه</span>
+            {m.price ? <strong>{m.price}</strong> : <span>تعرفهٔ این بازی هنوز در سایت ثبت نشده است. برای اطلاع از تعرفه با مجموعه تماس بگیرید.</span>}
+          </div>
+        )}
         <div className={styles.panelActions}>
+          {m.links?.map((l) => (
+            <a key={l.href} className={styles.btn} href={siteHref(l.href)}>
+              {l.label} ↗
+            </a>
+          ))}
           <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={close}>
             بازگشت به بازی
           </button>

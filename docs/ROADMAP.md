@@ -53,8 +53,15 @@ Done:
   front/side/back turnaround). The game and the selector load these GLBs.
 Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md` replaces the files 1:1
 
-## Phase 4 — interactions
-- Info for every machine/service (from the site's data/API when available), camera focus polish, sounds, menu extras
+## Phase 4 — interactions ✅
+- Info panels for every machine/service from `data/machines.ts` (air hockey, foot-pool, FOOTBALLS, RC club,
+  shop counter); panel action links to main-site pages (counter → `/shop`); tariffs stay empty until registered
+- Menu: «بازی‌ها و خدمات مجموعه» list (floor, number of machines, info, «نمایش روی نقشه» → big map on that floor with a
+  pulsing highlight; RC club → «رفتن به این بخش»), sound on/off + volume (remembered)
+- Sound effects synthesised with Web Audio (`systems/AudioManager.ts`, no audio files): footsteps per surface
+  (tiles, metal stairs, carpet, sidewalk), jump/land, UI clicks, panel chime, soft hall ambience, air-hockey puck
+  clacks that get louder near the tables; audio starts only after a user gesture
+- Next data step: read tariffs/descriptions from the main site's database (map `MachineInfo.id` to a site record)
 - Mini-game hook: `MachineInfo.miniGame` (e.g. `construction-excavator`)
 
 ## Phase 5 — optimisation & release

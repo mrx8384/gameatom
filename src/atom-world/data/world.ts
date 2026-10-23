@@ -8,7 +8,8 @@ import {
   ZONE_ROOM,
   ZONE_WOOD_WALL,
 } from "./constructionZone";
-import { type Box, box, buildGroundFloorColliders, HALL, INTERACTABLES } from "./environment";
+import { type Box, box, buildGroundFloorColliders, HALL, INTERACTABLES, KIDS_CARPET } from "./environment";
+import type { Surface } from "../systems/AudioManager";
 import { buildExteriorColliders, FACADE_Z } from "./exterior";
 import {
   CAGE_STOOL,
@@ -69,6 +70,15 @@ export function buildWorldColliders(): Box[] {
 export const WORLD_INTERACTABLES = [...INTERACTABLES, ...UPPER_INTERACTABLES, ...ZONE_INTERACTABLES];
 
 export type Area = "street" | "ground" | "upper" | "zone";
+
+/** What the feet are on (footstep sounds). */
+export function surfaceAt(x: number, y: number, z: number, onStairs: boolean): Surface {
+  if (onStairs) return y < 0 ? "street" : "stairs";
+  const area = areaAt(x, y, z);
+  if (area === "street") return "street";
+  if (area === "ground" && y < 0.05 && x > KIDS_CARPET.xMin && x < KIDS_CARPET.xMax && z > KIDS_CARPET.zMin && z < KIDS_CARPET.zMax) return "carpet";
+  return "tile";
+}
 
 export function areaAt(x: number, y: number, z = 0): Area {
   if (x > ZONE_ORIGIN.x - 15) return "zone";

@@ -18,7 +18,7 @@ import {
 } from "../data/environment";
 import { FACADE_Z, SIDEWALK, STEP, STEPS } from "../data/exterior";
 import { CAGE_STOOL, FOOT_POOL, FOOTBALLS_SIZE, FOOTBALLS_TABLES, GRAY_SOFA, WOOD_PILLAR } from "../data/upperFloor";
-import type { Area } from "../data/world";
+import { type Area, areaAt, WORLD_INTERACTABLES } from "../data/world";
 import { playerPose, useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
 import { AREA_LABEL } from "./GameHUD";
@@ -53,8 +53,12 @@ export function MiniMap() {
   );
 }
 
-function BigMap({ area }: { area: Area }) {
-  const close = () => worldStore.set({ mapOpen: false });
+function BigMap({ area: playerArea }: { area: Area }) {
+  const focus = useWorld((s) => s.mapFocus);
+  const focusSpot = focus ? WORLD_INTERACTABLES.find((i) => i.id === focus) : undefined;
+  // «نمایش روی نقشه»: show the floor the machine is on
+  const area = focusSpot ? areaAt(focusSpot.position[0], focusSpot.position[1] - 0.9, focusSpot.position[2]) : playerArea;
+  const close = () => worldStore.set({ mapOpen: false, mapFocus: null });
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
       <section className={`${styles.panel} ${styles.bigMap}`} role="dialog" aria-modal="true" aria-labelledby="aw-map-title" style={{ maxWidth: 440 }}>
@@ -74,7 +78,7 @@ function BigMap({ area }: { area: Area }) {
             ✕
           </button>
         </div>
-        <FloorPlan area={area} labels />
+        <FloorPlan area={area} labels focusId={focus ?? undefined} />
         <div className={styles.legend}>
           <span style={{ "--c": "#39ff88" } as React.CSSProperties}>شما</span>
           <span style={{ "--c": "#2f80ff" } as React.CSSProperties}>دستگاه قابل تعامل</span>
@@ -106,11 +110,16 @@ function usePose() {
 
 const rect = (x0: number, z0: number, x1: number, z1: number) => ({ x: x0, y: z0, width: x1 - x0, height: z1 - z0 });
 
-function FloorPlan({ area, labels = false, window: win }: { area: Area; labels?: boolean; window?: number }) {
+function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area; labels?: boolean; window?: number; focusId?: string }) {
   const pose = usePose();
   const nearbyId = useWorld((s) => s.nearby?.id);
   const deg = ((Math.PI - pose.heading) * 180) / Math.PI;
-  const hot = (id: string) => (nearbyId === id ? "#39ff88" : "none");
+  const focusMachine = focusId ? WORLD_INTERACTABLES.find((i) => i.id === focusId)?.machineId : undefined;
+  const hot = (id: string) => {
+    if (focusMachine && WORLD_INTERACTABLES.some((i) => i.id === id && i.machineId === focusMachine)) return "#ffdf00";
+    return nearbyId === id ? "#39ff88" : "none";
+  };
+  const focusSpot = focusId ? WORLD_INTERACTABLES.find((i) => i.id === focusId) : undefined;
 
   const plan = area === "street" ? "ground" : area;
   let vb = plan === "zone" ? ZONE_VB : plan === "upper" ? UPPER_VB : HALL_VB;
@@ -124,6 +133,17 @@ function FloorPlan({ area, labels = false, window: win }: { area: Area; labels?:
       {plan === "ground" && <GroundPlan labels={labels} hot={hot} />}
       {plan === "upper" && <UpperPlan labels={labels} hot={hot} />}
       {plan === "zone" && <ZonePlan labels={labels} hot={hot} />}
+      {focusSpot && (
+        <circle
+          className={styles.pulse}
+          cx={focusSpot.id === "foot-pool" ? (FOOT_POOL.xMin + FOOT_POOL.xMax) / 2 : focusSpot.position[0]}
+          cy={focusSpot.id === "foot-pool" ? (FOOT_POOL.zMin + FOOT_POOL.zMax) / 2 : focusSpot.position[2]}
+          r={1.3}
+          fill="none"
+          stroke="#ffdf00"
+          strokeWidth={0.22}
+        />
+      )}
       <g transform={`translate(${pose.x} ${pose.z}) rotate(${deg})`}>
         <circle r={0.55} fill="#39ff88" opacity={0.25} />
         <path d="M0 -0.6 L0.42 0.4 L0 0.18 L-0.42 0.4 Z" fill="#39ff88" stroke="#06210f" strokeWidth={0.06} />
@@ -159,7 +179,7 @@ function GroundPlan({ labels, hot }: PlanProps) {
       ))}
       <rect {...rect(ENTRANCE_DOOR.xMin, hl - 0.15, ENTRANCE_DOOR.xMax, hl + 0.25)} fill="#39ff88" />
       <Stairs />
-      <rect {...rect(COUNTER.xMin, COUNTER.zMin, COUNTER.xMax, COUNTER.zMax)} fill="#0f8f4a" />
+      <rect {...rect(COUNTER.xMin, COUNTER.zMin, COUNTER.xMax, COUNTER.zMax)} fill="#0f8f4a" stroke={hot("shop-counter")} strokeWidth={0.2} />
       <rect {...rect(SHELF.xMin, SHELF.zMin, SHELF.xMax, SHELF.zMax)} fill="#9a9a9a" />
       <rect {...rect(FRIDGE.xMin, FRIDGE.zMin, FRIDGE.xMax, FRIDGE.zMax)} fill="#bdbdbd" />
       <rect {...rect(KIDS_CARPET.xMin, KIDS_CARPET.zMin, KIDS_CARPET.xMax, KIDS_CARPET.zMax)} fill="#3f7fcf" opacity={0.6} />
@@ -229,8 +249,10 @@ function UpperPlan({ labels, hot }: PlanProps) {
         <g {...LABEL_PROPS}>
           <text x={(f.xMin + f.xMax) / 2} y={f.zMax + 0.8}>فوت‌پول</text>
           <text x={FOOTBALLS_TABLES[0].x + 0.6} y={FOOTBALLS_TABLES[0].z + 2.3}>FOOTBALLS</text>
-          <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2.2}>راه‌پله</text>
-          <text x={0} y={MEZZANINE.zFront + 0.8} fontSize={0.45}>
+          <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2.2} fill="#cfd3cf">
+            راه‌پله
+          </text>
+          <text x={0} y={MEZZANINE.zFront + 0.8} fontSize={0.45} fill="#cfd3cf">
             لبهٔ نیم‌طبقه (تور)
           </text>
         </g>

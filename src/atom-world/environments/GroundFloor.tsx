@@ -5,6 +5,7 @@ import * as THREE from "three";
 import {
   AIR_HOCKEY_TABLES,
   CLOCK,
+  COUNTER,
   HALL,
   MEZZANINE,
   MURALS,
@@ -176,7 +177,9 @@ export function GroundFloor({ castShadow, floorTexSize }: { castShadow: boolean;
 
       {/* furniture and machines */}
       <Lounge castShadow={castShadow} />
-      <ShopArea logo={logo} castShadow={castShadow} />
+      <InteractiveMachine id="shop-counter" markerHeight={1.9} markerAt={[COUNTER.xMin - 0.1, (COUNTER.zMin + COUNTER.zMax) / 2]}>
+        <ShopArea logo={logo} castShadow={castShadow} />
+      </InteractiveMachine>
       <KidsCorner carpet={carpet} castShadow={castShadow} />
       <FoldingTableSet castShadow={castShadow} />
       <Plants castShadow={castShadow} />

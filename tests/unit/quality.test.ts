@@ -28,3 +28,24 @@ describe("animation", () => {
     expect(Math.sign(p.armL)).toBe(-Math.sign(p.thighL));
   });
 });
+
+import { existsSync } from "node:fs";
+import { WORLD_INTERACTABLES, surfaceAt } from "@/atom-world/data/world";
+import { getMachine } from "@/atom-world/data/machines";
+import { KIDS_CARPET, STAIRS } from "@/atom-world/data/environment";
+
+describe("world data", () => {
+  it("every interactable points at a machine, and every photo exists", () => {
+    for (const it of WORLD_INTERACTABLES) {
+      const m = getMachine(it.machineId);
+      expect(m, it.id).toBeTruthy();
+      for (const p of m!.photos) expect(existsSync(`public${p.src}`), p.src).toBe(true);
+    }
+  });
+  it("footstep surfaces", () => {
+    expect(surfaceAt(0, 0, 5, false)).toBe("tile");
+    expect(surfaceAt((STAIRS.xMin + STAIRS.xMax) / 2, 1, -1, true)).toBe("stairs");
+    expect(surfaceAt((KIDS_CARPET.xMin + KIDS_CARPET.xMax) / 2, 0, (KIDS_CARPET.zMin + KIDS_CARPET.zMax) / 2, false)).toBe("carpet");
+    expect(surfaceAt(2, -0.68, 16, false)).toBe("street");
+  });
+});

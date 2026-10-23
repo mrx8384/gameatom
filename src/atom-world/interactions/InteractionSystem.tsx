@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { worldStore } from "../store";
+import { audio } from "../systems/AudioManager";
 import { useRuntimeRef } from "../systems/runtime";
 
 /**
@@ -46,6 +47,12 @@ export function InteractionSystem() {
         bestScore = score;
         best = it;
       }
+    }
+    // occasional puck clacks from the air-hockey tables, louder when close
+    if (Math.random() < 0.07) {
+      let d = Infinity;
+      for (const it of rt.interactables) if (it.machineId === "air-hockey") d = Math.min(d, Math.hypot(it.position[0] - p.x, it.position[2] - p.z, it.position[1] - p.y));
+      audio.puck(Math.max(0, 1 - d / 9));
     }
     const cur = worldStore.get().nearby;
     if ((best?.id ?? null) !== (cur?.id ?? null)) {

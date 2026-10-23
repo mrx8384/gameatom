@@ -8,7 +8,8 @@ import { inputBlocked, playerPose, worldStore } from "../store";
 import type { Body } from "../systems/CollisionSystem";
 import { travelTo, useRuntimeRef } from "../systems/runtime";
 import { getMachine } from "../data/machines";
-import { areaAt } from "../data/world";
+import { areaAt, surfaceAt } from "../data/world";
+import { audio } from "../systems/AudioManager";
 import { type AnimSource, CharacterModel } from "./CharacterModel";
 
 export const MOVE = {
@@ -94,10 +95,12 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
 
     // ── vertical: jump, gravity, ground + step snapping
     const wasGrounded = p.grounded;
+    const fallSpeed = -p.vy;
     if (inp.jump) {
       inp.jump = false;
       if (!blocked && (p.grounded || airTime.current < 0.12)) {
         p.vy = MOVE.jumpSpeed;
+        audio.jump();
         p.grounded = false;
         airTime.current = 1;
       }
@@ -118,6 +121,7 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     } else {
       p.grounded = false;
     }
+    if (p.grounded && !wasGrounded && airTime.current > 0.18) audio.land(fallSpeed / 8);
     airTime.current = p.grounded ? 0 : airTime.current + dt;
 
     // ── facing
@@ -155,7 +159,12 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     a.speed = hs;
     a.turnRate = turnRate;
     a.interact = interactT.current;
+    const prevPhase = a.phase;
     a.phase += dt * hs * (hs > 3.6 ? 2.35 : 3.1);
+    // a footstep each time a foot plants (every half cycle)
+    if (p.grounded && hs > 0.4 && Math.floor(a.phase / Math.PI) !== Math.floor(prevPhase / Math.PI)) {
+      audio.step(surfaceAt(b.x, b.y, b.z, p.onStairs), hs > 3.6);
+    }
     const onStairs = p.grounded && b.y > 0.02 && b.y < 2.85 && hs > 0.1;
     p.onStairs = onStairs;
     a.state = !p.grounded

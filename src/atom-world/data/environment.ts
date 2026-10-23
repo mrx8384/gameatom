@@ -153,12 +153,10 @@ export const CLOCK = { z: 2.3, y: 4.3 } as const;
 export const SPAWN = { x: 0.6, z: 8.4, heading: Math.PI } as const;
 
 /** Interactables: one entry per physical machine, all pointing at a machine id in data/machines.ts. */
-export const INTERACTABLES = AIR_HOCKEY_TABLES.map((t) => ({
-  id: t.id,
-  machineId: "air-hockey" as const,
-  position: [t.x, 0.9, t.z] as Vec3,
-  radius: 2.1,
-}));
+export const INTERACTABLES: { id: string; machineId: string; position: Vec3; radius: number }[] = [
+  ...AIR_HOCKEY_TABLES.map((t) => ({ id: t.id, machineId: "air-hockey", position: [t.x, 0.9, t.z] as Vec3, radius: 2.1 })),
+  { id: "shop-counter", machineId: "shop-counter", position: [COUNTER.xMin - 0.1, 1.0, (COUNTER.zMin + COUNTER.zMax) / 2], radius: 1.7 },
+];
 
 export function box(min: Vec3, max: Vec3, tag: Box["tag"], camera = true): Box {
   return { min, max, tag, camera };

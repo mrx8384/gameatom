@@ -12,6 +12,8 @@ export function GameMenu() {
   const open = useWorld((s) => s.menuOpen);
   const quality = useWorld((s) => s.quality);
   const area = useWorld((s) => s.area);
+  const sound = useWorld((s) => s.sound);
+  const volume = useWorld((s) => s.volume);
   if (!open) return null;
   const close = () => worldStore.set({ menuOpen: false });
 
@@ -29,6 +31,9 @@ export function GameMenu() {
         <div className={styles.menuList}>
           <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={close} autoFocus>
             ▶ ادامهٔ بازی
+          </button>
+          <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, listOpen: true })}>
+            🎯 بازی‌ها و خدمات مجموعه
           </button>
           {area === "zone" ? (
             <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: "hall" })}>
@@ -55,6 +60,39 @@ export function GameMenu() {
               </button>
             ))}
           </div>
+          <div className={styles.sectionLabel}>صدا</div>
+          <div className={styles.toggleRow}>
+            <div className={styles.seg} role="group" aria-label="صدا" style={{ gridTemplateColumns: "repeat(2, 1fr)", flex: 1 }}>
+              {[true, false].map((on) => (
+                <button
+                  key={String(on)}
+                  type="button"
+                  aria-pressed={sound === on}
+                  onClick={() => {
+                    savePref("sound", on ? "1" : "0");
+                    worldStore.set({ sound: on });
+                  }}
+                >
+                  {on ? "🔊 روشن" : "🔇 خاموش"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <input
+            className={styles.range}
+            type="range"
+            min={0.1}
+            max={1}
+            step={0.1}
+            value={volume}
+            disabled={!sound}
+            aria-label="بلندی صدا"
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              savePref("volume", String(v));
+              worldStore.set({ volume: v });
+            }}
+          />
           <div className={styles.sectionLabel}>راهنمای کنترل</div>
           <div style={{ fontSize: "0.85rem", lineHeight: 1.9 }}>
             <ControlsGuide />

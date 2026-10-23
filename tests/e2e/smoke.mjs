@@ -162,6 +162,37 @@ if (!MOBILE) await page.keyboard.press("Escape");
 else await page.getByRole("button", { name: "منو" }).first().click();
 await page.getByRole("dialog", { name: "منو" }).waitFor();
 await page.screenshot({ path: `${SHOTS}/${tag}-9-menu.png` });
+check(await page.getByRole("button", { name: /روشن/ }).isVisible(), "menu has the sound setting");
+check(await page.evaluate(() => window.__atomAudio?.ready === true), "sound is running after a user gesture");
+// phase 4: list of games & services → show the foot-pool field on the map
+await page.getByRole("button", { name: /بازی‌ها و خدمات مجموعه/ }).click();
+const list = page.getByRole("dialog", { name: "بازی‌ها و خدمات مجموعه" });
+await list.waitFor();
+check((await list.getByRole("listitem").count()) >= 5, "list shows the club's games and services");
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${SHOTS}/${tag}-9b-list.png` });
+await list.getByRole("listitem").filter({ hasText: "فوت‌پول" }).getByRole("button", { name: "نمایش روی نقشه" }).click();
+await page.getByRole("dialog", { name: /نقشهٔ مجموعه — طبقهٔ دوم/ }).waitFor();
+check(true, "«نمایش روی نقشه» opens the map on the machine's floor");
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${SHOTS}/${tag}-9c-map-focus.png` });
+await page.getByRole("button", { name: "بستن" }).click();
+// counter: info panel with a link to the online shop
+await page.evaluate(() => {
+  const r = window.__atomWorld;
+  Object.assign(r.player, { x: 2.2, z: 3.1, y: 0, heading: Math.PI / 2 });
+  r.camera.snap = true;
+});
+await page.waitForFunction(() => document.body.innerText.includes("پیشخوان و فروشگاه اتم"), null, { timeout: 30000 });
+if (MOBILE) await page.getByRole("button", { name: "تعامل" }).click();
+else await page.keyboard.press("KeyE");
+const shopLink = page.getByRole("link", { name: /ورود به فروشگاه آنلاین اتم/ });
+await shopLink.waitFor({ timeout: 10000 });
+check((await shopLink.getAttribute("href")) === "/shop", "counter panel links to the site's shop");
+await page.getByRole("button", { name: "بازگشت به بازی" }).click();
+if (!MOBILE) await page.keyboard.press("Escape");
+else await page.getByRole("button", { name: "منو" }).first().click();
+await page.getByRole("dialog", { name: "منو" }).waitFor();
 await page.getByRole("button", { name: /ادامهٔ بازی/ }).click();
 
 // phase 2: climb the stairs (walk, no teleport) to the upper floor

@@ -315,3 +315,25 @@
 @media (prefers-reduced-motion: reduce) {
   .prompt, .backdrop { animation: none; }
 }
+
+/* ── games & services list */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.listItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--aw-border);
+  background: #121513;
+}
+.listInfo { display: flex; align-items: center; gap: 0.6rem; line-height: 1.6; }
+.listEmoji { font-size: 1.5rem; }
+.listActions { display: flex; gap: 0.4rem; }
+.listActions .btn { min-height: 38px; padding: 0.35rem 0.8rem; font-size: 0.82rem; }
+.range { width: 100%; accent-color: var(--aw-green); }
+.toggleRow { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+@keyframes aw-pulse { 50% { opacity: 0.25; } }
+.pulse { animation: aw-pulse 0.9s ease-in-out infinite; }

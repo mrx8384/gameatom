@@ -23,6 +23,12 @@ export interface WorldState {
   area: Area;
   /** Request from the UI to move the player (handled inside the Canvas). */
   travel: "hall" | "construction-zone" | null;
+  /** List of games & services (menu). */
+  listOpen: boolean;
+  /** Interactable highlighted on the big map. */
+  mapFocus: string | null;
+  sound: boolean;
+  volume: number;
 }
 
 type Listener = () => void;
@@ -64,8 +70,12 @@ export const worldStore = createStore<WorldState>({
   mapOpen: false,
   helpOpen: false,
   ready: false,
-  area: "ground",
+  area: "street",
   travel: null,
+  listOpen: false,
+  mapFocus: null,
+  sound: true,
+  volume: 0.7,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {
@@ -78,13 +88,13 @@ export function useWorld<S>(selector: (s: WorldState) => S): S {
 
 /** True while an overlay owns the input (menus, info panel). */
 export function inputBlocked(s: WorldState = worldStore.get()) {
-  return s.menuOpen || s.mapOpen || s.panel !== null;
+  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null;
 }
 
 /** Player pose for the mini-map; written by the controller (not reactive, read on an interval). */
 export const playerPose = { x: 0, z: 0, heading: 0, floor: 0 };
 
-const STORAGE = { character: "atom-world:character", quality: "atom-world:quality" } as const;
+const STORAGE = { character: "atom-world:character", quality: "atom-world:quality", sound: "atom-world:sound", volume: "atom-world:volume" } as const;
 
 export function loadPref(key: keyof typeof STORAGE): string | null {
   try {
