@@ -176,6 +176,25 @@ class AudioManager {
     this.tone(120, { gain: 0.05, decay: 0.12, type: "sawtooth" });
   }
 
+  /** Foot hitting the white football (0..1). */
+  footKick(power: number) {
+    this.burst({ freq: 320, q: 0.9, type: "lowpass", gain: 0.12 + 0.18 * power, decay: 0.12 });
+    this.tone(150, { gain: 0.06 + 0.06 * power, decay: 0.1, type: "triangle" });
+  }
+
+  /** Two footballs knocking together. */
+  footBall(v: number) {
+    const k = Math.min(1, v / 4);
+    this.burst({ freq: 700, q: 1.2, gain: 0.05 + 0.1 * k, decay: 0.07 });
+  }
+
+  /** Ball dropping into a pocket. */
+  pocket() {
+    this.burst({ freq: 260, q: 0.8, type: "lowpass", gain: 0.16, decay: 0.2 });
+    this.tone(660, { gain: 0.06, decay: 0.2, at: 0.08 });
+    this.tone(880, { gain: 0.05, decay: 0.25, at: 0.16 });
+  }
+
   truckHorn() {
     this.tone(392, { gain: 0.07, decay: 0.3, type: "square" });
     this.tone(392, { gain: 0.07, decay: 0.35, type: "square", at: 0.38 });

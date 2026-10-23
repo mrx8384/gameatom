@@ -16,6 +16,7 @@ import { MiniMap } from "./components/MiniMap";
 import { MobileControls } from "./components/MobileControls";
 import { loadRemoteMachines } from "./data/remoteMachines";
 import { MiniGameHost } from "./minigames/MiniGameHost";
+import { ScoresPanel } from "./minigames/ScoresPanel";
 import { type CharacterId, isCharacterId } from "./data/characters";
 import { closeHelp, hasSeenHelp, loadPref, savePref, useWorld, worldStore } from "./store";
 import { KeyboardInput } from "./systems/input";
@@ -157,6 +158,7 @@ function GameSession() {
         const s = worldStore.get();
         if (s.miniGame) return; // the mini-game handles Esc itself (pause)
         if (s.panel) worldStore.set({ panel: null });
+        else if (s.scoresOpen) worldStore.set({ scoresOpen: false });
         else if (s.mapOpen) worldStore.set({ mapOpen: false, mapFocus: null });
         else if (s.listOpen) worldStore.set({ listOpen: false });
         else if (s.helpOpen) closeHelp();
@@ -164,7 +166,7 @@ function GameSession() {
       },
       () => {
         const s = worldStore.get();
-        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null;
+        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen;
       },
     );
     kb.attach();
@@ -188,6 +190,7 @@ function GameSession() {
       <InteractionPanel />
       <GameMenu />
       <MachineList />
+      <ScoresPanel />
       <MiniGameHost />
       <Toast />
       {!ready && (

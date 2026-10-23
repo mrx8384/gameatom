@@ -7,3 +7,9 @@ export const SITE_URL = process.env.NEXT_PUBLIC_ATOM_SITE_URL || "/";
  * Contract: docs/ADMIN_MACHINES.md.
  */
 export const MACHINES_URL = process.env.NEXT_PUBLIC_ATOM_MACHINES_URL || "";
+
+/**
+ * Shared score table on the site (GET top scores, POST a new score). Unset = scores are kept on
+ * this device only. After the merge: "/api/atom-world/scores". Contract: docs/SCORES.md.
+ */
+export const SCORES_URL = process.env.NEXT_PUBLIC_ATOM_SCORES_URL || "";

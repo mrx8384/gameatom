@@ -143,6 +143,63 @@ if (run("excavator")) {
   await ctx.close();
 }
 
+// ── desktop: foot-pool, score table, achievements
+if (run("pool")) {
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
+  await openFromList(page, "فوت‌پول");
+  await page.getByRole("dialog", { name: /فوت‌پول/ }).waitFor();
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  const box = await page.locator("canvas").last().boundingBox();
+  // a tap does not kick
+  await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.waitForTimeout(500);
+  check((await page.evaluate(() => window.__atomMiniGame.kicks)) === 0, "a tap does not kick");
+  // drag back (to the left) and release → kick to the right
+  const sx = box.x + box.width * 0.5;
+  const sy = box.y + box.height * 0.5;
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.mouse.move(sx - 60, sy, { steps: 4 });
+  await page.mouse.move(sx - 120, sy, { steps: 4 });
+  await page.screenshot({ path: `${SHOTS}/mg-pool-aim.png` });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  const k = await page.evaluate(() => ({ kicks: window.__atomMiniGame.kicks, x: window.__atomMiniGame.balls[0].x }));
+  check(k.kicks === 1, "drag and release kicks the white ball");
+  check(k.x > -1.2 + 0.05, "the kick goes opposite to the drag");
+  await page.screenshot({ path: `${SHOTS}/mg-pool-desktop.png` });
+  // finish the table
+  await page.evaluate(() => {
+    const s = window.__atomMiniGame;
+    s.balls.forEach((b) => (b.vx = b.vy = 0));
+    Object.assign(s, { pocketed: 8, kicks: 12, scratches: 0, score: 680, over: true, moving: false });
+  });
+  await page.getByText("🏆 میز پاک شد!").waitFor({ timeout: 30000 });
+  check(await page.getByText(/دستاورد جدید: میز پاک/).isVisible(), "new achievement shown on the result card");
+  await page.getByLabel("نام شما برای جدول امتیاز").fill("آزمون اتم");
+  await page.getByRole("button", { name: "ثبت امتیاز" }).click();
+  await page.getByText(/ثبت شد — رتبهٔ ۱/).waitFor();
+  await page.locator("li", { hasText: "آزمون اتم" }).first().waitFor({ timeout: 10000 });
+  check(true, "score appears in the table");
+  await page.screenshot({ path: `${SHOTS}/mg-pool-result.png` });
+  await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
+  await page.getByRole("button", { name: "منو" }).first().click();
+  await page.getByRole("button", { name: /امتیازها و دستاوردها/ }).click();
+  await page.getByRole("tab", { name: /فوت‌پول/ }).click();
+  await page.getByRole("tabpanel").getByText("آزمون اتم").waitFor({ timeout: 10000 });
+  check(true, "scores panel lists the saved score");
+  await page.getByRole("tab", { name: /دستاوردها/ }).click();
+  check(await page.getByText("به‌دست آمده ✓").first().isVisible(), "achievements tab marks earned ones");
+  const res = await new AxeBuilder({ page }).disableRules(["region"]).analyze();
+  const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  check(bad.length === 0, `scores panel accessibility${bad.length ? " → " + bad.map((v) => v.id).join(", ") : ""}`);
+  await page.screenshot({ path: `${SHOTS}/mg-scores-panel.png` });
+  check(errors.length === 0, `pool: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
 // ── phones: excavator joysticks (portrait + landscape), hockey touch
 for (const vp of [
   { name: "portrait", viewport: { width: 390, height: 844 } },
@@ -185,6 +242,21 @@ for (const vp of [
   await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `${SHOTS}/mg-hockey-${vp.name}.png` });
+  await page.getByRole("button", { name: "خروج از مینی‌گیم" }).click();
+  await openFromList(page, "فوت‌پول");
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  const pc = await page.locator("canvas").last().boundingBox();
+  const px = pc.x + pc.width / 2;
+  const py = pc.y + pc.height / 2;
+  const cv = page.locator("canvas").last();
+  await cv.dispatchEvent("pointerdown", { pointerId: 9, clientX: px, clientY: py, pointerType: "touch", isPrimary: true, buttons: 1 });
+  await cv.dispatchEvent("pointermove", { pointerId: 9, clientX: px, clientY: py + 90, pointerType: "touch", isPrimary: true, buttons: 1 });
+  await cv.dispatchEvent("pointerup", { pointerId: 9, clientX: px, clientY: py + 90, pointerType: "touch", isPrimary: true });
+  await page.waitForTimeout(600);
+  check((await page.evaluate(() => window.__atomMiniGame.kicks)) === 1, `${vp.name}: foot-pool kick by touch drag`);
+  await page.screenshot({ path: `${SHOTS}/mg-pool-${vp.name}.png` });
   check(errors.length === 0, `${vp.name}: no page errors${errors.length ? " → " + errors[0] : ""}`);
   await ctx.close();
 }

@@ -1,4 +1,5 @@
 import { MACHINES_URL } from "../config";
+import { ACHIEVEMENTS, rewardStore } from "../minigames/achievements";
 import { type MachineInfo, machineStore, machines } from "./machines";
 
 /**
@@ -63,6 +64,22 @@ export function parseMachineOverrides(json: unknown): Record<string, MachineOver
   return out;
 }
 
+/**
+ * Prizes the club attaches to achievements: `"rewards": { "<achievement id>": "متن جایزه" }` next
+ * to `machines` in the same JSON. Unknown ids are ignored, text ≤ 120 characters.
+ */
+export function parseRewards(json: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!json || typeof json !== "object" || (json as { version?: unknown }).version !== 1) return out;
+  const r = (json as { rewards?: unknown }).rewards;
+  if (!r || typeof r !== "object") return out;
+  for (const a of ACHIEVEMENTS) {
+    const v = str((r as Record<string, unknown>)[a.id], 120);
+    if (v) out[a.id] = v;
+  }
+  return out;
+}
+
 export function mergeMachines(base: Record<string, MachineInfo>, overrides: Record<string, MachineOverride>) {
   const out: Record<string, MachineInfo> = { ...base };
   for (const [id, o] of Object.entries(overrides)) {
@@ -81,8 +98,9 @@ export async function loadRemoteMachines(url: string = remoteUrl(), timeoutMs = 
   try {
     const res = await fetch(url, { signal: ctrl.signal, headers: { accept: "application/json" }, credentials: "omit" });
     if (!res.ok) return false;
-    const overrides = parseMachineOverrides(await res.json());
-    machineStore.set({ byId: mergeMachines(machines, overrides) });
+    const json: unknown = await res.json();
+    machineStore.set({ byId: mergeMachines(machines, parseMachineOverrides(json)) });
+    rewardStore.set({ byId: parseRewards(json) });
     loaded = url;
     return true;
   } catch {

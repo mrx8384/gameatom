@@ -33,6 +33,7 @@ export default function ExcavatorGame({ paused, onHud, onEnd }: MiniGameProps) {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.tagName === "INPUT") return;
       const k = e.key.toLowerCase();
       if (k === " " || k === "q" || k === "e") {
         e.preventDefault();
@@ -110,7 +111,9 @@ export default function ExcavatorGame({ paused, onHud, onEnd }: MiniGameProps) {
             `خاک جابه‌جاشده: ${fa(Math.round((s.delivered / BUCKET_CAP) * 10) / 10, 1)} جام`,
             score > 0 ? "برای امتیاز بیشتر، جام را پر کنید و کمتر خاک بریزید." : "جام را در تپه فرو کنید، با ← جمعش کنید، بعد بچرخید و روی کامیون با → خالی کنید.",
           ],
-          best: { value: score, label: (v) => `${fa(v)} امتیاز` },
+          score,
+          detail: `${fa(s.trucksFilled)} کامیون`,
+          stats: { trucks: s.trucksFilled, delivered: Math.round(s.delivered * 100) / 100, score },
         });
       }
     }

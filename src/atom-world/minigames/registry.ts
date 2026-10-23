@@ -34,9 +34,22 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameMeta> = {
     difficulty: false,
     note: "مدل بیل و کامیون موقت است و از روی ماشین‌های کنترلی مجموعه ساده‌سازی شده.",
   },
+  "foot-pool": {
+    id: "foot-pool",
+    title: "فوت‌پول",
+    emoji: "⚽",
+    intro: "روی زمین فوت‌پول طبقهٔ دوم، با توپ سفید ضربه بزنید و همهٔ ۸ توپ را با کمترین ضربه داخل جیب‌ها بیندازید. هر توپ ۱۰۰ امتیاز، هر ضربه ۱۰ امتیاز کم و افتادن توپ سفید ۵۰ امتیاز جریمه دارد.",
+    howTo: {
+      touch: ["انگشت را هر جای زمین بگذارید و به سمت مخالفِ جهت ضربه بکشید (مثل تیرکمان)؛ هرچه بیشتر بکشید ضربه محکم‌تر است.", "انگشت را رها کنید تا ضربه زده شود. خط سبز مسیر توپ را نشان می‌دهد."],
+      desktop: ["کلیک کنید و ماوس را به سمت مخالفِ جهت ضربه بکشید، بعد رها کنید (مثل تیرکمان).", "یا: ← / → جهت، نگه‌داشتن Space قدرت، رهاکردن Space ضربه. Esc = توقف."],
+    },
+    difficulty: false,
+    note: "این یک چالش تک‌نفره است (قوانین رسمی مسابقهٔ مجموعه فرض نشده). رنگ و شمارهٔ توپ‌ها نمایشی است.",
+  },
 };
 
 export const GAME_COMPONENTS: Record<MiniGameId, React.LazyExoticComponent<React.ComponentType<MiniGameProps>>> = {
   "air-hockey": lazy(() => import("./airHockey/AirHockeyGame")),
   "construction-excavator": lazy(() => import("./excavator/ExcavatorGame")),
+  "foot-pool": lazy(() => import("./footPool/FootPoolGame")),
 };

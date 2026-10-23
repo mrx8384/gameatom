@@ -1,4 +1,5 @@
 import type { MiniGameId } from "../data/machines";
+import type { Stats } from "./achievements";
 
 export type Difficulty = "easy" | "normal" | "hard";
 
@@ -13,8 +14,12 @@ export interface MiniGameResult {
   won?: boolean;
   headline: string;
   lines: string[];
-  /** Higher is better; kept per game in the browser. */
-  best?: { value: number; label: (v: number) => string };
+  /** Points for the score table (higher is better). */
+  score: number;
+  /** Short summary saved with the score, e.g. «۵ – ۲ (سخت)». */
+  detail: string;
+  /** Numbers / flags the achievements are checked against (and sent to the site with the score). */
+  stats: Stats;
 }
 
 export interface MiniGameProps {

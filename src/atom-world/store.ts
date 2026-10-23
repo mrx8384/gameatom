@@ -38,6 +38,8 @@ export interface WorldState {
   contextLost: boolean;
   /** Mini-game being played (the 3D world is paused meanwhile). */
   miniGame: MiniGameId | null;
+  /** Score tables & achievements panel. */
+  scoresOpen: boolean;
 }
 
 type Listener = () => void;
@@ -89,6 +91,7 @@ export const worldStore = createStore<WorldState>({
   loadProgress: 0,
   contextLost: false,
   miniGame: null,
+  scoresOpen: false,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {
@@ -101,7 +104,7 @@ export function useWorld<S>(selector: (s: WorldState) => S): S {
 
 /** True while an overlay owns the input (menus, info panel). */
 export function inputBlocked(s: WorldState = worldStore.get()) {
-  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null;
+  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen;
 }
 
 /** Player pose for the mini-map; written by the controller (not reactive, read on an interval). */

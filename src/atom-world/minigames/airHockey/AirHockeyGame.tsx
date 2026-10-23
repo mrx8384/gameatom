@@ -30,7 +30,10 @@ export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: Mini
   }, [paused]);
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => keys.current.add(e.key.toLowerCase());
+    const down = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.tagName === "INPUT") return;
+      keys.current.add(e.key.toLowerCase());
+    };
     const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -78,10 +81,17 @@ export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: Mini
       if (s.over && !ended.current) {
         ended.current = true;
         const won = s.score.player > s.score.ai;
+        const level = { easy: 1, normal: 2, hard: 3 }[s.difficulty];
+        const levelName = { easy: "آسان", normal: "معمولی", hard: "سخت" }[s.difficulty];
+        // points: goals scored, a win bonus that grows with the level, minus goals conceded
+        const points = s.score.player * 40 + (won ? 200 * level : 0) - s.score.ai * 20;
         window.setTimeout(
           () =>
             onEnd({
               won,
+              score: Math.max(0, points),
+              detail: `${fa(s.score.player)} – ${fa(s.score.ai)} (${levelName})`,
+              stats: { won, hard: s.difficulty === "hard", goals: s.score.player, against: s.score.ai, seconds: Math.round(s.elapsed) },
               headline: won ? "🏆 بردید!" : "این دست را باختید",
               lines: [`نتیجه: شما ${fa(s.score.player)} — حریف ${fa(s.score.ai)}`, `مدت بازی: ${formatTime(s.elapsed)}`, won ? "برای چالش بیشتر سطح سخت‌تر را امتحان کنید." : "دوباره امتحان کنید؛ دیسک را از کنار دیواره به دروازه بزنید."],
             }),

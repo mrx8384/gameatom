@@ -35,6 +35,9 @@ export function GameMenu() {
           <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, listOpen: true })}>
             🎯 بازی‌ها و خدمات مجموعه
           </button>
+          <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, scoresOpen: true })}>
+            🏆 امتیازها و دستاوردها
+          </button>
           {area === "zone" ? (
             <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: "hall" })}>
               🚪 بازگشت به سالن اصلی

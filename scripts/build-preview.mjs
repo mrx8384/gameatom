@@ -41,6 +41,7 @@ const result = await build({
     "process.env.NEXT_PUBLIC_ATOM_SITE_URL": '"#"',
     // the preview has no site behind it: built-in machine data only
     "process.env.NEXT_PUBLIC_ATOM_MACHINES_URL": '""',
+    "process.env.NEXT_PUBLIC_ATOM_SCORES_URL": '""',
     // three's DRACOLoader builds default paths from import.meta.url (unused: we set our own path)
     "import.meta.url": "document.baseURI",
   },

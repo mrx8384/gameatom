@@ -7,28 +7,16 @@ import { audio } from "../systems/AudioManager";
 import ui from "../styles/atomWorld.module.css";
 import styles from "./minigames.module.css";
 import { GAME_COMPONENTS, MINI_GAMES } from "./registry";
+import { type Achievement, recordRound } from "./achievements";
+import { NewAchievements, SubmitScore } from "./ScoreBoard";
+import { localTop } from "./scores";
 import { type Difficulty, fa, type HudItem, type MiniGameResult } from "./types";
 
 type Phase = "intro" | "countdown" | "play" | "result";
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: "آسان", normal: "معمولی", hard: "سخت" };
 
-function readBest(id: MiniGameId) {
-  try {
-    const v = Number(window.localStorage.getItem(`atom-world:best:${id}`));
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveBest(id: MiniGameId, v: number) {
-  try {
-    window.localStorage.setItem(`atom-world:best:${id}`, String(v));
-  } catch {
-    /* private mode */
-  }
-}
+const bestScore = (id: MiniGameId) => localTop(id)[0]?.score ?? 0;
 
 /** Full-screen mini-game layer. While it is open the 3D world is paused (see GameCanvas). */
 export function MiniGameHost() {
@@ -46,7 +34,8 @@ function Host({ id }: { id: MiniGameId }) {
   const [paused, setPaused] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [hud, setHud] = useState<HudItem[]>([]);
-  const [result, setResult] = useState<{ r: MiniGameResult; best: number; record: boolean } | null>(null);
+  const [result, setResult] = useState<{ r: MiniGameResult; fresh: Achievement[]; record: boolean } | null>(null);
+  const [best] = useState(() => bestScore(id));
   const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
   const primary = useRef<HTMLButtonElement>(null);
 
@@ -97,11 +86,10 @@ function Host({ id }: { id: MiniGameId }) {
 
   const onEnd = useCallback(
     (r: MiniGameResult) => {
-      const prev = readBest(id);
-      const record = !!r.best && r.best.value > prev;
-      if (record && r.best) saveBest(id, r.best.value);
+      const record = r.score > 0 && r.score > bestScore(id);
+      const fresh = recordRound(id, r.stats);
       audio.result(r.won ?? true);
-      setResult({ r, best: record && r.best ? r.best.value : prev, record });
+      setResult({ r, fresh, record });
       setPhase("result");
     },
     [id],
@@ -169,7 +157,7 @@ function Host({ id }: { id: MiniGameId }) {
                   ))}
                 </fieldset>
               )}
-              {readBest(id) > 0 && <p className={styles.best}>بهترین رکورد شما: {fa(readBest(id))}</p>}
+              {best > 0 && <p className={styles.best}>بهترین امتیاز این دستگاه: {fa(best)}</p>}
               {meta.note && <p className={styles.note}>{meta.note}</p>}
               <div className={styles.cardActions}>
                 <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={start}>
@@ -211,9 +199,12 @@ function Host({ id }: { id: MiniGameId }) {
                   <li key={l}>{l}</li>
                 ))}
               </ul>
-              {result.r.best && (
-                <p className={styles.best}>{result.record ? `🏆 رکورد جدید: ${result.r.best.label(result.best)}` : `بهترین رکورد: ${result.r.best.label(result.best)}`}</p>
-              )}
+              <p className={styles.best}>
+                امتیاز: {fa(Math.round(result.r.score))}
+                {result.record ? " — 🏆 رکورد جدید این دستگاه" : ""}
+              </p>
+              <NewAchievements list={result.fresh} />
+              <SubmitScore game={id} result={result.r} />
               <div className={styles.cardActions}>
                 <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={start}>
                   دوباره

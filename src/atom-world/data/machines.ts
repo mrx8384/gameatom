@@ -8,7 +8,7 @@ import { createStore } from "../store";
  * machine by `id`. `price` stays null until the club records a real tariff on the site — the UI
  * then says the tariff is not registered yet (never show invented prices).
  */
-export type MiniGameId = "air-hockey" | "construction-excavator";
+export type MiniGameId = "air-hockey" | "construction-excavator" | "foot-pool";
 
 export interface MachineInfo {
   id: string;
@@ -68,7 +68,7 @@ export const machines = {
       "زمین بزرگ بیلیارد در طبقهٔ دوم با فرش سرمه‌ای، دیواره‌های سفید با رویهٔ خاکستری و شش جیب با نورپردازی نارنجی. در این بازی توپ‌ها با ضربهٔ پا به سمت جیب‌ها زده می‌شوند.",
     photos: [{ src: "/atom-world/photos/foot-pool-field-and-mural.webp", alt: "زمین فوت‌پول طبقهٔ دوم" }],
     price: null,
-    miniGame: null,
+    miniGame: "foot-pool",
   },
   "footballs-table": {
     id: "footballs-table",
