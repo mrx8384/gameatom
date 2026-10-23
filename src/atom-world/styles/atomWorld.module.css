@@ -91,7 +91,7 @@
 }
 .card[aria-pressed="true"][data-character="boy"] { border-color: var(--aw-green); box-shadow: 0 0 24px rgb(57 255 136 / 0.3); }
 .card[aria-pressed="true"][data-character="girl"] { border-color: var(--aw-pink); box-shadow: 0 0 24px rgb(255 79 160 / 0.3); }
-.card img { width: 44px; height: 44px; object-fit: cover; object-position: 12% 20%; border-radius: 10px; }
+.card img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
 .cardName { font-weight: 800; }
 .cardTag { color: var(--aw-muted); font-size: 0.78rem; }
 .hint { color: var(--aw-muted); font-size: 0.8rem; text-align: center; margin: 0; }
@@ -337,3 +337,36 @@
 .toggleRow { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 @keyframes aw-pulse { 50% { opacity: 0.25; } }
 .pulse { animation: aw-pulse 0.9s ease-in-out infinite; }
+
+/* ── loading bar, toast */
+.progress { width: 200px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / 0.1); overflow: hidden; }
+.progress > div { height: 100%; background: var(--aw-green); transition: width 0.2s ease; }
+.toast {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 0.55rem 1rem;
+  border-radius: 12px;
+  background: var(--aw-panel);
+  border: 1px solid rgb(255 223 0 / 0.5);
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* short screens (phones in landscape): smaller photo, actions always reachable */
+.photo { max-height: 38dvh; }
+.panelActions { position: sticky; bottom: -1.2rem; padding: 0.7rem 0 0.2rem; background: linear-gradient(transparent, #0d0f0e 35%); }
+
+/* phones in landscape: info panel in two columns, prompt near the top */
+.panelGrid { display: block; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .panel:has(.panelGrid) { width: min(100%, 900px); }
+  .panelGrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; align-items: start; }
+  .panelGrid .photo { max-height: 58dvh; }
+  .panelGrid .desc { margin-top: 0; }
+  .promptTouch { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 64px); }
+}

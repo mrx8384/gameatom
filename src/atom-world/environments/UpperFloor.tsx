@@ -17,7 +17,7 @@ import { InteractiveMachine } from "../interactions/InteractiveMachine";
 import { useOwnedTexture, usePhotoTextures, useRepeatedTexture } from "../systems/AssetLoader";
 import { ceilingTilesTexture, footballsLabelTexture, netTexture, scoreboardTexture, woodTexture } from "../systems/textures";
 
-const UPPER_PHOTOS = [...new Set(UPPER_MURALS.map((m) => m.texture)), "/brand/atom-logo-256.png"];
+const UPPER_PHOTOS = [...new Set(UPPER_MURALS.map((m) => m.texture)), "/atom-world/textures/atom-logo.webp"];
 const GRAFFITI_BASE = "#b4b5b7";
 
 /**

@@ -35,8 +35,8 @@ const DARK_WALL = { color: "#1d1e21", roughness: 0.92 } as const;
 
 export const GROUND_FLOOR_PHOTOS = [
   ...MURALS.map((m) => m.texture),
-  "/atom-world/textures/air-hockey-side-panel.jpg",
-  "/brand/atom-logo-256.png",
+  "/atom-world/textures/air-hockey-side-panel.webp",
+  "/atom-world/textures/atom-logo.webp",
 ];
 
 /**

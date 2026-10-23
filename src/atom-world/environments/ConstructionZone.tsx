@@ -30,7 +30,7 @@ const BLACK = { color: "#151515", roughness: 0.6 } as const;
  * Models are TEMPORARY primitive builds of the toys in the photo.
  */
 export function ConstructionZone({ castShadow }: { castShadow: boolean }) {
-  const [mural] = usePhotoTextures(["/atom-world/textures/mural-excavator.jpg"]);
+  const [mural] = usePhotoTextures(["/atom-world/textures/mural-excavator.webp"]);
   const r = ZONE_ROOM;
   const w = r.xMax - r.xMin;
   const d = r.zMax - r.zMin;

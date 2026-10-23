@@ -7,7 +7,7 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
-import type { AnimState, CharacterModelDef } from "../data/characters";
+import { type AnimState, type CharacterModelDef, characters } from "../data/characters";
 import { toonGradient } from "../systems/textures";
 import type { AnimSource } from "./CharacterModel";
 
@@ -37,6 +37,14 @@ function toToon(src: THREE.MeshStandardMaterial) {
     alphaTest: src.alphaTest,
     gradientMap: ramp,
   });
+}
+
+/** Frees the cached character GLBs (call when leaving the 3D world). */
+export function releaseCharacterModels() {
+  const urls = Object.values(characters)
+    .map((c) => c.model?.url)
+    .filter((u): u is string => !!u);
+  useLoader.clear(GLTFLoader, urls);
 }
 
 /** States played once and held (the rest loop). */

@@ -38,6 +38,14 @@ class AudioManager {
     if (this.master && this.ctx && this.enabled) this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
   }
 
+  pause() {
+    if (this.ctx?.state === "running") void this.ctx.suspend();
+  }
+
+  resume() {
+    if (this.ctx?.state === "suspended") void this.ctx.resume();
+  }
+
   get ready() {
     return !!this.ctx && this.ctx.state === "running" && this.enabled;
   }

@@ -29,6 +29,12 @@ export interface WorldState {
   mapFocus: string | null;
   sound: boolean;
   volume: number;
+  /** Short message shown for a few seconds. */
+  toast: string | null;
+  /** Asset loading progress 0..1. */
+  loadProgress: number;
+  /** The WebGL context was lost. */
+  contextLost: boolean;
 }
 
 type Listener = () => void;
@@ -76,6 +82,9 @@ export const worldStore = createStore<WorldState>({
   mapFocus: null,
   sound: true,
   volume: 0.7,
+  toast: null,
+  loadProgress: 0,
+  contextLost: false,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {

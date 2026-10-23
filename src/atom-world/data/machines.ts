@@ -37,8 +37,8 @@ export const machines = {
     description:
       "میزهای ایرهاکی طبقهٔ همکف مجموعه با سطح بادی سفید، نورپردازی LED دور میز و تابلوی امتیاز روی کمان وسط. بازی دونفره است: هر بازیکن با دستهٔ خود دیسک را به سمت دروازهٔ حریف می‌زند.",
     photos: [
-      { src: "/atom-world/references/ground-floor/air-hockey-left-wall.jpg", alt: "میزهای ایرهاکی کنار دیوار نقاشی‌شده" },
-      { src: "/atom-world/references/ground-floor/hall-overview.jpg", alt: "نمای کلی سالن طبقهٔ همکف" },
+      { src: "/atom-world/photos/air-hockey-left-wall.webp", alt: "میزهای ایرهاکی کنار دیوار نقاشی‌شده" },
+      { src: "/atom-world/photos/hall-overview.webp", alt: "نمای کلی سالن طبقهٔ همکف" },
     ],
     price: null,
     miniGame: null,
@@ -50,7 +50,7 @@ export const machines = {
     emoji: "🚜",
     description:
       "محوطهٔ خاکی محصور با بیل‌های مکانیکی و کامیون‌های کنترلی کوچک، مسیرهای خاکی، جدول‌ها، فضای دایره‌ای وسط و پل چوبی کوچک؛ روی دیوار اصلی نقاشی بزرگ بیل مکانیکی زرد و نارنجی کشیده شده است. محل دقیق این بخش در ساختمان هنوز تأیید نشده و فعلاً به‌صورت بخش مستقل نمایش داده می‌شود.",
-    photos: [{ src: "/atom-world/references/construction-zone/construction-zone.jpg", alt: "محوطهٔ ماشین‌آلات راه‌سازی" }],
+    photos: [{ src: "/atom-world/photos/construction-zone.webp", alt: "محوطهٔ ماشین‌آلات راه‌سازی" }],
     price: null,
     miniGame: "construction-excavator",
   },
@@ -61,7 +61,7 @@ export const machines = {
     emoji: "⚽",
     description:
       "زمین بزرگ بیلیارد در طبقهٔ دوم با فرش سرمه‌ای، دیواره‌های سفید با رویهٔ خاکستری و شش جیب با نورپردازی نارنجی. در این بازی توپ‌ها با ضربهٔ پا به سمت جیب‌ها زده می‌شوند.",
-    photos: [{ src: "/atom-world/references/upper-floor/foot-pool-field-and-mural.jpg", alt: "زمین فوت‌پول طبقهٔ دوم" }],
+    photos: [{ src: "/atom-world/photos/foot-pool-field-and-mural.webp", alt: "زمین فوت‌پول طبقهٔ دوم" }],
     price: null,
     miniGame: null,
   },
@@ -72,7 +72,7 @@ export const machines = {
     emoji: "🥅",
     description:
       "دو میز بازی FOOTBALLS در طبقهٔ دوم با بدنهٔ فلزی مشکی، قفس و تور محافظ، نشیمن‌های قرمز و تابلوی امتیاز دستی. توضیح نحوهٔ بازی پس از تأیید مجموعه تکمیل می‌شود.",
-    photos: [{ src: "/atom-world/references/upper-floor/footballs-tables-gray-sofa.jpg", alt: "میزهای FOOTBALLS و مبل خاکستری" }],
+    photos: [{ src: "/atom-world/photos/footballs-tables-gray-sofa.webp", alt: "میزهای FOOTBALLS و مبل خاکستری" }],
     price: null,
     miniGame: null,
   },
@@ -83,7 +83,7 @@ export const machines = {
     emoji: "🛍️",
     description:
       "پیشخوان مجموعه در طبقهٔ همکف، کنار راه‌پله، با لوگوی بزرگ اتم، قفسهٔ اسباب‌بازی‌ها و یخچال نوشیدنی. محصولات فروشگاه اتم را می‌توانید در فروشگاه آنلاین سایت ببینید.",
-    photos: [{ src: "/atom-world/references/ground-floor/hall-overview.jpg", alt: "پیشخوان اتم سمت راست سالن" }],
+    photos: [{ src: "/atom-world/photos/hall-overview.webp", alt: "پیشخوان اتم سمت راست سالن" }],
     price: null,
     miniGame: null,
     noPrice: true,

@@ -99,9 +99,9 @@ export function MobileControls({ inputRef }: { inputRef: { readonly current: Inp
         )}
       </div>
       <div className={styles.actions}>
-        <button type="button" className={styles.action} aria-pressed={run} onPointerDown={() => setRun((v) => !v)} aria-label="دویدن">
+        <button type="button" className={styles.action} aria-pressed={run} onPointerDown={() => setRun((v) => !v)}>
           <span>
-            <span className={styles.actionIcon}>🏃</span>دویدن
+            <span className={styles.actionIcon} aria-hidden>🏃</span>دویدن
           </span>
         </button>
         <button
@@ -110,16 +110,15 @@ export function MobileControls({ inputRef }: { inputRef: { readonly current: Inp
           onPointerDown={() => {
             inputRef.current.interact = true;
           }}
-          aria-label="تعامل"
           disabled={!nearby}
         >
           <span>
-            <span className={styles.actionIcon}>✋</span>تعامل
+            <span className={styles.actionIcon} aria-hidden>✋</span>تعامل
           </span>
         </button>
-        <button type="button" className={styles.action} onPointerDown={() => worldStore.set({ menuOpen: true })} aria-label="منو">
+        <button type="button" className={styles.action} onPointerDown={() => worldStore.set({ menuOpen: true })}>
           <span>
-            <span className={styles.actionIcon}>☰</span>منو
+            <span className={styles.actionIcon} aria-hidden>☰</span>منو
           </span>
         </button>
         <button
@@ -128,10 +127,9 @@ export function MobileControls({ inputRef }: { inputRef: { readonly current: Inp
           onPointerDown={() => {
             inputRef.current.jump = true;
           }}
-          aria-label="پریدن"
         >
           <span>
-            <span className={styles.actionIcon}>⤒</span>پرش
+            <span className={styles.actionIcon} aria-hidden>⤒</span>پرش
           </span>
         </button>
       </div>

@@ -41,10 +41,11 @@ export function MiniMap() {
   const area = useWorld((s) => s.area);
   return (
     <>
-      <button type="button" className={styles.minimap} onClick={() => worldStore.set({ mapOpen: true })} aria-label="باز کردن نقشهٔ بزرگ">
+      <button type="button" className={styles.minimap} onClick={() => worldStore.set({ mapOpen: true })}>
         <div className={styles.mapLabel}>
           <span>{AREA_LABEL[area]}</span>
           <span className={styles.mapTemp}>طرح موقت</span>
+          <span className={styles.srOnly}>باز کردن نقشهٔ بزرگ</span>
         </div>
         <FloorPlan area={area} window={area === "ground" || area === "street" ? 12 : undefined} />
       </button>

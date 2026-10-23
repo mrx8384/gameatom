@@ -49,11 +49,11 @@ export interface UpperMural {
 }
 export const UPPER_MURALS: UpperMural[] = [
   // behind the field (photo is foreshortened: stretched 1.5× vertically)
-  { id: "back-hearts", texture: "/atom-world/textures/mural-upper-back.jpg", wall: "back", at: -1.9, width: 5.2, yMin: UPPER_Y + 0.5, yMax: UPPER_Y + 2.1 },
-  { id: "back-dice", texture: "/atom-world/textures/mural-upper-dice.jpg", wall: "back", at: 3.05, width: 2.9, yMin: UPPER_Y + 0.25, yMax: UPPER_Y + 1.96 },
-  { id: "left-cards", texture: "/atom-world/textures/mural-upper-cards.jpg", wall: "left", at: -10.9, width: 3.7, yMin: UPPER_Y + 0.05, yMax: UPPER_Y + 2.62 },
-  { id: "left-dice", texture: "/atom-world/textures/mural-upper-dice.jpg", wall: "left", at: -6.6, width: 4.3, yMin: UPPER_Y + 0.05, yMax: UPPER_Y + 2.6 },
-  { id: "right-cards", texture: "/atom-world/textures/mural-upper-cards.jpg", wall: "right", at: -10.6, width: 3.7, yMin: UPPER_Y + 0.05, yMax: UPPER_Y + 2.62 },
+  { id: "back-hearts", texture: "/atom-world/textures/mural-upper-back.webp", wall: "back", at: -1.9, width: 5.2, yMin: UPPER_Y + 0.5, yMax: UPPER_Y + 2.1 },
+  { id: "back-dice", texture: "/atom-world/textures/mural-upper-dice.webp", wall: "back", at: 3.05, width: 2.9, yMin: UPPER_Y + 0.25, yMax: UPPER_Y + 1.96 },
+  { id: "left-cards", texture: "/atom-world/textures/mural-upper-cards.webp", wall: "left", at: -10.9, width: 3.7, yMin: UPPER_Y + 0.05, yMax: UPPER_Y + 2.62 },
+  { id: "left-dice", texture: "/atom-world/textures/mural-upper-dice.webp", wall: "left", at: -6.6, width: 4.3, yMin: UPPER_Y + 0.05, yMax: UPPER_Y + 2.6 },
+  { id: "right-cards", texture: "/atom-world/textures/mural-upper-cards.webp", wall: "right", at: -10.6, width: 3.7, yMin: UPPER_Y + 0.05, yMax: UPPER_Y + 2.62 },
 ];
 
 export const UPPER_INTERACTABLES = [

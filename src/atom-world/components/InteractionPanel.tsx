@@ -40,29 +40,33 @@ function PanelBody({ machineId }: { machineId: string }) {
             ✕
           </button>
         </div>
-        {m.photos.length > 0 && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.photo} src={m.photos[photo].src} alt={m.photos[photo].alt} />
-            {m.photos.length > 1 && (
-              <div className={styles.thumbs}>
-                {m.photos.map((p, i) => (
-                  <button key={p.src} type="button" className={styles.thumb} aria-pressed={i === photo} aria-label={p.alt} onClick={() => setPhoto(i)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.src} alt="" />
-                  </button>
-                ))}
+        <div className={styles.panelGrid}>
+          {m.photos.length > 0 && (
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={styles.photo} src={m.photos[photo].src} alt={m.photos[photo].alt} />
+              {m.photos.length > 1 && (
+                <div className={styles.thumbs}>
+                  {m.photos.map((p, i) => (
+                    <button key={p.src} type="button" className={styles.thumb} aria-pressed={i === photo} aria-label={p.alt} onClick={() => setPhoto(i)}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.src} alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <div>
+            <p className={styles.desc}>{m.description}</p>
+            {!m.noPrice && (
+              <div className={styles.price}>
+                <span>تعرفه</span>
+                {m.price ? <strong>{m.price}</strong> : <span>تعرفهٔ این بازی هنوز در سایت ثبت نشده است. برای اطلاع از تعرفه با مجموعه تماس بگیرید.</span>}
               </div>
             )}
-          </>
-        )}
-        <p className={styles.desc}>{m.description}</p>
-        {!m.noPrice && (
-          <div className={styles.price}>
-            <span>تعرفه</span>
-            {m.price ? <strong>{m.price}</strong> : <span>تعرفهٔ این بازی هنوز در سایت ثبت نشده است. برای اطلاع از تعرفه با مجموعه تماس بگیرید.</span>}
           </div>
-        )}
+        </div>
         <div className={styles.panelActions}>
           {m.links?.map((l) => (
             <a key={l.href} className={styles.btn} href={siteHref(l.href)}>

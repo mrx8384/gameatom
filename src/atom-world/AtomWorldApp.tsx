@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import * as THREE from "three";
 import { CharacterSelector } from "./components/CharacterSelector";
 import { GameCanvas } from "./components/GameCanvas";
 import { GameHUD } from "./components/GameHUD";
 import { GameMenu } from "./components/GameMenu";
 import { MachineList } from "./components/MachineList";
 import { audio } from "./systems/AudioManager";
+import { releasePhotoTextures } from "./systems/AssetLoader";
+import { releaseCharacterModels } from "./characters/GltfCharacter";
 import { InteractionPanel } from "./components/InteractionPanel";
 import { MiniMap } from "./components/MiniMap";
 import { MobileControls } from "./components/MobileControls";
@@ -44,6 +47,12 @@ export function AtomWorldApp() {
     });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time capability probe on mount
     setWebgl(hasWebGL());
+    // leaving /atom-world: drop cached models and textures so the site gets its memory back
+    return () => {
+      releasePhotoTextures();
+      releaseCharacterModels();
+      audio.stopAmbient();
+    };
   }, []);
 
   if (webgl === false) {
@@ -85,6 +94,18 @@ function onUiClick(e: React.MouseEvent) {
 function GameSession() {
   const [runtime] = useState(() => ({ current: createRuntime() }));
   const ready = useWorld((s) => s.ready);
+  const progress = useWorld((s) => s.loadProgress);
+  const contextLost = useWorld((s) => s.contextLost);
+
+  // loading progress of all textures / models (three.js default loading manager)
+  useEffect(() => {
+    const m = THREE.DefaultLoadingManager;
+    const prev = m.onProgress;
+    m.onProgress = (_url, loaded, total) => worldStore.set({ loadProgress: total ? loaded / total : 0 });
+    return () => {
+      m.onProgress = prev;
+    };
+  }, []);
 
   // sound settings, ambience and info-panel chimes
   useEffect(() => {
@@ -154,15 +175,52 @@ function GameSession() {
       <InteractionPanel />
       <GameMenu />
       <MachineList />
+      <Toast />
       {!ready && (
         <div className={styles.loading}>
           <div className={styles.loadingInner}>
             <div className={styles.spinner} />
             <span>در حال بارگذاری سالن…</span>
+            <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+              <div style={{ width: `${Math.round(progress * 100)}%` }} />
+            </div>
+          </div>
+        </div>
+      )}
+      {contextLost && (
+        <div className={styles.loading}>
+          <div className={styles.error}>
+            <p>نمایش سه‌بعدی به‌دلیل کمبود حافظهٔ گرافیکی دستگاه متوقف شد. با کیفیت سبک‌تر دوباره بارگذاری کنید.</p>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnPrimary}`}
+              onClick={() => {
+                savePref("quality", "low");
+                window.location.reload();
+              }}
+            >
+              بارگذاری دوباره
+            </button>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** Short message that hides itself after a few seconds. */
+function Toast() {
+  const toast = useWorld((s) => s.toast);
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => worldStore.set({ toast: null }), 4500);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+  if (!toast) return null;
+  return (
+    <div className={styles.toast} role="status">
+      {toast}
+    </div>
   );
 }
 

@@ -121,7 +121,7 @@ export interface Mural {
 export const MURALS: Mural[] = [
   {
     id: "lamppost-man",
-    texture: "/atom-world/textures/mural-lamppost-man.jpg",
+    texture: "/atom-world/textures/mural-lamppost-man.webp",
     z: 9.95,
     width: 3.9,
     yMin: 1.78,
@@ -130,7 +130,7 @@ export const MURALS: Mural[] = [
   },
   {
     id: "batman-joker",
-    texture: "/atom-world/textures/mural-batman-joker.jpg",
+    texture: "/atom-world/textures/mural-batman-joker.webp",
     z: 5.35,
     width: 3.8,
     yMin: 1.78,
@@ -139,7 +139,7 @@ export const MURALS: Mural[] = [
   },
   {
     id: "woman-lamp",
-    texture: "/atom-world/textures/mural-woman-lamp.jpg",
+    texture: "/atom-world/textures/mural-woman-lamp.webp",
     z: -1.1,
     width: 5.7,
     yMin: 2.0,

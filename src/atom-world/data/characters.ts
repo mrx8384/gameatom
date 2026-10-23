@@ -53,6 +53,8 @@ export interface CharacterDef {
   /** Brand accent used by the UI (selector lights, HUD). */
   accent: string;
   reference: string;
+  /** Small face crop of the sheet for UI cards. */
+  thumb: string;
   look: CharacterLook;
   model: null | CharacterModelDef;
 }
@@ -64,6 +66,7 @@ export const characters: Record<CharacterId, CharacterDef> = {
     tagline: "مشکی و سبز نئونی",
     accent: "#7CFC2A",
     reference: "/atom-world/references/characters/boy/boy-character-sheet.png",
+    thumb: "/atom-world/references/characters/boy/boy-thumb.webp",
     look: {
       skin: "#f1c3a0",
       hair: "#17120f",
@@ -95,6 +98,7 @@ export const characters: Record<CharacterId, CharacterDef> = {
     tagline: "سفید و صورتی",
     accent: "#FF5FA8",
     reference: "/atom-world/references/characters/girl/girl-character-sheet.png",
+    thumb: "/atom-world/references/characters/girl/girl-thumb.webp",
     look: {
       skin: "#f3c6a6",
       hair: "#3b2318",

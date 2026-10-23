@@ -38,7 +38,7 @@ export function GameHUD() {
       <div className={styles.topBar}>
         <div className={styles.hudBrand}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/atom-logo-256.png" alt="ATOM GAME CLUB" />
+          <img src="/atom-world/textures/atom-logo.webp" alt="ATOM GAME CLUB" />
           <div>
             <div className={styles.hudName} style={{ color: c.accent }}>
               {c.name}

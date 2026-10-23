@@ -64,6 +64,9 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - Next data step: read tariffs/descriptions from the main site's database (map `MachineInfo.id` to a site record)
 - Mini-game hook: `MachineInfo.miniGame` (e.g. `construction-excavator`)
 
-## Phase 5 — optimisation & release
-- Real-device tests (low/mid Android, iPhone, desktop), GLB compression (Meshopt/Draco, self-hosted decoders), KTX2 textures,
-  lazy loading per zone, performance budget (< 150 draw calls on Low), merge into the main site
+## Phase 5 — optimisation & release ✅ (except merging — owner: do not merge yet)
+- Download −75 % at the selector (8.1 → 2.0 MB) and −43 % entering the game; Meshopt + WebP GLBs (−86 %), WebP
+  textures/photos, deferred RC-club load, loading bar
+- Auto quality drop on low fps, pause in background tabs, lost-context recovery, memory released on exit
+- Device-matrix + accessibility tests (`tests/e2e/devices.mjs`), fixes from them — see `docs/QA.md`
+- Remaining: real-phone checks (`docs/DEVICE_TEST_CHECKLIST.fa.md`), then merging into the main site (`docs/INTEGRATION.md`)

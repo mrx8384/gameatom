@@ -28,7 +28,7 @@ export function CharacterSelector({ onStart }: { onStart: (id: CharacterId) => v
       <header className={styles.selectorHeader}>
         <div className={styles.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/atom-logo-256.png" alt="" />
+          <img src="/atom-world/textures/atom-logo.webp" alt="" />
           <div className={styles.brandText}>
             ATOM GAME CLUB
             <small>دنیای سه‌بعدی اتم</small>
@@ -85,7 +85,7 @@ export function CharacterSelector({ onStart }: { onStart: (id: CharacterId) => v
             return (
               <button key={id} type="button" className={styles.card} data-character={id} aria-pressed={selected === id} onClick={() => select(id)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.reference} alt="" />
+                <img src={c.thumb} alt="" width={44} height={44} />
                 <span>
                   <span className={styles.cardName}>{c.name}</span>
                   <br />
