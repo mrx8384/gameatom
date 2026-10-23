@@ -98,11 +98,14 @@ export const PILASTER_SIZE = { depth: 0.3, width: 0.5 } as const;
 /** Potted plants inside the glass façade (seen in the photos next to the windows). */
 export const PLANTS: { x: number; z: number }[] = [
   { x: -4.05, z: 12.45 },
-  { x: 4.05, z: 12.45 },
+  { x: -1.4, z: 12.5 },
 ];
 
-/** Glass door position in the façade (left side, next to the lounge). */
-export const ENTRANCE_DOOR = { xMin: -3.2, xMax: -1.5 } as const;
+/** Second white & gold sofa, inside on the right of the doorway (entrance/exterior-facade-night.jpg). */
+export const RIGHT_SOFA = { x: 4.0, z: 10.6, length: 1.9, depth: 0.85 } as const;
+
+/** Open doorway in the façade, on the right of the shop window (entrance/exterior-facade-night.jpg). */
+export const ENTRANCE_DOOR = { xMin: 2.0, xMax: 4.4, height: 2.6 } as const;
 
 /** Wall paintings on the left wall, in order from the entrance inwards (textures under /atom-world/textures). */
 export interface Mural {
@@ -169,7 +172,10 @@ export function buildGroundFloorColliders({ stairsOpen = true }: { stairsOpen?: 
     box([-hw - t, 0, -hl - t], [-hw, h, hl + t], "wall"),
     box([hw, 0, -hl - t], [hw + t, h, hl + t], "wall"),
     box([-hw, 0, -hl - t], [hw, h, -hl], "wall"),
-    box([-hw, 0, hl], [hw, h, hl + t], "glass"),
+    // glass shop window, left of the doorway (the doorway itself is open)
+    box([-hw, 0, hl], [ENTRANCE_DOOR.xMin, h, hl + t], "glass"),
+    box([ENTRANCE_DOOR.xMax, 0, hl], [hw, h, hl + t], "wall"),
+    box([ENTRANCE_DOOR.xMin, ENTRANCE_DOOR.height, hl], [ENTRANCE_DOOR.xMax, h, hl + t], "wall"),
     // Ceiling, and the mezzanine slab (its top is the upper floor)
     box([-hw, h, -hl], [hw, h + t, hl], "slab"),
     box([-hw, MEZZANINE.top - MEZZANINE.thickness, MEZZANINE.zBack], [hw, MEZZANINE.top, MEZZANINE.zFront], "slab"),
@@ -203,6 +209,9 @@ export function buildGroundFloorColliders({ stairsOpen = true }: { stairsOpen?: 
     ),
   );
 
+  out.push(
+    box([RIGHT_SOFA.x - RIGHT_SOFA.depth / 2, 0, RIGHT_SOFA.z - RIGHT_SOFA.length / 2], [RIGHT_SOFA.x + RIGHT_SOFA.depth / 2, 0.95, RIGHT_SOFA.z + RIGHT_SOFA.length / 2], "furniture", false),
+  );
   for (const pl of PLANTS) out.push(box([pl.x - 0.3, 0, pl.z - 0.3], [pl.x + 0.3, 1.2, pl.z + 0.3], "furniture", false));
 
   out.push(...buildStairColliders());

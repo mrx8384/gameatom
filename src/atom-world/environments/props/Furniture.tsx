@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { COUNTER, FOLDING_TABLE, FRIDGE, KIDS_CARPET, LOUNGE, PLANTS, SHELF, UNDER_STAIR_DESK } from "../../data/environment";
+import { COUNTER, FOLDING_TABLE, FRIDGE, KIDS_CARPET, LOUNGE, PLANTS, RIGHT_SOFA, SHELF, UNDER_STAIR_DESK } from "../../data/environment";
 
 const GOLD = { color: "#c9a13b", metalness: 0.85, roughness: 0.32 } as const;
 const CREAM = { color: "#efebe3", roughness: 0.85 } as const;
@@ -88,6 +88,10 @@ export function Lounge({ castShadow }: { castShadow: boolean }) {
   const { sofa, armchair, table } = LOUNGE;
   return (
     <group>
+      {/* second sofa inside on the right of the doorway, facing into the hall (-x) */}
+      <group position={[RIGHT_SOFA.x, 0, RIGHT_SOFA.z]} rotation-y={-Math.PI / 2}>
+        <BaroqueSofa length={RIGHT_SOFA.length} depth={RIGHT_SOFA.depth} castShadow={castShadow} />
+      </group>
       {/* sofas stand against the left wall, facing into the hall (+x) */}
       <group position={[sofa.x, 0, sofa.z]} rotation-y={Math.PI / 2}>
         <BaroqueSofa length={sofa.length} depth={sofa.depth} castShadow={castShadow} />

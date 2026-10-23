@@ -51,3 +51,6 @@ next-env.d.ts
 
 # e2e screenshots
 /tests/e2e/shots/
+
+# test-only third-party models, downloaded on demand by tests/e2e/model.mjs (not redistributed)
+/tests/fixtures/

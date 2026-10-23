@@ -16,6 +16,7 @@ import {
   SHELF,
   STAIRS,
 } from "../data/environment";
+import { FACADE_Z, SIDEWALK, STEP, STEPS } from "../data/exterior";
 import { CAGE_STOOL, FOOT_POOL, FOOTBALLS_SIZE, FOOTBALLS_TABLES, GRAY_SOFA, WOOD_PILLAR } from "../data/upperFloor";
 import type { Area } from "../data/world";
 import { playerPose, useWorld, worldStore } from "../store";
@@ -25,7 +26,7 @@ import { AREA_LABEL } from "./GameHUD";
 const PAD = 0.6;
 const hw = HALL.halfWidth;
 const hl = HALL.halfLength;
-const HALL_VB = { x: -hw - PAD, y: -hl - PAD, w: HALL.width + PAD * 2, h: HALL.length + PAD * 2 };
+const HALL_VB = { x: -hw - PAD - 1, y: -hl - PAD, w: HALL.width + PAD * 2 + 2, h: SIDEWALK.zMax + hl + PAD };
 const UPPER_VB = { x: -hw - PAD, y: MEZZANINE.zBack - PAD, w: HALL.width + PAD * 2, h: MEZZANINE.zFront - MEZZANINE.zBack + 4.6 };
 const ZONE_VB = {
   x: ZONE_ORIGIN.x + ZONE_ROOM.xMin - PAD,
@@ -45,7 +46,7 @@ export function MiniMap() {
           <span>{AREA_LABEL[area]}</span>
           <span className={styles.mapTemp}>طرح موقت</span>
         </div>
-        <FloorPlan area={area} window={area === "ground" ? 12 : undefined} />
+        <FloorPlan area={area} window={area === "ground" || area === "street" ? 12 : undefined} />
       </button>
       {mapOpen && <BigMap area={area} />}
     </>
@@ -111,17 +112,18 @@ function FloorPlan({ area, labels = false, window: win }: { area: Area; labels?:
   const deg = ((Math.PI - pose.heading) * 180) / Math.PI;
   const hot = (id: string) => (nearbyId === id ? "#39ff88" : "none");
 
-  let vb = area === "zone" ? ZONE_VB : area === "upper" ? UPPER_VB : HALL_VB;
-  if (win && area === "ground") {
-    const top = Math.min(Math.max(pose.z - win / 2, -hl - PAD), hl + PAD - win);
+  const plan = area === "street" ? "ground" : area;
+  let vb = plan === "zone" ? ZONE_VB : plan === "upper" ? UPPER_VB : HALL_VB;
+  if (win && plan === "ground") {
+    const top = Math.min(Math.max(pose.z - win / 2, -hl - PAD), SIDEWALK.zMax - win);
     vb = { ...HALL_VB, y: top, h: win };
   }
 
   return (
     <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label={`نقشهٔ ${AREA_LABEL[area]} و موقعیت شما`}>
-      {area === "ground" && <GroundPlan labels={labels} hot={hot} />}
-      {area === "upper" && <UpperPlan labels={labels} hot={hot} />}
-      {area === "zone" && <ZonePlan labels={labels} hot={hot} />}
+      {plan === "ground" && <GroundPlan labels={labels} hot={hot} />}
+      {plan === "upper" && <UpperPlan labels={labels} hot={hot} />}
+      {plan === "zone" && <ZonePlan labels={labels} hot={hot} />}
       <g transform={`translate(${pose.x} ${pose.z}) rotate(${deg})`}>
         <circle r={0.55} fill="#39ff88" opacity={0.25} />
         <path d="M0 -0.6 L0.42 0.4 L0 0.18 L-0.42 0.4 Z" fill="#39ff88" stroke="#06210f" strokeWidth={0.06} />
@@ -147,6 +149,9 @@ function Stairs() {
 function GroundPlan({ labels, hot }: PlanProps) {
   return (
     <>
+      {/* sidewalk + entrance steps */}
+      <rect {...rect(-hw - 1, FACADE_Z, hw + 1, SIDEWALK.zMax)} fill="#8d9096" />
+      <rect {...rect(STEPS.xMin, FACADE_Z, STEPS.xMax, FACADE_Z + STEP.run * (STEP.count - 1))} fill="#d8d2c4" />
       <rect x={-hw} y={-hl} width={HALL.width} height={HALL.length} fill="#e9e9e6" stroke="#f6f7f5" strokeWidth={0.25} rx={0.2} />
       <rect {...rect(-hw, MEZZANINE.zBack, hw, MEZZANINE.zFront)} fill="#5b5f66" opacity={0.35} />
       {MURALS.map((m) => (
@@ -179,7 +184,8 @@ function GroundPlan({ labels, hot }: PlanProps) {
       ))}
       {labels && (
         <g {...LABEL_PROPS}>
-          <text x={0} y={hl - 0.5}>ورودی</text>
+          <text x={-1.5} y={FACADE_Z + 2}>پیاده‌رو</text>
+          <text x={(STEPS.xMin + STEPS.xMax) / 2} y={hl - 0.5}>ورودی</text>
           <text x={0} y={(MEZZANINE.zBack + MEZZANINE.zFront) / 2} fill="#fff">
             زیر طبقهٔ دوم
           </text>

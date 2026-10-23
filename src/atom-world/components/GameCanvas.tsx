@@ -33,11 +33,12 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
       dpr={[1, preset.maxDpr]}
       gl={{ antialias: preset.antialias, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 55, near: 0.1, far: 60, position: [0, 3, 14] }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         if (new URLSearchParams(window.location.search).has("debug")) {
           (window as unknown as { __atomWorldRenderer?: unknown }).__atomWorldRenderer = gl;
+          (window as unknown as { __atomWorldScene?: unknown }).__atomWorldScene = scene;
         }
       }}
       style={{ position: "absolute", inset: 0, touchAction: "none" }}

@@ -16,7 +16,8 @@ copied without changing existing pages. Nothing in the main site was modified.
 3. Add the entry button on the homepage hero: `integration/gamenetsite-hero-button.patch`
    (`git apply` in the site repo) — adds «🎮 ورود به دنیای سه‌بعدی اتم» next to the two existing buttons,
    using the site's own `<Button variant="outline">`.
-4. CSP: no change needed (`worker-src 'self' blob:` is already allowed; nothing loads from other origins).
+4. CSP: add `'wasm-unsafe-eval'` to `script-src` (lets the self-hosted Draco/Meshopt decoders compile WebAssembly; it
+   does not allow JS `eval`). `worker-src 'self' blob:` is already allowed. Nothing loads from other origins.
 5. `NEXT_PUBLIC_ATOM_SITE_URL` is optional (defaults to `/`).
 6. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/smoke.mjs`.
 

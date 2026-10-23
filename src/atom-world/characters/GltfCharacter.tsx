@@ -3,62 +3,104 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
-import type { AnimState, CharacterDef } from "../data/characters";
+import type { AnimState, CharacterModelDef } from "../data/characters";
 import type { AnimSource } from "./CharacterModel";
 
+/** Self-hosted decoders: compressed GLBs (Draco / Meshopt) never need a CDN. */
+const DRACO_PATH = "/atom-world/decoders/draco/";
+let draco: DRACOLoader | null = null;
+
+function configureLoader(loader: GLTFLoader) {
+  if (!draco) {
+    draco = new DRACOLoader();
+    draco.setDecoderPath(DRACO_PATH);
+    draco.setDecoderConfig({ type: "wasm" });
+  }
+  loader.setDRACOLoader(draco);
+  loader.setMeshoptDecoder(MeshoptDecoder);
+}
+
+/** States played once and held (the rest loop). */
+const ONE_SHOT: AnimState[] = ["jump", "interact"];
+
 /**
- * Final character from a rigged GLB/GLTF (phase 3).
- * Requirements for the file: faces +Z, Y-up, metres; clips named as in data/characters.ts.
- * Use uncompressed or Meshopt/Draco-compressed GLB — decoders must be self-hosted (no CDN).
+ * Final character from a rigged GLB/GLTF (phase 3). Delivery spec: docs/CHARACTER_MODEL_BRIEF.md.
+ * - normalises height and puts the feet on y = 0, fixes the facing direction
+ * - cross-fades between clips by AnimState, with fallbacks for missing clips
+ * - walk / run playback speed follows the real ground speed (no foot sliding)
  */
-export function GltfCharacter({
-  model,
-  anim,
-  castShadow,
-}: {
-  model: NonNullable<CharacterDef["model"]>;
-  anim: AnimSource;
-  castShadow?: boolean;
-}) {
-  const gltf = useLoader(GLTFLoader, model.url);
-  const { scene, mixer, actions } = useMemo(() => {
+export function GltfCharacter({ model, anim, castShadow }: { model: CharacterModelDef; anim: AnimSource; castShadow?: boolean }) {
+  const gltf = useLoader(GLTFLoader, model.url, configureLoader);
+
+  const { root, mixer, actions } = useMemo(() => {
     const scene = cloneSkinned(gltf.scene) as THREE.Group;
     scene.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) o.castShadow = !!castShadow;
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = !!castShadow;
+        // skinned meshes animate outside their bind-pose bounds
+        m.frustumCulled = false;
+      }
     });
-    // normalise height and put the feet on y = 0
+    scene.updateMatrixWorld(true);
     const bbox = new THREE.Box3().setFromObject(scene);
     const h = bbox.max.y - bbox.min.y || 1;
     const s = model.height / h;
-    scene.scale.setScalar(s);
-    scene.position.y = -bbox.min.y * s;
     const wrapper = new THREE.Group();
-    wrapper.add(scene);
+    const inner = new THREE.Group();
+    inner.scale.setScalar(s);
+    inner.position.y = -bbox.min.y * s;
+    if (model.forward === "-z") inner.rotation.y = Math.PI;
+    inner.add(scene);
+    wrapper.add(inner);
+
     const mixer = new THREE.AnimationMixer(scene);
     const actions = new Map<AnimState, THREE.AnimationAction>();
     for (const [state, clipName] of Object.entries(model.clips) as [AnimState, string][]) {
       const clip = gltf.animations.find((c) => c.name === clipName);
-      if (clip) actions.set(state, mixer.clipAction(clip));
+      if (!clip) continue;
+      const action = mixer.clipAction(clip);
+      if (ONE_SHOT.includes(state)) {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+      }
+      actions.set(state, action);
     }
-    return { scene: wrapper, mixer, actions };
+    return { root: wrapper, mixer, actions };
   }, [gltf, model, castShadow]);
 
-  const current = useRef<THREE.AnimationAction | null>(null);
-  useEffect(() => () => void mixer.stopAllAction(), [mixer]);
+  const current = useRef<{ state: AnimState; action: THREE.AnimationAction } | null>(null);
+  useEffect(
+    () => () => {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(mixer.getRoot());
+    },
+    [mixer],
+  );
 
-  useFrame((_, dt) => {
-    const st = anim.current.state;
-    const fallback: AnimState = st === "run" || st === "stairs" ? "walk" : "idle";
-    const next = actions.get(st) ?? actions.get(fallback) ?? actions.get("idle") ?? null;
-    if (next && next !== current.current) {
-      next.reset().fadeIn(0.2).play();
-      current.current?.fadeOut(0.2);
-      current.current = next;
+  useFrame((_, delta) => {
+    const a = anim.current;
+    const st = a.state;
+    const fallback: AnimState = st === "run" ? (actions.has("walk") ? "walk" : "idle") : st === "stairs" ? "walk" : st === "fall" ? "jump" : "idle";
+    const resolvedState: AnimState = actions.has(st) ? st : actions.has(fallback) ? fallback : "idle";
+    const next = actions.get(resolvedState) ?? null;
+    if (next && next !== current.current?.action) {
+      next.reset().setEffectiveWeight(1).fadeIn(0.18).play();
+      current.current?.action.fadeOut(0.18);
+      current.current = { state: resolvedState, action: next };
     }
-    mixer.update(Math.min(dt, 0.05));
+    // match the cycle to the real ground speed
+    if (current.current) {
+      const cs = current.current.state;
+      const ref = cs === "run" ? model.clipSpeed?.run : cs === "walk" || cs === "stairs" ? model.clipSpeed?.walk : undefined;
+      current.current.action.timeScale = ref ? THREE.MathUtils.clamp(a.speed / ref, 0.5, 1.8) : 1;
+    }
+    mixer.update(Math.min(delta, 0.05));
   });
 
-  return <primitive object={scene} />;
+  return <primitive object={root} />;
 }

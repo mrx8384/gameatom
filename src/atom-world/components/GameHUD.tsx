@@ -80,7 +80,7 @@ export function GameHUD() {
   );
 }
 
-export const AREA_LABEL = { ground: "طبقهٔ همکف", upper: "طبقهٔ دوم", zone: "🚜 ماشین‌آلات راه‌سازی" } as const;
+export const AREA_LABEL = { street: "ورودی مجموعه", ground: "طبقهٔ همکف", upper: "طبقهٔ دوم", zone: "🚜 ماشین‌آلات راه‌سازی" } as const;
 
 export function ControlsGuide() {
   const rows: [string, string][] = [

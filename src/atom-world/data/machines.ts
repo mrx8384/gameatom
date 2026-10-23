@@ -39,7 +39,7 @@ export const machines = {
   },
   "construction-machines": {
     id: "construction-machines",
-    name: "دنیای ماشین‌آلات راه‌سازی",
+    name: "دنیای ماشین‌آلات راه‌سازی (RC کلاب)",
     prompt: "🚜 معرفی بازی ماشین‌آلات راه‌سازی",
     emoji: "🚜",
     description:

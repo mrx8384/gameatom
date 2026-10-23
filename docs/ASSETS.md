@@ -8,6 +8,7 @@ Everything here is served from this origin (`/public/atom-world`), no CDN.
 |---|---|---|
 | `characters/boy/boy-character-sheet.png` | Official boy character sheet (front/side/back, expressions, details) | Colours & features of the temporary boy model; selector card |
 | `characters/girl/girl-character-sheet.png` | Official girl character sheet | Colours & features of the temporary girl model; selector card |
+| `entrance/exterior-facade-night.jpg` | Building from the street at night: stone façade, glass shop window with «شهربازی اتم», open doorway + 4 steps, shutters, lit «...گیم کلاب» sign, slatted building door, lanterns | Façade, steps, street, start point |
 | `entrance/entrance-glass-white-sofas.jpg` | Glass door from inside, white & gold sofas, lamppost-man and Batman/Joker murals | Lounge, façade, mural textures |
 | `ground-floor/hall-overview.jpg` | Whole ground-floor hall towards the back: Joker, air hockey, mezzanine with net, stairs, ATOM counter | Overall layout, counter, mezzanine, info-panel photo |
 | `ground-floor/air-hockey-left-wall.jpg` | Air-hockey row along the painted left wall, glass façade | Air-hockey model, side graphics texture, woman-lamp mural, info-panel photo |
@@ -16,7 +17,7 @@ Everything here is served from this origin (`/public/atom-world`), no CDN.
 | `upper-floor/footballs-tables-gray-sofa.jpg` | Upper floor: two "FOOTBALLS" cage tables with red seats & scoreboard, grey sofa | Phase 2 |
 | `construction-zone/construction-zone.jpg` | Construction-machines sand pit, excavator mural, RC excavators & trucks | Phase 2 (location in the building still unknown) |
 
-No photo exists yet of the **building from the street** (entrance steps, signboard, pots) — `references/entrance/` only has the inside view.
+The sign is only partly visible in the photo («...یم کلاب»); it is rendered as «اتم گیم کلاب». No floor plan exists.
 
 ## 2. Textures derived from the photos (TEMPORARY)
 
@@ -52,7 +53,7 @@ characters, which we do not copy), safety net. The round badge uses the official
 | Construction zone | Primitive models of the toys and the pit; room size estimated; separate module (location unknown). |
 | Hall dimensions & layout | **Estimated from photos** (`src/atom-world/data/environment.ts`), mini-map marked «طرح موقت». |
 
-## 4. 3D files still needed
+## 4. 3D files still needed (full spec for the artist: [`CHARACTER_MODEL_BRIEF.md`](CHARACTER_MODEL_BRIEF.md))
 
 Format: **GLB** (glTF 2.0 binary), Y-up, metres, model facing +Z, ≤ ~25k triangles per character,
 ≤ 2048² textures (1024² preferred for mobile). Draco/Meshopt compression is fine (decoders will be self-hosted).
@@ -74,9 +75,9 @@ model: { url: "/atom-world/models/atom-boy.glb", height: 1.55, clips: { idle: "I
 
 ## 5. Information still needed for an accurate rebuild
 
-1. **Floor plan / measurements** of both floors (hall width & length, ceiling heights, mezzanine depth, stair position).
-2. **Photos from the street**: façade, entrance steps, signboard, flower pots (the game should start outside).
-3. **Where the construction-machines zone is** in the building (the back of the ground floor under the
+1. Floor plan: none exists (owner) — measurements of a few key lengths (hall width/length, ceiling) would still help.
+2. ~~Street photos~~ — received (`entrance/exterior-facade-night.jpg`).
+3. **Where the construction-machines zone (RC club) is** in the building (the back of the ground floor under the
    mezzanine shows an excavator logo on a wood wall in `hall-overview.jpg`, but this is not confirmed — not placed).
 4. **Upper floor**: wide photos of every wall and of the stair landing; the photos show "FOOTBALLS" cage tables,
    not basketball machines — if basketball machines exist, a photo of them is needed. Name/rules of the floor-pool

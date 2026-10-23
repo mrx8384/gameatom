@@ -50,6 +50,18 @@ await page.waitForFunction(() => !!window.__atomWorld, null, { timeout: 30000 })
 await page.waitForFunction(() => !document.body.innerText.includes("در حال بارگذاری سالن"), null, { timeout: 60000 });
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${SHOTS}/${tag}-3-spawn.png` });
+await page.evaluate(() => {
+  const r = window.__atomWorld;
+  r.camera.pitch = 0.15;
+  r.camera.distance = 7;
+});
+await page.waitForTimeout(5000);
+await page.screenshot({ path: `${SHOTS}/${tag}-3b-facade.png` });
+await page.evaluate(() => {
+  const r = window.__atomWorld;
+  r.camera.pitch = 0.28;
+  r.camera.distance = 4.6;
+});
 const gotIt = page.getByRole("button", { name: "متوجه شدم" });
 if (await gotIt.isVisible().catch(() => false)) await gotIt.click();
 
@@ -64,6 +76,18 @@ if (!MOBILE) {
   const after = await pos();
   check(after.z < start.z - 1, `W moves forward (z ${start.z.toFixed(2)} → ${after.z.toFixed(2)})`);
   await page.screenshot({ path: `${SHOTS}/${tag}-4-walk.png` });
+
+  // walk up the entrance steps into the hall
+  check(after.y < -0.3, `starts on the sidewalk outside (y = ${after.y.toFixed(2)})`);
+  await page.keyboard.down("KeyW");
+  const entered = await page.waitForFunction(() => window.__atomWorld.player.z < 11.5 && window.__atomWorld.player.y > -0.01, null, { timeout: 180000 }).then(() => true, () => false);
+  await page.keyboard.up("KeyW");
+  check(entered, "walks up the steps and in through the doorway");
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: 0.6, z: 7.1, y: 0 });
+    r.camera.snap = true;
+  });
 
   // run into the left wall: must stop at the wall
   await page.keyboard.down("ShiftLeft");

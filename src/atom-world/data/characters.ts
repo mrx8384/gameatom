@@ -30,6 +30,19 @@ export interface CharacterLook {
   hairClips?: string;
 }
 
+/** Final rigged model (GLB/GLTF). See docs/CHARACTER_MODEL_BRIEF.md for the delivery spec. */
+export interface CharacterModelDef {
+  url: string;
+  /** Height the model is scaled to, in metres (feet are put on y = 0). */
+  height: number;
+  /** Which way the model faces in the file (default +z). */
+  forward?: "+z" | "-z";
+  /** Clip name in the GLB for every state (missing states fall back to idle / walk). */
+  clips: Partial<Record<AnimState, string>>;
+  /** Ground speed (m/s) the walk / run clips were authored for; playback speed follows the real speed. */
+  clipSpeed?: { walk?: number; run?: number };
+}
+
 export interface CharacterDef {
   id: CharacterId;
   name: string;
@@ -38,13 +51,7 @@ export interface CharacterDef {
   accent: string;
   reference: string;
   look: CharacterLook;
-  model: null | {
-    url: string;
-    /** Height the model should be scaled to, in metres. */
-    height: number;
-    /** Clip name in the GLB for every state (missing states fall back to idle/walk). */
-    clips: Partial<Record<AnimState, string>>;
-  };
+  model: null | CharacterModelDef;
 }
 
 export const characters: Record<CharacterId, CharacterDef> = {

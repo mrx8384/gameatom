@@ -3,6 +3,7 @@ import { ZONE_ORIGIN, ZONE_SPAWN } from "@/atom-world/data/constructionZone";
 import { buildGroundFloorColliders, HALL, MEZZANINE, SPAWN, STAIRS, type Box } from "@/atom-world/data/environment";
 import { FOOT_POOL } from "@/atom-world/data/upperFloor";
 import { areaAt, buildWorldColliders } from "@/atom-world/data/world";
+import { baseFloorAt, STREET_SPAWN, STREET_Y } from "@/atom-world/data/exterior";
 import { type Body, CollisionWorld } from "@/atom-world/systems/CollisionSystem";
 
 const body = (x: number, z: number, y = 0): Body => ({ x, y, z, radius: 0.28, height: 1.65, stepHeight: 0.33 });
@@ -14,7 +15,8 @@ function walk(world: CollisionWorld, b: Body, dx: number, dz: number, steps: num
     b.z += dz;
     world.resolve(b);
     const g = world.groundHeight(b.x, b.z, 0.16, b.y, b.stepHeight);
-    b.y = g;
+    // like the controller: step up / glue down within the step height, otherwise fall
+    b.y = g >= b.y || b.y - g <= b.stepHeight + 0.02 ? g : Math.max(g, b.y - 0.5);
   }
 }
 
@@ -53,11 +55,34 @@ describe("CollisionWorld", () => {
 });
 
 describe("ground floor layout", () => {
-  const world = new CollisionWorld(buildWorldColliders());
+  const world = new CollisionWorld(buildWorldColliders(), baseFloorAt);
 
   it("spawn point is free", () => {
     const b = body(SPAWN.x, SPAWN.z);
     expect(world.resolve(b)).toBe(false);
+  });
+
+  it("game starts on the sidewalk; the steps lead up through the doorway into the hall", () => {
+    const b = body(STREET_SPAWN.x, STREET_SPAWN.z, STREET_Y);
+    expect(world.resolve(b)).toBe(false);
+    expect(areaAt(b.x, b.y, b.z)).toBe("street");
+    let maxStep = 0;
+    for (let i = 0; i < 160; i++) {
+      const y0 = b.y;
+      walk(world, b, 0, -0.05, 1);
+      maxStep = Math.max(maxStep, b.y - y0);
+    }
+    expect(b.y).toBe(0);
+    expect(b.z).toBeLessThan(HALL.halfLength - 3);
+    expect(maxStep).toBeLessThanOrEqual(0.18);
+    expect(areaAt(b.x, b.y, b.z)).toBe("ground");
+  });
+
+  it("the shop window blocks entering anywhere but the doorway", () => {
+    const b = body(-2, STREET_SPAWN.z, STREET_Y);
+    walk(world, b, 0, -0.05, 120);
+    expect(b.z).toBeGreaterThan(HALL.halfLength);
+    expect(b.y).toBe(STREET_Y);
   });
 
   it("walls keep the player inside the hall", () => {

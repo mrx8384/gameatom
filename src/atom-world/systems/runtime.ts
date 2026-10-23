@@ -2,7 +2,8 @@
 
 import { createContext, useContext } from "react";
 import { ZONE_SPAWN, zoneToWorld } from "../data/constructionZone";
-import { SPAWN, type Vec3 } from "../data/environment";
+import { type Vec3 } from "../data/environment";
+import { baseFloorAt, STREET_SPAWN, STREET_Y } from "../data/exterior";
 import { buildWorldColliders, WORLD_INTERACTABLES } from "../data/world";
 import { CollisionWorld } from "./CollisionSystem";
 import { createInput, type InputState } from "./input";
@@ -19,12 +20,13 @@ export interface Runtime {
 }
 
 export function createRuntime(): Runtime {
-  const world = new CollisionWorld(buildWorldColliders());
+  const world = new CollisionWorld(buildWorldColliders(), baseFloorAt);
   return {
     input: createInput(),
     world,
-    camera: { yaw: SPAWN.heading + Math.PI, pitch: 0.32, distance: 4.2, snap: true },
-    player: { x: SPAWN.x, y: 0, z: SPAWN.z, heading: SPAWN.heading, vy: 0, grounded: true, speed: 0, onStairs: false },
+    // the game starts on the sidewalk in front of the entrance steps
+    camera: { yaw: STREET_SPAWN.heading + Math.PI, pitch: 0.28, distance: 4.6, snap: true },
+    player: { x: STREET_SPAWN.x, y: STREET_Y, z: STREET_SPAWN.z, heading: STREET_SPAWN.heading, vy: 0, grounded: true, speed: 0, onStairs: false },
     interactables: WORLD_INTERACTABLES.map((i) => ({ ...i })),
     focus: null,
   };

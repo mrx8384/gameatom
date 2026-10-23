@@ -420,3 +420,49 @@ export function scoreboardTexture() {
   ctx.fillText("0 0", 128, 92);
   return toTexture(c, false);
 }
+
+/** White roller-shutter slats. */
+export function shutterTexture() {
+  const { c, ctx } = canvas(64, 256);
+  ctx.fillStyle = "#e9e9e6";
+  ctx.fillRect(0, 0, 64, 256);
+  for (let y = 0; y < 256; y += 16) {
+    ctx.fillStyle = "#c9c9c4";
+    ctx.fillRect(0, y, 64, 3);
+    ctx.fillStyle = "#f7f7f4";
+    ctx.fillRect(0, y + 3, 64, 2);
+  }
+  return toTexture(c);
+}
+
+/** Persian lettering on a transparent (or coloured) background, right-to-left, page font. */
+export function persianTextTexture(
+  text: string,
+  opts: { width?: number; height?: number; size?: number; fill: string; stroke?: string; strokeWidth?: number; glow?: string; bg?: string; weight?: number },
+) {
+  const w = opts.width ?? 1024;
+  const h = opts.height ?? 256;
+  const { c, ctx } = canvas(w, h);
+  if (opts.bg) {
+    ctx.fillStyle = opts.bg;
+    ctx.fillRect(0, 0, w, h);
+  }
+  const family = typeof document !== "undefined" ? getComputedStyle(document.body).fontFamily : "sans-serif";
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `${opts.weight ?? 900} ${opts.size ?? Math.round(h * 0.62)}px ${family}`;
+  if (opts.glow) {
+    ctx.shadowColor = opts.glow;
+    ctx.shadowBlur = h * 0.12;
+  }
+  if (opts.stroke) {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = opts.strokeWidth ?? h * 0.06;
+    ctx.strokeStyle = opts.stroke;
+    ctx.strokeText(text, w / 2, h / 2);
+  }
+  ctx.fillStyle = opts.fill;
+  ctx.fillText(text, w / 2, h / 2);
+  return toTexture(c, false);
+}

@@ -182,7 +182,7 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     playerPose.z = b.z;
     playerPose.heading = p.heading;
     playerPose.floor = b.y > 2.5 ? 1 : 0;
-    const area = areaAt(b.x, b.y);
+    const area = areaAt(b.x, b.y, b.z);
     if (area !== worldStore.get().area) worldStore.set({ area });
 
     if (group.current) {

@@ -9,6 +9,7 @@ import {
   ZONE_WOOD_WALL,
 } from "./constructionZone";
 import { type Box, box, buildGroundFloorColliders, HALL, INTERACTABLES } from "./environment";
+import { buildExteriorColliders, FACADE_Z } from "./exterior";
 import {
   CAGE_STOOL,
   EDGE,
@@ -62,14 +63,15 @@ export function buildConstructionZoneColliders(): Box[] {
 }
 
 export function buildWorldColliders(): Box[] {
-  return [...buildGroundFloorColliders(), ...buildUpperFloorColliders(), ...buildConstructionZoneColliders()];
+  return [...buildGroundFloorColliders(), ...buildExteriorColliders(), ...buildUpperFloorColliders(), ...buildConstructionZoneColliders()];
 }
 
 export const WORLD_INTERACTABLES = [...INTERACTABLES, ...UPPER_INTERACTABLES, ...ZONE_INTERACTABLES];
 
-export type Area = "ground" | "upper" | "zone";
+export type Area = "street" | "ground" | "upper" | "zone";
 
-export function areaAt(x: number, y: number): Area {
+export function areaAt(x: number, y: number, z = 0): Area {
   if (x > ZONE_ORIGIN.x - 15) return "zone";
+  if (z > FACADE_Z - 0.05) return "street";
   return y > UPPER_Y - 0.4 ? "upper" : "ground";
 }

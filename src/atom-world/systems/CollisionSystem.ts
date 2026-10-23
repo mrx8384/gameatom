@@ -24,8 +24,12 @@ export class CollisionWorld {
   readonly boxes: Box[];
   private disabledTags = new Set<Box["tag"]>();
 
-  constructor(boxes: Box[]) {
+  /** Height of the base floor at a point (default: y = 0 everywhere; the street is lower). */
+  private baseFloor: (x: number, z: number) => number;
+
+  constructor(boxes: Box[], baseFloor: (x: number, z: number) => number = () => 0) {
     this.boxes = boxes;
+    this.baseFloor = baseFloor;
   }
 
   /** Temporarily switch a whole category off (e.g. the phase-1 stair barrier). */
@@ -40,10 +44,10 @@ export class CollisionWorld {
 
   /**
    * Highest walkable surface under the body that can be reached from `feetY`
-   * (i.e. no higher than feetY + stepHeight). The base floor is y = 0.
+   * (i.e. no higher than feetY + stepHeight), or the base floor.
    */
   groundHeight(x: number, z: number, footRadius: number, feetY: number, stepHeight: number): number {
-    let ground = 0;
+    let ground = this.baseFloor(x, z);
     const limit = feetY + stepHeight + EPS;
     for (const b of this.boxes) {
       if (!this.active(b)) continue;

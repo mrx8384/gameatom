@@ -28,14 +28,26 @@ Done:
   set `ZONE_ORIGIN` and add a doorway once confirmed. `MachineInfo.miniGame = "construction-excavator"` is the mini-game hook
 - Mini-map per area (ground / upper / zone), HUD floor label, only the current area is drawn
 
+- Street entrance from entrance/exterior-facade-night.jpg: the game starts on the sidewalk; stone façade, four steps up
+  to the open doorway (on the right of the shop window), «شهربازی اتم» window lettering, lit «اتم گیم کلاب» sign over
+  the slatted building door, white shutters, lantern lamps, wire cage, street; second white sofa inside on the right
+
 Still blocked on information:
-- Start in front of the entrance (street, steps, sign, pots) — needs photos of the building from the street
-- Measured layout of both floors — needs a floor plan
+- Measured layout of both floors — no floor plan exists (owner, 2026-10-23): sizes stay estimated
 - Real position of the construction zone — needs the owner's confirmation
 - Original artwork files instead of photo rectifications; texture atlas for props
 
-## Phase 3 — final characters
-- Import the rigged GLBs (boy, girl), map clips, tune capsule size/speeds, foot IK on stairs (optional)
+## Phase 3 — final characters (pipeline ✅, waiting for the GLB files)
+Done:
+- `GltfCharacter`: height normalisation, facing fix (`forward`), clip cross-fades with fallbacks, one-shot jump/interact,
+  walk/run playback speed follows the real ground speed (`clipSpeed`), skinned-mesh culling fix
+- Self-hosted Draco (`/atom-world/decoders/draco/`) + Meshopt decoders; CSP allows `'wasm-unsafe-eval'` for them
+- Missing/broken GLB → automatic fallback to the temporary model (HEAD check + error boundary)
+- Debug override to try any GLB without code changes (`?debug=1&testModel=…`)
+- Browser test with a real rigged, animated GLB (`tests/e2e/model.mjs`, three.js Xbot sample as fixture)
+- Delivery spec for the 3D artist: `docs/CHARACTER_MODEL_BRIEF.md`
+Remaining (needs the files): drop `atom-boy.glb` / `atom-girl.glb` into `public/atom-world/models/`, set `model` in
+`data/characters.ts`, tune speeds / camera height to the final proportions
 
 ## Phase 4 — interactions
 - Info for every machine/service (from the site's data/API when available), camera focus polish, sounds, menu extras
