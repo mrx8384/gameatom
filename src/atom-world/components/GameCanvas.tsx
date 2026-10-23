@@ -9,6 +9,8 @@ import { characters } from "../data/characters";
 import { ConstructionZone } from "../environments/ConstructionZone";
 import { GroundFloor } from "../environments/GroundFloor";
 import { UpperFloor } from "../environments/UpperFloor";
+import { Visitors } from "../environments/Visitors";
+import { Glows } from "../environments/Glows";
 import { StaticBatch } from "../systems/StaticBatch";
 import { InteractionSystem } from "../interactions/InteractionSystem";
 import { inputBlocked as inputBlockedNow, savePref, useWorld, worldStore } from "../store";
@@ -76,6 +78,8 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
             <StaticBatch>
               <UpperFloor castShadow={preset.shadows} />
             </StaticBatch>
+            <Visitors quality={quality} castShadow={quality === "high"} />
+            <Glows />
           </group>
           <Ready />
         </Suspense>

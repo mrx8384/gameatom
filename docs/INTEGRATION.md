@@ -22,6 +22,7 @@ copied without changing existing pages. Nothing in the main site was modified.
 5. `NEXT_PUBLIC_ATOM_SITE_URL` is optional (defaults to `/`).
    `NEXT_PUBLIC_ATOM_MACHINES_URL=/api/atom-world/machines` turns on machine info edited in the admin panel
    (site-side route, action and admin page: `docs/ADMIN_MACHINES.md`).
+   `NEXT_PUBLIC_ATOM_SCORES_URL=/api/atom-world/scores` turns on the shared score table (`docs/SCORES.md`).
 6. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/smoke.mjs`.
 
 `cacheComponents` (site) is compatible: the page is a static server component that loads the game

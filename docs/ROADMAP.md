@@ -84,3 +84,18 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   never invents a tariff — see `docs/ADMIN_MACHINES.md` (site-side steps are a plan; not applied per the owner).
 - Tests: engine unit tests (physics, AI, digging, soil conservation, truck delivery), admin data validation, and
   `tests/e2e/minigames.mjs` (both games on desktop + phone portrait / landscape, accessibility, mocked admin data).
+
+## Phase 7 — more games, scores, a livelier hall ✅ (game side; shared scores planned, not merged)
+- ⚽ Foot-pool mini-game on the upper floor's field (navy carpet, grey rails, six orange-lit pockets): drag back
+  anywhere and let go to kick (a tap does nothing), aiming guide to the first contact, power ring, keyboard option.
+  Solo challenge (pocket 8 balls with the fewest kicks); no official rules assumed; ball colours are illustrative.
+- The FOOTBALLS cage tables have no mini-game: their rules are not confirmed by the club yet.
+- Score tables per mini-game (top 10 on the device, shared through the site when configured) and 9 achievements;
+  prize texts only from the club's admin data — `docs/SCORES.md`.
+- Hall: decorative visitors (two playing air hockey, one strolling — stops for the player, one or two watching the
+  foot-pool), in plain clothes so they never look like the ATOM characters; fewer on lighter settings; one shared
+  vertex-coloured material per figure joint (draw calls: low 155, medium 223 at the entrance view).
+- Soft halos (one instanced draw call) around lights that exist in the photos: the air-hockey LED strips and the
+  foot-pool pockets.
+- Excavator mini-game: fixed swing (bucket no longer gets stuck in the soil; the boom lifts by itself before
+  turning), more detailed excavator and truck drawings (treads, hydraulic rams, bucket teeth, cab, outlines).

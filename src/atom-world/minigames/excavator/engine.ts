@@ -17,7 +17,7 @@ const SPEED = { drive: 1.3, boom: 0.75, stick: 0.95, bucket: 1.7, swing: 1 / 0.9
 /** Clearance the bucket needs over the ground / truck before the cab may turn. */
 const SWING_CLEAR = 0.08;
 export const BUCKET_CAP = 0.34; // soil area a full bucket holds
-export const TRUCK = { x0: 0.6, x1: 3.4, bed: 1.0, wall: 1.6, cap: 1.25 } as const;
+export const TRUCK = { x0: 0.75, x1: 3.5, bed: 1.0, wall: 1.6, cap: 1.25 } as const;
 export const GAME_TIME = 120;
 export const POINTS = { perArea: 100, fullTruck: 50 } as const;
 

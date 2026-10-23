@@ -138,17 +138,18 @@ export function buildToonCharacter(look: CharacterLook, castShadow = true): Toon
   for (const sx of [-1, 1]) mesh(box, accent, torso, [0.068 * sx, 0.29, 0.128], [0.012, 0.4, 0.012]);
   // hoodie drawstrings
   for (const sx of [-1, 1]) mesh(box, accent, torso, [0.03 * sx, 0.38, 0.14], [0.008, 0.13, 0.008]);
-  // ATOM logo on the wearer's left chest and on the back
+  // ATOM logo on the wearer's left chest and on the back (not on plain visitors)
+  const plain = !!look.plain;
   const logo = decal(clothingLogoTexture(look.logo, look.hairStyle === "long-wavy" ? "#2a2a2a" : "#f2f2f2"), `logo-${look.logo}`);
-  mesh(plane, logo, torso, [0.1, 0.37, 0.139], [0.11, 0.11, 1], [0, 0.18, 0]);
+  if (!plain) mesh(plane, logo, torso, [0.1, 0.37, 0.139], [0.11, 0.11, 1], [0, 0.18, 0]);
   const logoBack = decal(clothingLogoTexture(look.logo, look.hairStyle === "long-wavy" ? "#2a2a2a" : "#f2f2f2"), `logo-back-${look.logo}`);
-  if (look.hairStyle !== "long-wavy") mesh(plane, logoBack, torso, [0, 0.35, -0.138], [0.2, 0.2, 1], [0, Math.PI, 0]);
+  if (!plain && look.hairStyle !== "long-wavy") mesh(plane, logoBack, torso, [0, 0.35, -0.138], [0.2, 0.2, 1], [0, Math.PI, 0]);
   // hood resting behind the neck (outer jacket colour, accent lining)
   mesh(sphere, look.hairStyle === "long-wavy" ? toon(look.hoodie) : jacket, torso, [0, 0.54, -0.08], [0.15, 0.09, 0.1]);
   mesh(sphere, toon(look.hairStyle === "long-wavy" ? look.hoodie : look.jacketAccent), torso, [0, 0.555, -0.03], [0.12, 0.06, 0.08]);
 
   // rounded backpack (girl's sheet shows one)
-  if (look.hairStyle === "long-wavy") {
+  if (!plain && look.hairStyle === "long-wavy") {
     mesh(sphere, toon(look.jacket), torso, [0, 0.31, -0.17], [0.13, 0.15, 0.065]);
     mesh(sphere, toon(look.jacketAccent), torso, [0, 0.24, -0.21], [0.09, 0.065, 0.03]);
     mesh(plane, logoBack, torso, [0, 0.36, -0.233], [0.1, 0.1, 1], [0, Math.PI, 0]);
@@ -174,6 +175,7 @@ export function buildToonCharacter(look: CharacterLook, castShadow = true): Toon
   // ── Neck + headphones
   mesh(cyl, skin, torso, [0, 0.6, 0.005], [0.055, 0.1, 0.055]);
   const phones = group(torso, [0, 0.58, 0.02]);
+  phones.visible = !plain;
   phones.rotation.x = -0.25;
   const bandGeo = geo(new THREE.TorusGeometry(0.135, 0.022, 10, 28, Math.PI * 1.25));
   // arc centred behind the neck, open at the front where the cups sit

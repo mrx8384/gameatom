@@ -18,6 +18,9 @@ Per machine (air hockey, RC construction machines, foot-pool, FOOTBALLS tables, 
 
 Positions in the 3D hall and mini-games are not editable: they follow the real photos.
 
+The same JSON may also carry `rewards` (prize text per achievement, ≤ 120 characters) — see
+`docs/SCORES.md`.
+
 ## Contract (GET, JSON)
 
 ```json

@@ -210,25 +210,45 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: ExcavatorS
   for (const gr of s.grains) ctx.fillRect(X(gr.x) - 2, Y(gr.y) - 2, 4, 4);
 }
 
+const OUTLINE = "#1a1206";
+
 function drawTruck(ctx: CanvasRenderingContext2D, s: ExcavatorState, X: (x: number) => number, Y: (y: number) => number, scale: number) {
   // leaving (first half) / arriving (second half) from the left edge
   const t = s.truckAway;
   const off = t === 0 ? 0 : t > 1.5 ? -((3 - t) / 1.5) * 5 : -(t / 1.5) * 5;
   const x0 = TRUCK.x0 + off;
   const x1 = TRUCK.x1 + off;
-  const box = (ax: number, ay: number, bx: number, by: number, c: string) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(X(ax), Y(by), (bx - ax) * scale, (by - ay) * scale);
+  const poly = (pts: [number, number][], fill: string, stroke = true) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.lineWidth = Math.max(1, scale * 0.025);
+      ctx.strokeStyle = OUTLINE;
+      ctx.stroke();
+    }
   };
-  // chassis + cab (cab on the left, bed on the right next to the excavator)
-  box(x0 - 0.65, 0.35, x1, 0.75, "#2b2b2b");
-  box(x0 - 0.6, 0.7, x0 - 0.05, 1.75, ORANGE);
-  box(x0 - 0.5, 1.2, x0 - 0.15, 1.62, "#9fd6ff");
-  // bed
+  // chassis
+  poly([[x0 - 0.62, 0.42], [x1 + 0.05, 0.42], [x1 + 0.05, 0.72], [x0 - 0.62, 0.72]], "#2b2b2b");
+  // cab (rounded nose, window, headlight, bumper)
+  poly([[x0 - 0.6, 0.62], [x0 - 0.05, 0.62], [x0 - 0.05, 1.78], [x0 - 0.38, 1.78], [x0 - 0.6, 1.45]], ORANGE);
+  poly([[x0 - 0.5, 1.18], [x0 - 0.14, 1.18], [x0 - 0.14, 1.66], [x0 - 0.36, 1.66], [x0 - 0.5, 1.42]], "#9fd6ff");
+  poly([[x0 - 0.66, 0.6], [x0 - 0.52, 0.6], [x0 - 0.52, 0.8], [x0 - 0.66, 0.8]], "#d8d8d8");
+  ctx.fillStyle = "#fff3a6";
+  ctx.fillRect(X(x0 - 0.6), Y(0.98), 0.08 * scale, 0.1 * scale);
+  // dump bed with ribs
   const fill = t === 0 ? s.truckLoad / TRUCK.cap : t > 1.5 ? 1 : 0;
-  box(x0, TRUCK.bed - 0.25, x1, TRUCK.bed, YELLOW);
-  box(x0, TRUCK.bed, x0 + 0.1, TRUCK.wall, YELLOW);
-  box(x1 - 0.1, TRUCK.bed, x1, TRUCK.wall, YELLOW);
+  poly([[x0, TRUCK.bed - 0.28], [x1, TRUCK.bed - 0.28], [x1 + 0.08, TRUCK.wall], [x1 - 0.08, TRUCK.wall], [x1 - 0.1, TRUCK.bed], [x0 + 0.1, TRUCK.bed], [x0 + 0.08, TRUCK.wall], [x0 - 0.02, TRUCK.wall]], YELLOW);
+  ctx.strokeStyle = "rgba(0,0,0,0.25)";
+  ctx.lineWidth = Math.max(1, scale * 0.03);
+  for (let rx = x0 + 0.5; rx < x1 - 0.3; rx += 0.55) {
+    ctx.beginPath();
+    ctx.moveTo(X(rx), Y(TRUCK.bed - 0.26));
+    ctx.lineTo(X(rx), Y(TRUCK.bed - 0.02));
+    ctx.stroke();
+  }
   if (fill > 0) {
     const top = TRUCK.bed + fill * (TRUCK.wall - TRUCK.bed - 0.05);
     ctx.fillStyle = "#c89a63";
@@ -239,17 +259,19 @@ function drawTruck(ctx: CanvasRenderingContext2D, s: ExcavatorState, X: (x: numb
     ctx.lineTo(X(x1 - 0.1), Y(TRUCK.bed));
     ctx.fill();
   }
-  // wheels
-  ctx.fillStyle = "#111";
-  for (const wx of [x0 - 0.25, x0 + 0.7, x1 - 0.45]) {
+  // wheels with hubs
+  for (const wx of [x0 - 0.25, x0 + 0.75, x1 - 0.45]) {
+    ctx.fillStyle = "#111";
     ctx.beginPath();
     ctx.arc(X(wx), Y(0.33), 0.32 * scale, 0, Math.PI * 2);
     ctx.fill();
-  }
-  ctx.fillStyle = "#777";
-  for (const wx of [x0 - 0.25, x0 + 0.7, x1 - 0.45]) {
+    ctx.fillStyle = "#8a8f94";
     ctx.beginPath();
-    ctx.arc(X(wx), Y(0.33), 0.12 * scale, 0, Math.PI * 2);
+    ctx.arc(X(wx), Y(0.33), 0.15 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#333";
+    ctx.beginPath();
+    ctx.arc(X(wx), Y(0.33), 0.05 * scale, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -258,63 +280,141 @@ function drawExcavator(ctx: CanvasRenderingContext2D, s: ExcavatorState, X: (x: 
   // seen from the side, a turning cab looks like its arm shortens and comes back on the other side
   const f = -s.facing * Math.cos(Math.PI * s.swingT);
   const bx = s.baseX;
-  // tracks
-  ctx.fillStyle = "#1d1d1d";
-  roundRect(ctx, X(bx - 1.25), Y(0.62), 2.5 * scale, 0.62 * scale, 0.3 * scale);
-  ctx.fill();
-  ctx.fillStyle = "#555";
-  for (let i = -1; i <= 1; i += 0.5) {
+  const lw = Math.max(1, scale * 0.025);
+  /** polygon in the machine's local frame (x forward, y up), mirrored by the swing */
+  const local = (pts: [number, number][], fill: string, stroke = true) => {
     ctx.beginPath();
-    ctx.arc(X(bx + i), Y(0.31), 0.16 * scale, 0, Math.PI * 2);
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(bx + f * x), Y(y)) : ctx.moveTo(X(bx + f * x), Y(y))));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = OUTLINE;
+      ctx.stroke();
+    }
+  };
+  const segment = (ax: number, ay: number, bx2: number, by: number, w0: number, w1: number, fill: string) => {
+    // tapered beam between two scene points
+    const dx = bx2 - ax;
+    const dy = by - ay;
+    const l = Math.hypot(dx, dy) || 1;
+    const nx = -dy / l;
+    const ny = dx / l;
+    ctx.beginPath();
+    ctx.moveTo(X(ax + nx * w0), Y(ay + ny * w0));
+    ctx.lineTo(X(bx2 + nx * w1), Y(by + ny * w1));
+    ctx.lineTo(X(bx2 - nx * w1), Y(by - ny * w1));
+    ctx.lineTo(X(ax - nx * w0), Y(ay - ny * w0));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+  };
+  const cylinder = (ax: number, ay: number, bx2: number, by: number) => {
+    // hydraulic ram: thick grey barrel + chrome rod
+    const mx = ax + (bx2 - ax) * 0.55;
+    const my = ay + (by - ay) * 0.55;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#4a4f55";
+    ctx.lineWidth = 0.13 * scale;
+    ctx.beginPath();
+    ctx.moveTo(X(ax), Y(ay));
+    ctx.lineTo(X(mx), Y(my));
+    ctx.stroke();
+    ctx.strokeStyle = "#e6e9ec";
+    ctx.lineWidth = 0.06 * scale;
+    ctx.beginPath();
+    ctx.moveTo(X(mx), Y(my));
+    ctx.lineTo(X(bx2), Y(by));
+    ctx.stroke();
+    ctx.lineCap = "butt";
+  };
+
+  // tracks: rounded belt with treads, rollers, sprocket and idler
+  ctx.fillStyle = "#1d1d1d";
+  roundRect(ctx, X(bx - 1.28), Y(0.64), 2.56 * scale, 0.64 * scale, 0.32 * scale);
+  ctx.fill();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = OUTLINE;
+  ctx.stroke();
+  ctx.fillStyle = "#3a3a3a";
+  const tread = 0.18;
+  const shift = (bx * 3) % tread; // treads move with the machine
+  for (let tx = -1.1 - shift; tx < 1.15; tx += tread) ctx.fillRect(X(bx + tx), Y(0.64), Math.max(1, 0.06 * scale), 0.07 * scale);
+  for (const wx of [-0.95, -0.45, 0, 0.45, 0.95]) {
+    const big = Math.abs(wx) > 0.9;
+    ctx.fillStyle = big ? "#6b6f74" : "#55595e";
+    ctx.beginPath();
+    ctx.arc(X(bx + wx), Y(0.32), (big ? 0.22 : 0.14) * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#2a2a2a";
+    ctx.beginPath();
+    ctx.arc(X(bx + wx), Y(0.32), 0.05 * scale, 0, Math.PI * 2);
     ctx.fill();
   }
-  // upper body: counterweight behind, cab in front (mirrors with the swing)
-  const body = (ax: number, ay: number, bw: number, bh: number, c: string) => {
-    const xa = bx + f * ax;
-    const xb = bx + f * (ax + bw);
-    ctx.fillStyle = c;
-    ctx.fillRect(X(Math.min(xa, xb)), Y(ay + bh), Math.abs(xb - xa) * scale + 0.5, bh * scale);
-  };
-  body(-1.15, 0.65, 2.1, 0.6, YELLOW);
-  body(-1.25, 0.7, 0.45, 0.5, "#2d2d2d");
-  body(-0.15, 1.25, 0.95, 0.85, YELLOW);
-  body(-0.05, 1.4, 0.75, 0.6, "#9fd6ff");
-  // arm
+  // swing ring
+  local([[-0.7, 0.64], [0.7, 0.64], [0.6, 0.74], [-0.6, 0.74]], "#2d2d2d");
+  // counterweight (behind) with hazard stripes
+  local([[-1.3, 0.74], [-0.55, 0.74], [-0.55, 1.3], [-1.18, 1.3], [-1.3, 1.18]], "#2f2f2f");
+  for (let k = 0; k < 3; k++) local([[-1.26 + k * 0.22, 0.78], [-1.16 + k * 0.22, 0.78], [-1.24 + k * 0.22, 0.98], [-1.3 + k * 0.22, 0.98]], YELLOW, false);
+  // engine housing + exhaust
+  local([[-1.15, 0.74], [0.95, 0.74], [0.95, 1.24], [-1.15, 1.32]], YELLOW);
+  local([[-0.55, 1.3], [-0.47, 1.3], [-0.47, 1.62], [-0.55, 1.62]], "#3a3a3a");
+  // cab with window frame
+  local([[-0.15, 1.24], [0.82, 1.24], [0.82, 2.0], [0.12, 2.16], [-0.15, 2.16]], YELLOW);
+  local([[-0.04, 1.42], [0.7, 1.42], [0.7, 1.92], [0.12, 2.04], [-0.04, 2.04]], "#9fd6ff");
+  local([[0.3, 1.42], [0.36, 1.42], [0.36, 2.0], [0.3, 2.0]], "#2d2d2d", false);
+  // "RC" plate (toy model)
+  ctx.save();
+  ctx.fillStyle = "#1d1d1d";
+  ctx.font = `bold ${Math.max(8, 0.2 * scale)}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (Math.abs(f) > 0.4) ctx.fillText("ATOM", X(bx + f * -0.3), Y(0.99));
+  ctx.restore();
+
   const p = armPose({ baseX: s.baseX, facing: f, boom: s.boom, stick: s.stick, bucket: s.bucket });
-  ctx.lineCap = "round";
-  ctx.strokeStyle = ORANGE;
-  ctx.lineWidth = 0.3 * scale;
-  ctx.beginPath();
-  ctx.moveTo(X(p.pivot.x), Y(p.pivot.y));
-  ctx.lineTo(X(p.elbow.x), Y(p.elbow.y));
-  ctx.stroke();
-  ctx.lineWidth = 0.22 * scale;
-  ctx.beginPath();
-  ctx.moveTo(X(p.elbow.x), Y(p.elbow.y));
-  ctx.lineTo(X(p.wrist.x), Y(p.wrist.y));
-  ctx.stroke();
-  // hydraulic cylinder on the boom
-  ctx.strokeStyle = "#cfd3d6";
-  ctx.lineWidth = 0.08 * scale;
-  ctx.beginPath();
-  ctx.moveTo(X(bx + f * 0.55), Y(0.95));
-  ctx.lineTo(X((p.pivot.x + p.elbow.x) / 2), Y((p.pivot.y + p.elbow.y) / 2 - 0.1));
-  ctx.stroke();
-  // bucket: a cup from the wrist to the tip, opening towards the mouth side
+  // boom cylinder from the body to the middle of the boom
+  const bm = { x: p.pivot.x + (p.elbow.x - p.pivot.x) * 0.45, y: p.pivot.y + (p.elbow.y - p.pivot.y) * 0.45 - 0.12 };
+  cylinder(bx + f * 0.7, 0.98, bm.x, bm.y);
+  // boom and stick (tapered)
+  segment(p.pivot.x, p.pivot.y, p.elbow.x, p.elbow.y, 0.17, 0.12, ORANGE);
+  segment(p.elbow.x, p.elbow.y, p.wrist.x, p.wrist.y, 0.11, 0.07, ORANGE);
+  // bucket cylinder along the stick
+  cylinder(p.elbow.x + (p.wrist.x - p.elbow.x) * 0.2, p.elbow.y + (p.wrist.y - p.elbow.y) * 0.2 + 0.08, p.elbow.x + (p.wrist.x - p.elbow.x) * 0.88, p.elbow.y + (p.wrist.y - p.elbow.y) * 0.88 + 0.08);
+
+  // bucket: curved cup from the wrist to the cutting edge, with teeth
   const dx = p.tip.x - p.wrist.x;
   const dy = p.tip.y - p.wrist.y;
   const len = Math.hypot(dx, dy) || 1;
-  // mouth side in scene space (local clockwise normal, mirrored by facing)
   const nx = (dy / len) * Math.sign(f || 1);
   const ny = (-dx / len) * Math.sign(f || 1);
-  const back = { x: p.wrist.x - nx * 0.42 + dx * 0.55, y: p.wrist.y - ny * 0.42 + dy * 0.55 };
+  const back = { x: p.wrist.x - nx * 0.46 + dx * 0.55, y: p.wrist.y - ny * 0.46 + dy * 0.55 };
   ctx.fillStyle = "#3b3f42";
   ctx.beginPath();
   ctx.moveTo(X(p.wrist.x), Y(p.wrist.y));
   ctx.quadraticCurveTo(X(back.x), Y(back.y), X(p.tip.x), Y(p.tip.y));
-  ctx.lineTo(X(p.wrist.x + nx * 0.06), Y(p.wrist.y + ny * 0.06));
+  ctx.lineTo(X(p.wrist.x + nx * 0.08), Y(p.wrist.y + ny * 0.08));
   ctx.closePath();
   ctx.fill();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = OUTLINE;
+  ctx.stroke();
+  // teeth at the cutting edge
+  ctx.fillStyle = "#c9ccd0";
+  for (const k of [-0.05, 0.05]) {
+    const tx = p.tip.x + (dx / len) * 0.1 + nx * k;
+    const ty = p.tip.y + (dy / len) * 0.1 + ny * k;
+    ctx.beginPath();
+    ctx.moveTo(X(p.tip.x + nx * (k - 0.035)), Y(p.tip.y + ny * (k - 0.035)));
+    ctx.lineTo(X(tx), Y(ty));
+    ctx.lineTo(X(p.tip.x + nx * (k + 0.035)), Y(p.tip.y + ny * (k + 0.035)));
+    ctx.closePath();
+    ctx.fill();
+  }
   // load in the bucket
   if (s.load > 0.005) {
     ctx.fillStyle = "#c89a63";
@@ -324,10 +424,14 @@ function drawExcavator(ctx: CanvasRenderingContext2D, s: ExcavatorState, X: (x: 
     ctx.fill();
   }
   // pins
-  ctx.fillStyle = "#222";
   for (const j of [p.pivot, p.elbow, p.wrist]) {
+    ctx.fillStyle = "#222";
     ctx.beginPath();
-    ctx.arc(X(j.x), Y(j.y), 0.07 * scale, 0, Math.PI * 2);
+    ctx.arc(X(j.x), Y(j.y), 0.075 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#9aa0a6";
+    ctx.beginPath();
+    ctx.arc(X(j.x), Y(j.y), 0.035 * scale, 0, Math.PI * 2);
     ctx.fill();
   }
 }

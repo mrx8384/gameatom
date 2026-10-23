@@ -29,6 +29,8 @@ export interface CharacterLook {
   /** Colour of the ATOM logo printed on the clothes. */
   logo: string;
   hairClips?: string;
+  /** Visitor in ordinary clothes: no ATOM logos, headphones or backpack. */
+  plain?: boolean;
 }
 
 /** Final rigged model (GLB/GLTF). See docs/CHARACTER_MODEL_BRIEF.md for the delivery spec. */
