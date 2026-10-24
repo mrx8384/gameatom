@@ -183,3 +183,13 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   keys I/L/K/J + arrows, 2 achievements («استاد دسته», «انگشت برق‌آسا»).
 - The result card introduces the gaming center from live data (layout + machine info, so editor changes show):
   this station, all PS5 / PS4 stations, the tariff (never invented), and the way down from the street.
+
+## Phase 16 — console home & «شهر اتم» ✅
+- Every station now opens a console home screen (`minigames/console/ConsoleHome.tsx`, id `gc-console`): blue PS4
+  or dark PS5 style, user + station number + clock, game tiles (tap selects, tap again or ✕ / Enter opens, ◀ ▶).
+- Inside a console game, «🏠» in the title bar (and «🏠 بازی دیگر» on the result card) returns to the home
+  screen, so players switch between games like on a PS4.
+- «شهر اتم» (`minigames/city/`, id `gc-city`): a top-down open city in the GTA spirit but without violence —
+  walk, get into parked cars or the green ATOM taxi, deliver passengers (every third trip goes to the club),
+  collect coins, avoid crashes. Traffic and pedestrians, minimap, 3 levels, touch stick + buttons or
+  WASD / arrows, E, Space. Achievements «راننده تاکسی» and «رانندهٔ بی‌خطر».

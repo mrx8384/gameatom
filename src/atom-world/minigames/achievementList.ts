@@ -22,5 +22,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "pool-no-scratch", emoji: "🤍", title: "توپ سفید سالم", hint: "میز فوت‌پول را بدون افتادن توپ سفید پاک کنید.", game: "foot-pool", test: (g, s) => g === "foot-pool" && s.cleared === true && s.scratches === 0 },
   { id: "pad-combo", emoji: "🎮", title: "استاد دسته", hint: "در چالش دستهٔ گیم‌نت ۲۰ ضربهٔ پیاپی درست بزنید.", game: "gc-controller", test: (g, s) => g === "gc-controller" && Number(s.bestCombo) >= 20 },
   { id: "pad-fast", emoji: "⚡", title: "انگشت برق‌آسا", hint: "در چالش دستهٔ گیم‌نت ۵۰۰ امتیاز بگیرید.", game: "gc-controller", test: (g, s) => g === "gc-controller" && Number(s.score) >= 500 },
+  { id: "city-taxi", emoji: "🚕", title: "رانندهٔ تاکسی اتم", hint: "در شهر اتم ۵ مسافر را در یک دور برسانید.", game: "gc-city", test: (g, s) => g === "gc-city" && Number(s.deliveries) >= 5 },
+  { id: "city-safe", emoji: "🛡️", title: "رانندهٔ بی‌نقص", hint: "در شهر اتم ۳ مسافر را بدون هیچ تصادفی برسانید.", game: "gc-city", test: (g, s) => g === "gc-city" && Number(s.deliveries) >= 3 && s.crashes === 0 },
   { id: "explorer", emoji: "🧭", title: "گشت کامل اتم", hint: "دست‌کم سه مینی‌گیم مختلف را بازی کنید.", game: null, test: (_g, _s, played) => played.size >= 3 },
 ];

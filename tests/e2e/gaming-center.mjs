@@ -119,7 +119,13 @@ await page.screenshot({ path: `${SHOTS}/gc-08-ps5-panel.png` });
 check(await hud("تعرفهٔ این بازی هنوز در سایت ثبت نشده است"), "no invented price: tariff not registered yet");
 
 // ── phase 15: the controller challenge at station 1 (PS5) introduces the gaming center
-await page.getByRole("button", { name: /مینی‌گیم چالش دستهٔ گیم‌نت/ }).click();
+await page.getByRole("button", { name: /مینی‌گیم کنسول گیم‌نت/ }).click();
+// the station's console boots to its home screen (like a PS5 here: station 1)
+await page.getByRole("listbox", { name: "بازی‌های این کنسول" }).waitFor({ timeout: 15000 });
+check(await page.getByText("PS5 · سیستم ۱").isVisible(), "the console home screen of station 1 (PS5)");
+await page.screenshot({ path: `${SHOTS}/gc-09b-console-home.png` });
+await page.getByRole("option", { name: /چالش دستهٔ گیم‌نت/ }).click();
+await page.getByRole("button", { name: "✕ شروع" }).click();
 await page.getByRole("dialog", { name: /چالش دستهٔ گیم‌نت/ }).waitFor({ timeout: 15000 });
 await page.getByRole("button", { name: "شروع بازی" }).click();
 await page.waitForFunction(() => window.__atomMiniGame?.prompt, null, { timeout: 20000 });
@@ -141,7 +147,45 @@ await page.getByText("جان‌ها تمام شد!").waitFor({ timeout: 10000 })
 check(await page.getByText("این سیستم: سیستم ۱ — پلی‌استیشن ۵").isVisible(), "the result introduces this station (1, PS5)");
 check(await page.getByText(/پلی‌استیشن ۴: سیستم‌های ۲، ۳، ۴، ۵، ۶، ۸/).isVisible(), "…and the gaming center's PS4 stations");
 await page.screenshot({ path: `${SHOTS}/gc-11-controller-result.png` });
-await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
+
+// ── back to the console home (🏠) and switch to the other game: «شهر اتم»
+await page.getByRole("button", { name: "🏠 بازی دیگر" }).click();
+await page.getByRole("listbox", { name: "بازی‌های این کنسول" }).waitFor({ timeout: 15000 });
+// the selected tile opens with one tap; another tile is selected first
+const cityTile = page.getByRole("option", { name: /شهر اتم/ });
+if ((await cityTile.getAttribute("aria-selected")) !== "true") await cityTile.click();
+await cityTile.click();
+await page.getByRole("dialog", { name: /شهر اتم/ }).waitFor({ timeout: 15000 });
+check(await page.getByText("بدون خشونت").first().isVisible(), "Atom City says it is GTA-style without violence");
+await page.getByRole("button", { name: "شروع بازی" }).click();
+await page.waitForFunction(() => window.__atomMiniGame?.mission && window.__atomMiniGame.time > 0.2, null, { timeout: 20000 });
+await page.keyboard.press("KeyE");
+check(await page.waitForFunction(() => window.__atomMiniGame.player.car !== null, null, { timeout: 5000 }).then(() => true, () => false), "E gets into the green ATOM taxi");
+const y0 = await page.evaluate(() => window.__atomMiniGame.player.y);
+await page.keyboard.down("KeyW");
+await page.waitForTimeout(1500);
+await page.keyboard.up("KeyW");
+const y1 = await page.evaluate(() => window.__atomMiniGame.player.y);
+check(y1 < y0 - 3, `W drives the taxi (${(y0 - y1).toFixed(1)} m north)`);
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${SHOTS}/gc-12-city-driving.png` });
+// a fare: stop at the passenger, then at the destination (the test moves the taxi there)
+for (const stage of ["pickup", "dest"]) {
+  await page.evaluate((st) => {
+    const s = window.__atomMiniGame;
+    const car = s.cars.find((c) => c.id === s.player.car);
+    const p = st === "pickup" ? s.mission.pickup : s.mission.dest;
+    Object.assign(car, { x: p.x, y: p.y, speed: 0 });
+  }, stage);
+  await page.waitForTimeout(300);
+}
+const city = await page.evaluate(() => ({ d: window.__atomMiniGame.deliveries, m: window.__atomMiniGame.money }));
+check(city.d === 1 && city.m >= 40, `a fare is paid (${city.m})`);
+await page.screenshot({ path: `${SHOTS}/gc-13-city-fare.png` });
+await page.getByRole("button", { name: "صفحهٔ اصلی کنسول" }).click();
+await page.getByRole("listbox", { name: "بازی‌های این کنسول" }).waitFor({ timeout: 15000 });
+check(true, "🏠 in the title bar goes back to the console home");
+await page.getByRole("button", { name: "خروج از مینی‌گیم" }).click();
 await place({ x: 82.6, z: 5.55, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.25, distance: 3 });
 check(await hud("سیستم پلی‌استیشن ۴"), "prompt for station 5 (PS4) opposite the counter");
 

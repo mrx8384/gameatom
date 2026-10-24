@@ -73,7 +73,31 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameMeta> = {
       desktop: ["△ = I ، ○ = L ، ✕ = K ، □ = J — جهت‌ها: کلیدهای جهت‌نما یا W A S D.", "دکمهٔ اشتباه یا دیر زدن یک ❤️ کم می‌کند. Esc = توقف."],
     },
     difficulty: true,
+    console: true,
     note: "دسته و بازی نمایشی است؛ بازی‌های واقعی روی کنسول‌های گیم‌نت اجرا می‌شوند. در پایان، معرفی سیستم‌های گیم‌نت را می‌بینید.",
+  },
+  "gc-city": {
+    id: "gc-city",
+    title: "شهر اتم",
+    emoji: "🏙️",
+    intro:
+      "شهری کوچک از بالا، به سبک بازی‌های شهری مثل جی‌تی‌ای — اما بدون خشونت. سوار تاکسی سبز اتم شوید، مسافرها را از نقطهٔ سبز بردارید و به نقطهٔ صورتی برسانید، سکه جمع کنید و مراقب ماشین‌ها باشید. هرچه زودتر برسانید، کرایه بیشتر است.",
+    howTo: {
+      touch: ["دستهٔ چپ: راه رفتن؛ داخل ماشین بالا = گاز، پایین = ترمز و دنده عقب، چپ و راست = فرمان.", "«سوار شو» کنار ماشین‌های پارک‌شده یا تاکسی؛ «ترمز دستی» برای دور زدن تند. ماشین خراب را با یکی دیگر عوض کنید."],
+      desktop: ["کلیدهای جهت‌نما یا W A S D: راه رفتن / رانندگی.", "E یا Enter: سوار و پیاده شدن — Space: ترمز دستی — Esc: توقف."],
+    },
+    difficulty: true,
+    console: true,
+    note: "بازی نمایشی است؛ در شهر اتم کسی آسیب نمی‌بیند: عابرها کنار می‌پرند و فقط ماشین‌های پارک‌شده و تاکسی سوار می‌شوند.",
+  },
+  "gc-console": {
+    id: "gc-console",
+    title: "کنسول گیم‌نت",
+    emoji: "🎮",
+    intro: "",
+    howTo: { touch: [], desktop: [] },
+    difficulty: false,
+    menu: true,
   },
 };
 
@@ -82,4 +106,6 @@ export const GAME_COMPONENTS: Record<MiniGameId, React.LazyExoticComponent<React
   "construction-excavator": lazy(() => import("./excavator/ExcavatorGame")),
   "foot-pool": lazy(() => import("./footPool/FootPoolGame")),
   "gc-controller": lazy(() => import("./controller/ControllerGame")),
+  "gc-city": lazy(() => import("./city/CityGame")),
+  "gc-console": lazy(() => import("./console/ConsoleHome")),
 };

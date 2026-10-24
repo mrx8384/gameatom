@@ -364,3 +364,83 @@
     padding: 10px;
   }
 }
+
+/* ── city game touch buttons */
+.cityBtn {
+  min-height: 52px;
+  min-width: 120px;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(5 6 5 / 0.8);
+  color: var(--aw-white);
+  font: inherit;
+  font-weight: 800;
+  touch-action: none;
+  user-select: none;
+}
+.cityBtnMain { border-color: var(--aw-green); background: rgb(57 255 136 / 0.18); }
+.cityBtn:focus-visible { outline: 2px solid var(--aw-green); outline-offset: 2px; }
+/* desktop: in the bottom corner, away from the job banner */
+.cityKeyBtn { position: absolute; bottom: 0.8rem; left: 0.8rem; z-index: 2; direction: rtl; }
+
+/* ── console home screen (PS4: blue waves, PS5: dark) */
+.home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  overflow: auto;
+  color: #fff;
+  background:
+    radial-gradient(120% 60% at 20% 110%, rgb(64 140 255 / 0.45), transparent 60%),
+    radial-gradient(90% 50% at 90% 0%, rgb(0 180 255 / 0.25), transparent 60%),
+    linear-gradient(160deg, #0b3a8c, #041537 70%);
+}
+.homePs5 {
+  background:
+    radial-gradient(100% 60% at 80% 0%, rgb(120 140 170 / 0.25), transparent 60%),
+    linear-gradient(170deg, #1d2330, #07080b 70%);
+}
+.homeTop { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; opacity: 0.9; }
+.homeUser { font-weight: 700; }
+.homeRow { display: flex; gap: 0.9rem; padding: 0.5rem 0.2rem; overflow-x: auto; }
+.homeTile {
+  flex: 0 0 auto;
+  width: 132px;
+  height: 132px;
+  border-radius: 14px;
+  border: 2px solid rgb(255 255 255 / 0.15);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.3rem;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.homeTileOn { transform: scale(1.1); border-color: #fff; background: rgb(255 255 255 / 0.16); box-shadow: 0 10px 30px rgb(0 0 0 / 0.4); }
+.homeTile:focus-visible { outline: 3px solid var(--aw-green); outline-offset: 3px; }
+.homeArt { font-size: 3rem; line-height: 1; }
+.homeName { font-size: 0.85rem; font-weight: 700; }
+.homeInfo h3 { margin: 0 0 0.3rem; font-size: 1.3rem; }
+.homeInfo h3 small { font-size: 0.75rem; font-weight: 500; opacity: 0.75; margin-inline-start: 0.4rem; }
+.homeInfo p { margin: 0 0 0.8rem; max-width: 36rem; line-height: 1.8; opacity: 0.9; }
+/* `.home` first: beats the page-wide `.root button { color: inherit }` */
+.home .homePlay {
+  min-height: 46px;
+  padding: 0.4rem 1.6rem;
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  color: #0b1e45;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+.homePlay:focus-visible { outline: 3px solid var(--aw-green); outline-offset: 3px; }
+.homeHint { font-size: 0.8rem; opacity: 0.7; }

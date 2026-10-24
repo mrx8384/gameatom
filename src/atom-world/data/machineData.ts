@@ -7,7 +7,7 @@ import type { TravelTarget } from "../world/types";
  * machine by `id`. `price` stays null until the club records a real tariff on the site — the UI
  * then says the tariff is not registered yet (never show invented prices).
  */
-export type MiniGameId = "air-hockey" | "construction-excavator" | "foot-pool" | "gc-controller";
+export type MiniGameId = "air-hockey" | "construction-excavator" | "foot-pool" | "gc-controller" | "gc-city" | "gc-console";
 
 export interface MachineInfo {
   id: string;
@@ -107,7 +107,7 @@ export const machines = {
       { src: "/atom-world/envs/gaming-center/photos/15-street-facade-sign.webp", alt: "در ورودی گیم‌نت زیر تابلوی اتم گیم کلاب" },
     ],
     price: null,
-    miniGame: "gc-controller",
+    miniGame: "gc-console",
   },
   "gc-ps4": {
     id: "gc-ps4",
@@ -121,7 +121,7 @@ export const machines = {
       { src: "/atom-world/envs/gaming-center/photos/02-room-train-mural-tv.webp", alt: "اتاق قطار گیم‌نت" },
     ],
     price: null,
-    miniGame: "gc-controller",
+    miniGame: "gc-console",
   },
   "gc-counter": {
     id: "gc-counter",

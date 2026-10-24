@@ -47,6 +47,10 @@ export interface MiniGameMeta {
   twoPlayer?: { solo: string; intro: string; howTo: { touch: string[]; desktop: string[] } };
   /** Toy / temporary-model note shown on the intro card. */
   note?: string;
+  /** A menu (the console home screen): no intro card, countdown, pause or result. */
+  menu?: boolean;
+  /** Runs on a gaming-center console: «🏠» goes back to the console home screen. */
+  console?: boolean;
 }
 
 export const fa = (n: number, digits = 0) => n.toLocaleString("fa-IR", { maximumFractionDigits: digits, minimumFractionDigits: digits });

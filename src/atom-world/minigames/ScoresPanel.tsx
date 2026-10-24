@@ -21,7 +21,7 @@ export function ScoresPanel() {
 function Body() {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(dialogRef);
-  const games = Object.keys(MINI_GAMES) as MiniGameId[];
+  const games = (Object.keys(MINI_GAMES) as MiniGameId[]).filter((g) => !MINI_GAMES[g].menu);
   const [tab, setTab] = useState<MiniGameId | "achievements">(games[0]);
   const [have] = useState(() => earned());
   const rewards = rewardStore.get().byId;

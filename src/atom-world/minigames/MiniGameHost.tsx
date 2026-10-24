@@ -33,8 +33,9 @@ function Host({ id }: { id: MiniGameId }) {
   useDialogFocus(dialogRef);
   const meta = MINI_GAMES[id];
   const Game = GAME_COMPONENTS[id];
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [round, setRound] = useState(0);
+  // a menu (the console home) opens straight away: no intro card or countdown
+  const [phase, setPhase] = useState<Phase>(meta.menu ? "play" : "intro");
+  const [round, setRound] = useState(meta.menu ? 1 : 0);
   const [count, setCount] = useState(3);
   const [paused, setPaused] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -106,7 +107,7 @@ function Host({ id }: { id: MiniGameId }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
-      if (phase === "play") setPaused((p) => !p);
+      if (phase === "play" && !meta.menu) setPaused((p) => !p);
       else exit();
     };
     const onVis = () => document.hidden && phase === "play" && setPaused(true);
@@ -116,7 +117,8 @@ function Host({ id }: { id: MiniGameId }) {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [phase, exit]);
+  }, [phase, exit, meta.menu]);
+  const home = () => worldStore.set({ miniGame: "gc-console" });
 
   useEffect(() => {
     if (phase === "intro" || phase === "result" || paused) primary.current?.focus();
@@ -156,7 +158,12 @@ function Host({ id }: { id: MiniGameId }) {
           ))}
         </div>
         <div className={styles.barActions}>
-          {phase === "play" && (
+          {meta.console && (
+            <button type="button" className={`${ui.btn} ${ui.iconBtn}`} aria-label="صفحهٔ اصلی کنسول" title="صفحهٔ اصلی کنسول" onClick={home}>
+              🏠
+            </button>
+          )}
+          {phase === "play" && !meta.menu && (
             <button type="button" className={`${ui.btn} ${ui.iconBtn}`} aria-label={paused ? "ادامه" : "توقف"} onClick={() => setPaused((p) => !p)}>
               {paused ? "▶" : "⏸"}
             </button>
@@ -279,6 +286,11 @@ function Host({ id }: { id: MiniGameId }) {
                 {!guest && (
                   <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={restart}>
                     دوباره
+                  </button>
+                )}
+                {meta.console && (
+                  <button type="button" className={ui.btn} onClick={home}>
+                    🏠 بازی دیگر
                   </button>
                 )}
                 <button type="button" className={ui.btn} onClick={exit}>
