@@ -141,8 +141,10 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
       inp.interact = false;
       const s = worldStore.get();
       if (!blocked && s.nearby) {
-        const travel = getMachine(s.nearby.machineId)?.travel;
+        const m = getMachine(s.nearby.machineId);
+        const travel = m?.travel;
         if (travel) worldStore.set({ travel, nearby: null });
+        else if (m?.opens === "events") worldStore.set({ eventsOpen: true });
         else {
           interactT.current = 0.001;
           worldStore.set({ panel: s.nearby });

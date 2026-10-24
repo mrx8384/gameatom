@@ -399,3 +399,20 @@
 @media (max-width: 480px) {
   .bookingForm { grid-template-columns: 1fr; }
 }
+
+/* tournaments & events */
+.eventList { list-style: none; margin: 0.4rem 0; padding: 0; display: grid; gap: 0.6rem; max-height: min(55vh, 520px); overflow-y: auto; }
+.eventItem { display: grid; gap: 0.3rem; padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid var(--aw-border); background: rgb(255 255 255 / 0.03); }
+.eventItem[data-status="REGISTRATION"] { border-color: rgb(57 255 136 / 0.55); }
+.eventItem[data-status="IN_PROGRESS"] { border-color: rgb(255 79 160 / 0.55); }
+.eventItem .btn { justify-self: start; min-height: 40px; font-size: 0.85rem; }
+.eventTop { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.eventName { font-size: 1rem; }
+.eventBadge { padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: rgb(57 255 136 / 0.15); color: var(--aw-green); }
+.eventItem[data-status="IN_PROGRESS"] .eventBadge { background: rgb(255 79 160 / 0.15); color: var(--aw-pink); }
+.eventItem[data-status="COMPLETED"] .eventBadge { background: rgb(255 255 255 / 0.1); color: var(--aw-muted); }
+.eventMeta { font-size: 0.85rem; }
+.eventPrize { font-size: 0.85rem; color: #ffd36a; }
+.newsList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.newsList a { display: grid; gap: 0.15rem; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1px solid var(--aw-border); color: var(--aw-white); text-decoration: none; }
+.newsList a:hover { border-color: var(--aw-green); }

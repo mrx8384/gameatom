@@ -47,6 +47,7 @@ const result = await build({
     // no server behind the preview: online rooms are hidden
     "process.env.NEXT_PUBLIC_ATOM_ONLINE": '"0"',
     "process.env.NEXT_PUBLIC_ATOM_BOOKING_URL": '""',
+    "process.env.NEXT_PUBLIC_ATOM_EVENTS_URL": '""',
     // three's DRACOLoader builds default paths from import.meta.url (unused: we set our own path)
     "import.meta.url": "document.baseURI",
   },

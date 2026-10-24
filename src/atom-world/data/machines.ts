@@ -31,6 +31,8 @@ export interface MachineInfo {
   noPrice?: boolean;
   /** Shown in the menu's list of games & services (default true). */
   listed?: boolean;
+  /** Interacting opens this panel instead of the info panel. */
+  opens?: "events";
 }
 
 export const machines = {
@@ -93,6 +95,19 @@ export const machines = {
     miniGame: null,
     noPrice: true,
     links: [{ label: "ورود به فروشگاه آنلاین اتم", href: "/shop" }],
+  },
+  "events-board": {
+    id: "events-board",
+    name: "تابلوی تورنومنت‌ها و رویدادها",
+    prompt: "📣 تورنومنت‌ها و رویدادها",
+    emoji: "📣",
+    description: "",
+    photos: [],
+    price: null,
+    miniGame: null,
+    noPrice: true,
+    listed: false,
+    opens: "events",
   },
   "travel-hall": {
     id: "travel-hall",

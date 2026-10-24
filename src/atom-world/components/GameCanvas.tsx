@@ -11,6 +11,7 @@ import { GroundFloor } from "../environments/GroundFloor";
 import { UpperFloor } from "../environments/UpperFloor";
 import { Visitors } from "../environments/Visitors";
 import { Glows } from "../environments/Glows";
+import { EventBoard } from "../environments/EventBoard";
 import { StaticBatch } from "../systems/StaticBatch";
 import { InteractionSystem } from "../interactions/InteractionSystem";
 import { inputBlocked as inputBlockedNow, savePref, useWorld, worldStore } from "../store";
@@ -77,6 +78,7 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
             <GroundFloor castShadow={preset.shadows} floorTexSize={preset.maxTexture >= 1024 ? 1024 : 512} />
             <Visitors quality={quality} castShadow={quality === "high"} />
             <Glows />
+            <EventBoard />
           </group>
           <Ready />
         </Suspense>

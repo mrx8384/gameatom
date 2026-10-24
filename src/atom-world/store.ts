@@ -44,6 +44,8 @@ export interface WorldState {
   pendingRoom: { code: string; game: MiniGameId } | null;
   /** «ساعت کاری و رزرو» panel (machineId pre-selects the game). */
   booking: { machineId: string | null } | null;
+  /** Tournaments & events panel. */
+  eventsOpen: boolean;
 }
 
 type Listener = () => void;
@@ -98,6 +100,7 @@ export const worldStore = createStore<WorldState>({
   scoresOpen: false,
   pendingRoom: null,
   booking: null,
+  eventsOpen: false,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {
@@ -110,7 +113,7 @@ export function useWorld<S>(selector: (s: WorldState) => S): S {
 
 /** True while an overlay owns the input (menus, info panel). */
 export function inputBlocked(s: WorldState = worldStore.get()) {
-  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen || s.booking !== null;
+  return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen || s.booking !== null || s.eventsOpen;
 }
 
 /** Player pose for the mini-map; written by the controller (not reactive, read on an interval). */

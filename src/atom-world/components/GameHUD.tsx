@@ -62,7 +62,7 @@ export function GameHUD() {
       </div>
 
       {machine && !panel && !menuOpen && (
-        <button type="button" className={`${styles.prompt} ${touch ? styles.promptTouch : ""}`} onClick={() => worldStore.set(machine.travel ? { travel: machine.travel, nearby: null } : { panel: nearby })}>
+        <button type="button" className={`${styles.prompt} ${touch ? styles.promptTouch : ""}`} onClick={() => worldStore.set(machine.travel ? { travel: machine.travel, nearby: null } : machine.opens === "events" ? { eventsOpen: true } : { panel: nearby })}>
           {!touch && <span className={styles.key}>E</span>}
           <span>{machine.prompt}</span>
         </button>

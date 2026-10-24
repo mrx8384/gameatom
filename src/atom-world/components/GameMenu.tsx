@@ -39,6 +39,9 @@ export function GameMenu() {
           <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, scoresOpen: true })}>
             🏆 امتیازها و دستاوردها
           </button>
+          <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, eventsOpen: true })}>
+            📣 تورنومنت‌ها و رویدادها
+          </button>
           <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, booking: { machineId: null } })}>
             📅 ساعت کاری و رزرو
           </button>

@@ -41,3 +41,41 @@ describe("club info from the site", () => {
     expect(parseClub(null)).toEqual(EMPTY_CLUB);
   });
 });
+
+import { boardTournaments, formatStart, parseEvents } from "../../src/atom-world/data/events";
+
+describe("tournaments & news from the site", () => {
+  const base = { slug: "fc-cup", name: "جام FC", game: "EA FC 25", platform: "PS5", format: "SINGLE_ELIMINATION", status: "REGISTRATION", startsAt: "2026-11-01T15:00:00.000Z", participantCount: 6, maxParticipants: 16, organizerName: "آتم گیم کلاب", prize: "۲ میلیون تومان" };
+
+  it("keeps valid tournaments with the site's fields", () => {
+    const { tournaments } = parseEvents({ version: 1, tournaments: [base, { ...base, slug: "BAD SLUG" }, { ...base, status: "DRAFT" }, { ...base, slug: "x2", format: "POKER" }] });
+    expect(tournaments.map((t) => t.slug)).toEqual(["fc-cup"]);
+    expect(tournaments[0].prize).toBe("۲ میلیون تومان");
+  });
+
+  it("board order: open registration, then running, recent finished; no cancelled", () => {
+    const now = Date.parse("2026-10-24T12:00:00Z");
+    const list = parseEvents({
+      version: 1,
+      tournaments: [
+        { ...base, slug: "done-old", status: "COMPLETED", startsAt: "2026-08-01T10:00:00Z" },
+        { ...base, slug: "done-new", status: "COMPLETED", startsAt: "2026-10-20T10:00:00Z" },
+        { ...base, slug: "live", status: "IN_PROGRESS" },
+        { ...base, slug: "cancel", status: "CANCELLED" },
+        { ...base, slug: "open", status: "REGISTRATION" },
+      ],
+    }).tournaments;
+    expect(boardTournaments(list, now).map((t) => t.slug)).toEqual(["open", "live", "done-new"]);
+  });
+
+  it("start time in Tehran time with the Persian calendar; unknown start said plainly", () => {
+    expect(formatStart("2026-11-01T15:00:00.000Z")).toContain("آبان");
+    expect(formatStart("2026-11-01T15:00:00.000Z")).toContain("۱۸:۳۰");
+    expect(formatStart(null)).toBe("زمان شروع هنوز اعلام نشده");
+  });
+
+  it("news needs a slug and a title", () => {
+    const { news } = parseEvents({ version: 1, news: [{ slug: "opening", title: "افتتاح بخش RC" }, { slug: "x", title: "" }] });
+    expect(news).toEqual([{ slug: "opening", title: "افتتاح بخش RC", excerpt: null, publishedAt: null }]);
+  });
+});

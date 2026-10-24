@@ -153,9 +153,17 @@ export const CLOCK = { z: 2.3, y: 4.3 } as const;
 export const SPAWN = { x: 0.6, z: 8.4, heading: Math.PI } as const;
 
 /** Interactables: one entry per physical machine, all pointing at a machine id in data/machines.ts. */
+/**
+ * Virtual tournaments & events board (phase 11): a hologram in front of the counter. It is NOT a
+ * real object of the club (none appears in the photos) — drawn as a floating glowing panel so it
+ * reads as part of the game, not of the building.
+ */
+export const EVENTS_BOARD = { x: 1.95, z: 6.3, y: 1.6, width: 1.5, height: 0.95, heading: Math.PI * 0.12 } as const;
+
 export const INTERACTABLES: { id: string; machineId: string; position: Vec3; radius: number }[] = [
   ...AIR_HOCKEY_TABLES.map((t) => ({ id: t.id, machineId: "air-hockey", position: [t.x, 0.9, t.z] as Vec3, radius: 2.1 })),
   { id: "shop-counter", machineId: "shop-counter", position: [COUNTER.xMin - 0.1, 1.0, (COUNTER.zMin + COUNTER.zMax) / 2], radius: 1.7 },
+  { id: "events-board", machineId: "events-board", position: [EVENTS_BOARD.x, 1.0, EVENTS_BOARD.z], radius: 1.6 },
 ];
 
 export function box(min: Vec3, max: Vec3, tag: Box["tag"], camera = true): Box {

@@ -14,6 +14,8 @@ import { loadRemoteMachines } from "./data/remoteMachines";
 import { MiniGameHost } from "./minigames/MiniGameHost";
 import { ScoresPanel } from "./minigames/ScoresPanel";
 import { BookingPanel } from "./booking/BookingPanel";
+import { EventsPanel } from "./components/EventsPanel";
+import { boardTournaments, eventsStore, loadEvents } from "./data/events";
 import { closeHelp, savePref, useWorld, worldStore } from "./store";
 import { releasePhotoTextures } from "./systems/AssetLoader";
 import { audio } from "./systems/AudioManager";
@@ -87,6 +89,21 @@ export default function GameSession() {
     if (!navigator.onLine) worldStore.set({ toast: "اینترنت وصل نیست؛ نسخهٔ ذخیره‌شدهٔ دنیای اتم اجرا شد." });
   }, []);
 
+  // tournaments & news from the site; one short notice per visit when a registration is open
+  useEffect(() => {
+    void loadEvents().then(() => {
+      const open = boardTournaments(eventsStore.get().tournaments).find((t) => t.status === "REGISTRATION");
+      if (!open) return;
+      try {
+        if (window.sessionStorage.getItem("atom-world:events-notice") === open.slug) return;
+        window.sessionStorage.setItem("atom-world:events-notice", open.slug);
+      } catch {
+        /* private mode: show it anyway */
+      }
+      window.setTimeout(() => worldStore.set({ toast: `📣 ثبت‌نام تورنومنت «${open.name}» باز است — تابلوی رویدادها کنار پیشخوان.` }), 4000);
+    });
+  }, []);
+
   // invite link: open the friend's game lobby as soon as the hall is ready
   useEffect(() => {
     if (!ready) return;
@@ -103,6 +120,7 @@ export default function GameSession() {
         if (s.panel) worldStore.set({ panel: null });
         else if (s.scoresOpen) worldStore.set({ scoresOpen: false });
         else if (s.booking) worldStore.set({ booking: null });
+        else if (s.eventsOpen) worldStore.set({ eventsOpen: false });
         else if (s.mapOpen) worldStore.set({ mapOpen: false, mapFocus: null });
         else if (s.listOpen) worldStore.set({ listOpen: false });
         else if (s.helpOpen) closeHelp();
@@ -110,7 +128,7 @@ export default function GameSession() {
       },
       () => {
         const s = worldStore.get();
-        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen || s.booking !== null;
+        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen || s.booking !== null || s.eventsOpen;
       },
     );
     kb.attach();
@@ -136,6 +154,7 @@ export default function GameSession() {
       <MachineList />
       <ScoresPanel />
       <BookingPanel />
+      <EventsPanel />
       <MiniGameHost />
       <Toast />
       {!ready && (

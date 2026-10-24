@@ -207,5 +207,57 @@ if (run("booking")) {
   await ctx.close();
 }
 
+// ── tournaments & events board (mocked site endpoint)
+if (run("events")) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: "fa-IR", serviceWorkers: "block" });
+  const soon = new Date(Date.now() + 3 * 86400_000).toISOString();
+  await ctx.route((u) => u.pathname === "/mock-site/events.json", (r) =>
+    r.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        version: 1,
+        tournaments: [
+          { slug: "fc-cup", name: "جام آزمایشی FC", game: "EA FC", platform: "PS5", format: "SINGLE_ELIMINATION", status: "REGISTRATION", startsAt: soon, participantCount: 6, maxParticipants: 16, organizerName: "آتم گیم کلاب", prize: "جایزهٔ آزمایشی" },
+          { slug: "old-cup", name: "لغوشده", game: "x", platform: null, format: "ROUND_ROBIN", status: "CANCELLED", startsAt: soon, participantCount: 0, maxParticipants: null, organizerName: "x", prize: null },
+        ],
+        news: [{ slug: "rc-opening", title: "خبر آزمایشی بخش RC", excerpt: null, publishedAt: soon }],
+      }),
+    }),
+  );
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await page.goto(BASE + "/atom-world");
+  await page.evaluate(() => {
+    localStorage.setItem("atom-world:quality", "low");
+    localStorage.setItem("atom-world:help-seen", "1");
+  });
+  await page.goto(BASE + "/atom-world?debug=1&eventsUrl=/mock-site/events.json");
+  await page.getByRole("button", { name: "شروع ماجراجویی" }).click({ timeout: 60000 });
+  await page.waitForFunction(() => !!window.__atomWorld && !document.body.innerText.includes("در حال بارگذاری سالن"), null, { timeout: 180000 });
+  await page.getByText(/ثبت‌نام تورنومنت «جام آزمایشی FC» باز است/).waitFor({ timeout: 30000 });
+  check(true, "events: notice about open registration");
+  // walk up to the hologram board
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: 1.6, z: 7.4, y: 0, heading: Math.PI * 0.9 });
+    r.camera.yaw = Math.PI * 1.9;
+    r.camera.snap = true;
+  });
+  await page.getByRole("button", { name: /تورنومنت‌ها و رویدادها/ }).first().waitFor({ timeout: 30000 });
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${SHOTS}/events-board.png` });
+  await page.getByRole("button", { name: /تورنومنت‌ها و رویدادها/ }).first().click();
+  const dlg = page.getByRole("dialog", { name: /تورنومنت‌ها و رویدادها/ });
+  await dlg.waitFor();
+  check(await dlg.getByText("جام آزمایشی FC").isVisible(), "events: tournament from the site in the list");
+  check(!(await dlg.getByText("لغوشده", { exact: true }).count()), "events: cancelled tournaments are not shown");
+  check((await dlg.getByRole("link", { name: /ثبت‌نام در سایت/ }).getAttribute("href")).endsWith("/tournaments/fc-cup"), "events: sign-up link to the site's tournament page");
+  check(await dlg.getByText("خبر آزمایشی بخش RC").isVisible(), "events: news from the site");
+  await page.screenshot({ path: `${SHOTS}/events-panel.png` });
+  check(errs.length === 0, `events: no page errors${errs.length ? " → " + errs[0] : ""}`);
+  await ctx.close();
+}
+
 await browser.close();
 if (failures) process.exit(1);

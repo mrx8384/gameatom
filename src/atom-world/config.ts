@@ -19,3 +19,9 @@ export const SCORES_URL = process.env.NEXT_PUBLIC_ATOM_SCORES_URL || "";
  * then only offers the club's phone / WhatsApp / contact page. After the merge: "/api/atom-world/booking".
  */
 export const BOOKING_URL = process.env.NEXT_PUBLIC_ATOM_BOOKING_URL || "";
+
+/**
+ * Tournaments and news from the site (GET, contract in docs/EVENTS.md). Unset = the events board
+ * only links to the site's tournaments page. After the merge: "/api/atom-world/events".
+ */
+export const EVENTS_URL = process.env.NEXT_PUBLIC_ATOM_EVENTS_URL || "";
