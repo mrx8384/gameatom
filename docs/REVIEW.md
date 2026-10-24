@@ -20,6 +20,17 @@ sees the friend's name before pressing «شروع».
 
 Unit tests: `tests/unit/security.test.ts`.
 
+## World editor (phase 14)
+
+- Writes need the manager login (constant-time password check, HMAC-signed HttpOnly SameSite=Strict cookie,
+  5 login tries a minute per address) **and** the same origin; reads of the config are public by design.
+- Every config is validated on save and again on load (`world/config.ts`): ids, positions inside the
+  environment, clamped numbers, text limits, image sources (built-in paths or this server's hashed uploads).
+- Uploads: type from the first bytes (PNG / JPEG / WebP only), ≤ 4 MB, stored by content hash, served with
+  `nosniff` and `default-src 'none'`. Version restore and media names are pattern-checked (no path traversal).
+- The offline worker no longer caches pages under `/atom-world/…` other than the world itself (the editor page
+  is never served stale).
+
 ## Accessibility
 
 - **«کاهش حرکت»** (menu → دسترس‌پذیری): follows the device's «reduce motion» setting by default; turns off

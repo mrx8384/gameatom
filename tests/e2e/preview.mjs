@@ -64,6 +64,29 @@ try {
 } catch (e) {
   check(false, `flow: ${String(e).split("\n")[0]}`);
 }
+// ── world editor of the preview (saved on the device): rename the street entrance, see it in the HUD
+try {
+  const f = () => page.frameLocator("iframe");
+  await f().getByRole("button", { name: "منو" }).first().click().catch(() => {});
+  await f().getByRole("button", { name: /بازگشت به بازی|ادامهٔ بازی/ }).first().click().catch(() => {});
+  await f().getByRole("button", { name: "منو" }).first().click();
+  await f().getByRole("button", { name: /ویرایشگر دنیا/ }).click();
+  await f().getByRole("heading", { name: "ویرایش دنیای سه‌بعدی اتم" }).waitFor({ timeout: 30000 });
+  check(await f().getByText("تغییرات فقط روی همین دستگاه ذخیره می‌شود").isVisible(), "preview editor opens (device-only mode)");
+  await page.screenshot({ path: `${SHOTS}/preview-4-editor.png` });
+  await f().getByRole("tab", { name: /نوشته‌ها/ }).click();
+  await f().getByLabel("نام بخش: ورودی مجموعه").fill("ورودی اتم (آزمایش)");
+  await f().getByRole("button", { name: /ذخیره و انتشار/ }).click();
+  await f().getByText("ذخیره شد (فقط روی همین دستگاه).").waitFor({ timeout: 10000 });
+  check(true, "preview editor saves on the device");
+  await f().getByRole("button", { name: /دیدن در دنیا/ }).click();
+  await f().getByRole("button", { name: "شروع ماجراجویی" }).click({ timeout: 60000 });
+  const seen = await f().getByText("ورودی اتم (آزمایش)").first().waitFor({ timeout: 180000 }).then(() => true, () => false);
+  check(seen, "the world shows the change made in the preview editor");
+  await page.screenshot({ path: `${SHOTS}/preview-5-after-edit.png` });
+} catch (e) {
+  check(false, `editor flow: ${String(e).split("\n")[0]}`);
+}
 check(errors.length === 0, `no page errors${errors.length ? " → " + errors[0] : ""}`);
 await browser.close();
 server.close();

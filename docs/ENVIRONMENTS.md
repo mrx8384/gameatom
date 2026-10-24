@@ -20,6 +20,9 @@ environments (one folder each)
 
 - `bounds` — its own rectangle of world space (environments never overlap; checked by tests)
 - `colliders()`, `interactables`, `spawns` (named entry points, `default` required)
+- `levels` (floor heights) and `items` — the movable furniture / machines (`world/items.ts`), which the
+  manager can move, turn, hide or add in the world editor (`docs/ADMIN_WORLD.md`); their colliders and
+  interaction points are generated, so `colliders()` / `interactables` hold only the fixed building
 - `portals` — doors / stairs / corridors / paths to other environments:
   - `door` / `stairs`: interact (E) or walk through (`walkThrough: true`) → `travelTo` the target spawn;
     `promptRadius` shows the prompt before the player reaches a walk-through door

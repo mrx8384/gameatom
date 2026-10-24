@@ -163,3 +163,13 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - Core additions, all generic: preload near a doorway that leads into an environment, a wider prompt radius for
   walk-through doors, data-driven map plans (`EnvironmentDef.mapPlan`).
 - Also: air-hockey friendly-tournament bracket logic (4 / 8 players), UI not wired yet.
+
+## Phase 14 — the manager edits the world ✅
+- World editor at `/atom-world/admin` (password on the server) — `docs/ADMIN_WORLD.md`: move / turn / hide / add
+  every movable item on each floor's plan (e.g. station 7), machine info and photos, wall-art uploads, sign texts
+  and place names, club info and prizes, the last 20 versions.
+- Movable furniture and machines are now **items** in every environment (`world/items.ts`); collisions,
+  interactions, scenes, map, visitors and halos are generated from them. Wall art and texts are slots
+  (`world/slots.ts`). The game applies the published config before building the world, offline copy included.
+- Server: file store (`ATOM_WORLD_DATA_DIR`), signed cookie login with rate limit, hashed image uploads.
+  After the merge: the site's admin login and database replace both.

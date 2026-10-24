@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useDialogFocus } from "./useDialogFocus";
 import Link from "next/link";
-import { SITE_URL } from "../config";
+import { ADMIN_MODE, SITE_URL } from "../config";
 import { savePref, useWorld, worldStore } from "../store";
 import { QUALITY_LEVELS, QUALITY_PRESETS } from "../systems/QualityManager";
 import styles from "../styles/atomWorld.module.css";
@@ -158,6 +158,18 @@ export function GameMenu() {
           <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, phase: "select" })}>
             👤 تغییر شخصیت
           </button>
+          {/* the stand-alone preview has no server: its world editor works on this device (docs/ADMIN_WORLD.md) */}
+          {ADMIN_MODE === "local" && (
+            <button
+              type="button"
+              className={styles.btn}
+              onClick={() => {
+                window.location.hash = "admin";
+              }}
+            >
+              ✏️ ویرایشگر دنیا (مدیر)
+            </button>
+          )}
           <Link className={styles.btn} href={SITE_URL}>
             ↩ بازگشت به سایت اصلی
           </Link>
