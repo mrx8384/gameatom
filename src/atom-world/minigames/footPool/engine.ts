@@ -25,7 +25,7 @@ export interface Ball {
   inPocket: boolean;
 }
 
-export type PoolEvent = { type: "kick"; power: number } | { type: "ballHit"; v: number } | { type: "cushion"; v: number } | { type: "pocket"; id: number } | { type: "scratch" } | { type: "cleared" };
+export type PoolEvent = { type: "turn"; player: 0 | 1 } | { type: "kick"; power: number } | { type: "ballHit"; v: number } | { type: "cushion"; v: number } | { type: "pocket"; id: number } | { type: "scratch" } | { type: "cleared" };
 
 export interface PoolState {
   balls: Ball[];
@@ -39,6 +39,12 @@ export interface PoolState {
   moving: boolean;
   /** Pockets this kick (for messages). */
   turnPockets: number;
+  /** Two players taking turns on one device (1 = solo challenge). */
+  players: 1 | 2;
+  /** Whose kick it is (0 or 1). */
+  turn: 0 | 1;
+  /** Balls pocketed by each player. */
+  balls2: [number, number];
 }
 
 /** Pocket centres (x along the long side). */
@@ -55,7 +61,7 @@ export const POCKETS = (() => {
   ];
 })();
 
-export function createPool(): PoolState {
+export function createPool(players: 1 | 2 = 1): PoolState {
   const balls: Ball[] = [{ id: 0, x: -FIELD.L / 4, y: 0, vx: 0, vy: 0, inPocket: false }];
   // triangle rack on the far side: rows of 1, 2, 3, 2 (8 balls)
   const d = FIELD.ballR * 2 + 0.005;
@@ -66,7 +72,7 @@ export function createPool(): PoolState {
       balls.push({ id: id++, x: FIELD.L / 4 + r * d * 0.87, y: (i - (n - 1) / 2) * d, vx: 0, vy: 0, inPocket: false });
     }
   });
-  return { balls, kicks: 0, pocketed: 0, scratches: 0, score: 0, elapsed: 0, over: false, moving: false, turnPockets: 0 };
+  return { balls, kicks: 0, pocketed: 0, scratches: 0, score: 0, elapsed: 0, over: false, moving: false, turnPockets: 0, players, turn: 0, balls2: [0, 0] };
 }
 
 export function cueBall(s: PoolState) {
@@ -120,6 +126,7 @@ export function stepPool(s: PoolState, dtIn: number): PoolEvent[] {
             ev.push({ type: "pocket", id: b.id });
             s.pocketed++;
             s.turnPockets++;
+            s.balls2[s.turn]++;
             s.score += POINTS.pocket;
           }
           break;
@@ -188,6 +195,7 @@ export function stepPool(s: PoolState, dtIn: number): PoolEvent[] {
 function endOfKick(s: PoolState, ev: PoolEvent[]) {
   s.moving = false;
   const c = cueBall(s);
+  const scratched = c.inPocket;
   if (c.inPocket) {
     // white ball back on its spot (or the nearest free place)
     s.scratches++;
@@ -202,6 +210,12 @@ function endOfKick(s: PoolState, ev: PoolEvent[]) {
     s.score += POINTS.finish;
     s.over = true;
     ev.push({ type: "cleared" });
+    return;
+  }
+  // two players: pocket a ball and you kick again; a miss or a dropped white ball passes the turn
+  if (s.players === 2 && (s.turnPockets === 0 || scratched)) {
+    s.turn = s.turn === 0 ? 1 : 0;
+    ev.push({ type: "turn", player: s.turn });
   }
 }
 

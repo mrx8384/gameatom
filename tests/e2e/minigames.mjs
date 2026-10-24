@@ -261,6 +261,64 @@ for (const vp of [
   await ctx.close();
 }
 
+// ── two players on one phone (air hockey: two fingers at once; foot-pool: turns)
+if (run("twoplayer")) {
+  const { ctx, page, errors } = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await openFromList(page, "ایرهاکی");
+  await page.getByRole("button", { name: /دونفره روی یک گوشی/ }).click();
+  check(!(await page.getByRole("group", { name: "سطح حریف" }).count()), "2P hockey: no opponent level to choose");
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame?.twoPlayer && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  const cv = page.locator("canvas").last();
+  const b = await cv.boundingBox();
+  const touch = (type, id, x, y) => cv.dispatchEvent(type, { pointerId: id, clientX: b.x + x, clientY: b.y + y, pointerType: "touch", isPrimary: id === 1, buttons: type === "pointerup" ? 0 : 1 });
+  // finger 1 on the bottom half, finger 2 on the top half, both moving at the same time
+  await touch("pointerdown", 1, b.width * 0.5, b.height * 0.8);
+  await touch("pointerdown", 2, b.width * 0.5, b.height * 0.2);
+  await touch("pointermove", 1, b.width * 0.8, b.height * 0.75);
+  await touch("pointermove", 2, b.width * 0.2, b.height * 0.25);
+  await page.waitForTimeout(2500);
+  const m = await page.evaluate(() => ({ p: { ...window.__atomMiniGame.player }, a: { ...window.__atomMiniGame.ai } }));
+  check(m.p.x > 0.15 && m.p.y > 0, "2P hockey: bottom finger moves the green mallet");
+  check(m.a.x < -0.15 && m.a.y < 0, "2P hockey: top finger moves the pink mallet at the same time");
+  await touch("pointerup", 1, b.width * 0.8, b.height * 0.75);
+  await touch("pointerup", 2, b.width * 0.2, b.height * 0.25);
+  check(await page.getByText("بازیکن ۲ (صورتی)").first().isVisible(), "2P hockey: score bar names both players");
+  await page.screenshot({ path: `${SHOTS}/mg-2p-hockey.png` });
+  await page.evaluate(() => {
+    const s = window.__atomMiniGame;
+    s.score.player = 4;
+    s.pause = 0;
+    Object.assign(s.ai, { x: 0.4 });
+    s.target2 = { x: 0.4, y: -0.8 };
+    Object.assign(s.puck, { x: 0, y: -0.8, vx: 0, vy: -4 });
+  });
+  await page.getByText(/بازیکن ۱ \(سبز\) برد/).waitFor({ timeout: 30000 });
+  check(!(await page.getByLabel("نام شما برای جدول امتیاز").count()), "2P hockey: result without the score table form");
+  await page.screenshot({ path: `${SHOTS}/mg-2p-hockey-result.png` });
+  await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
+
+  await openFromList(page, "فوت‌پول");
+  await page.getByRole("button", { name: /دونفره روی یک گوشی/ }).click();
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame?.players === 2 && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
+  await page.waitForTimeout(2600);
+  check(await page.getByText("بازیکن ۱ (سبز)").first().isVisible(), "2P pool: shows whose turn it is");
+  // end a kick that pocketed nothing → the turn passes
+  await page.evaluate(() => Object.assign(window.__atomMiniGame, { moving: true, turnPockets: 0 }));
+  await page.waitForFunction(() => window.__atomMiniGame.turn === 1, null, { timeout: 30000 });
+  await page.getByText(/نوبت بازیکن ۲/).first().waitFor({ timeout: 10000 });
+  check(true, "2P pool: a miss passes the turn to player 2");
+  await page.screenshot({ path: `${SHOTS}/mg-2p-pool.png` });
+  await page.evaluate(() => Object.assign(window.__atomMiniGame, { balls2: [3, 5], pocketed: 8, over: true, moving: false }));
+  await page.getByText(/بازیکن ۲ \(صورتی\) برد/).waitFor({ timeout: 30000 });
+  check(true, "2P pool: the player with more balls wins");
+  await page.screenshot({ path: `${SHOTS}/mg-2p-pool-result.png` });
+  check(errors.length === 0, `2P: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
 // ── machine info from the site's admin panel (mocked endpoint)
 if (run("admin")) {
   const ctxOpts = { viewport: { width: 1280, height: 720 } };

@@ -15,8 +15,10 @@ const PINK = "#ff4fa0";
  * LED strips (green on the player's side, pink on the computer's side).
  * Portrait screens: the player is at the bottom. Landscape: the player is on the right.
  */
-export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: MiniGameProps) {
-  const sim = useRef<HockeyState>(createHockey(difficulty));
+export default function AirHockeyGame({ paused, difficulty, players, onHud, onEnd }: MiniGameProps) {
+  const sim = useRef<HockeyState>(createHockey(difficulty, players === 2));
+  /** pointer id → which mallet it drives (two players: by the half where the finger landed) */
+  const fingers = useRef(new Map<number, 1 | 2>());
   const hud = useHudThrottle(onHud);
   const keys = useRef(new Set<string>());
   const view = useRef<View>({ cx: 0, cy: 0, scale: 1, landscape: false });
@@ -60,27 +62,47 @@ export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: Mini
     if (!pausedRef.current && !ended.current) {
       // keyboard moves the target
       const k = keys.current;
-      const kx = (k.has("arrowright") || k.has("d") ? 1 : 0) - (k.has("arrowleft") || k.has("a") ? 1 : 0);
-      const ky = (k.has("arrowdown") || k.has("s") ? 1 : 0) - (k.has("arrowup") || k.has("w") ? 1 : 0);
-      if (kx || ky) {
+      const axis = (pos: string[], neg: string[]) => (pos.some((p) => k.has(p)) ? 1 : 0) - (neg.some((n) => k.has(n)) ? 1 : 0);
+      // one player: arrows or WASD; two players: arrows = player 1, WASD = player 2
+      const p1 = s.twoPlayer ? { x: axis(["arrowright"], ["arrowleft"]), y: axis(["arrowdown"], ["arrowup"]) } : { x: axis(["arrowright", "d"], ["arrowleft", "a"]), y: axis(["arrowdown", "s"], ["arrowup", "w"]) };
+      const nudge = (t: { x: number; y: number }, kx: number, ky: number, yMin: number, yMax: number) => {
+        if (!kx && !ky) return;
         // screen directions → table directions
         const tx = landscape ? -ky : kx;
         const ty = landscape ? kx : ky;
-        s.target.x = Math.max(-0.5, Math.min(0.5, s.target.x + tx * 1.8 * dt));
-        s.target.y = Math.max(0, Math.min(TABLE.L / 2, s.target.y + ty * 1.8 * dt));
-      }
+        t.x = Math.max(-0.5, Math.min(0.5, t.x + tx * 1.8 * dt));
+        t.y = Math.max(yMin, Math.min(yMax, t.y + ty * 1.8 * dt));
+      };
+      nudge(s.target, p1.x, p1.y, 0, TABLE.L / 2);
+      if (s.twoPlayer) nudge(s.target2, axis(["d"], ["a"]), axis(["s"], ["w"]), -TABLE.L / 2, 0);
       for (const e of stepHockey(s, dt)) {
         if (e.type === "hit") audio.hockeyHit(e.v);
         else if (e.type === "wall") audio.hockeyWall(e.v);
         else {
           audio.goal(e.scorer === "player");
-          setFlash(e.scorer === "player" ? "گل! ⚽" : "گل حریف");
+          setFlash(s.twoPlayer ? `گل بازیکن ${e.scorer === "player" ? "۱ (سبز)" : "۲ (صورتی)"}! ⚽` : e.scorer === "player" ? "گل! ⚽" : "گل حریف");
           trail.current = [];
         }
       }
       if (s.over && !ended.current) {
         ended.current = true;
         const won = s.score.player > s.score.ai;
+        if (s.twoPlayer) {
+          window.setTimeout(
+            () =>
+              onEnd({
+                won: true,
+                twoPlayer: true,
+                score: 0,
+                detail: "",
+                stats: {},
+                headline: `🏆 بازیکن ${won ? "۱ (سبز)" : "۲ (صورتی)"} برد!`,
+                lines: [`نتیجه: بازیکن ۱ ${fa(s.score.player)} — بازیکن ۲ ${fa(s.score.ai)}`, `مدت بازی: ${formatTime(s.elapsed)}`],
+              }),
+            700,
+          );
+          return;
+        }
         const level = { easy: 1, normal: 2, hard: 3 }[s.difficulty];
         const levelName = { easy: "آسان", normal: "معمولی", hard: "سخت" }[s.difficulty];
         // points: goals scored, a win bonus that grows with the level, minus goals conceded
@@ -99,11 +121,19 @@ export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: Mini
         );
       }
     }
-    hud([
-      { label: "شما", value: fa(s.score.player) },
-      { label: "حریف", value: fa(s.score.ai) },
-      { label: "گل برای برد", value: fa(WIN_SCORE) },
-    ]);
+    hud(
+      s.twoPlayer
+        ? [
+            { label: "بازیکن ۱ (سبز)", value: fa(s.score.player) },
+            { label: "بازیکن ۲ (صورتی)", value: fa(s.score.ai) },
+            { label: "گل برای برد", value: fa(WIN_SCORE) },
+          ]
+        : [
+            { label: "شما", value: fa(s.score.player) },
+            { label: "حریف", value: fa(s.score.ai) },
+            { label: "گل برای برد", value: fa(WIN_SCORE) },
+          ],
+    );
     trail.current.push({ x: s.puck.x, y: s.puck.y });
     if (trail.current.length > 10) trail.current.shift();
     draw(ctx, w, h, s, view.current, trail.current);
@@ -111,10 +141,20 @@ export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: Mini
 
   const onPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.pointerType !== "mouse" && e.buttons === 0 && e.type === "pointermove") return;
+    const s = sim.current;
     const r = e.currentTarget.getBoundingClientRect();
     const t = toTable(view.current, e.clientX - r.left, e.clientY - r.top);
-    sim.current.target.x = t.x;
-    sim.current.target.y = t.y;
+    let side: 1 | 2 = 1;
+    if (s.twoPlayer && e.pointerType !== "mouse") {
+      side = fingers.current.get(e.pointerId) ?? (t.y < 0 ? 2 : 1);
+      fingers.current.set(e.pointerId, side);
+    }
+    const target = side === 2 ? s.target2 : s.target;
+    target.x = t.x;
+    target.y = t.y;
+  };
+  const release = (e: React.PointerEvent) => {
+    fingers.current.delete(e.pointerId);
   };
 
   return (
@@ -133,6 +173,8 @@ export default function AirHockeyGame({ paused, difficulty, onHud, onEnd }: Mini
           onPointer(e);
         }}
         onPointerMove={onPointer}
+        onPointerUp={release}
+        onPointerCancel={release}
       />
       {flash && (
         <div className={styles.flash} role="status">
@@ -242,6 +284,25 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: HockeyStat
     ctx.beginPath();
     ctx.arc(s.puck.x, s.puck.y, TABLE.puckR * 0.6, 0, Math.PI * 2);
     ctx.stroke();
+    if (s.twoPlayer) {
+      // each player's score on their own end, facing them (the device lies flat between them)
+      for (const [y, flip, n, c] of [
+        [TABLE.L / 2 - 0.3, false, s.score.player, GREEN],
+        [-TABLE.L / 2 + 0.3, true, s.score.ai, PINK],
+      ] as const) {
+        ctx.save();
+        ctx.translate(0, y);
+        if (flip) ctx.rotate(Math.PI);
+        ctx.scale(0.01, 0.01);
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = c;
+        ctx.font = "bold 34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fa(n), 0, 0);
+        ctx.restore();
+      }
+    }
     mallet(ctx, s.ai.x, s.ai.y, PINK);
     mallet(ctx, s.player.x, s.player.y, GREEN);
     ctx.restore();

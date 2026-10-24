@@ -33,6 +33,7 @@ function Host({ id }: { id: MiniGameId }) {
   const [count, setCount] = useState(3);
   const [paused, setPaused] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  const [players, setPlayers] = useState<1 | 2>(1);
   const [hud, setHud] = useState<HudItem[]>([]);
   const [result, setResult] = useState<{ r: MiniGameResult; fresh: Achievement[]; record: boolean } | null>(null);
   const [best] = useState(() => bestScore(id));
@@ -86,8 +87,8 @@ function Host({ id }: { id: MiniGameId }) {
 
   const onEnd = useCallback(
     (r: MiniGameResult) => {
-      const record = r.score > 0 && r.score > bestScore(id);
-      const fresh = recordRound(id, r.stats);
+      const record = !r.twoPlayer && r.score > 0 && r.score > bestScore(id);
+      const fresh = r.twoPlayer ? [] : recordRound(id, r.stats);
       audio.result(r.won ?? true);
       setResult({ r, fresh, record });
       setPhase("result");
@@ -96,7 +97,9 @@ function Host({ id }: { id: MiniGameId }) {
   );
 
   const playing = phase === "play" || phase === "countdown";
-  const howTo = touch ? meta.howTo.touch : meta.howTo.desktop;
+  const two = players === 2 && !!meta.twoPlayer;
+  const howToSet = two ? meta.twoPlayer!.howTo : meta.howTo;
+  const howTo = touch ? howToSet.touch : howToSet.desktop;
 
   return (
     <div className={styles.layer} role="dialog" aria-modal="true" aria-labelledby="aw-mg-title">
@@ -127,7 +130,7 @@ function Host({ id }: { id: MiniGameId }) {
       <div className={styles.stage}>
         {round > 0 && (
           <Suspense fallback={<div className={styles.center}>در حال آماده‌سازی…</div>}>
-            <Game key={round} paused={paused || phase !== "play"} difficulty={difficulty} onHud={setHud} onEnd={onEnd} />
+            <Game key={round} paused={paused || phase !== "play"} difficulty={difficulty} players={two ? 2 : 1} onHud={setHud} onEnd={onEnd} />
           </Suspense>
         )}
 
@@ -140,14 +143,25 @@ function Host({ id }: { id: MiniGameId }) {
         {phase === "intro" && (
           <div className={styles.cardWrap}>
             <section className={styles.card}>
-              <p>{meta.intro}</p>
+              {meta.twoPlayer && (
+                <fieldset className={styles.levels}>
+                  <legend>حالت بازی</legend>
+                  <button type="button" className={ui.btn} aria-pressed={!two} onClick={() => setPlayers(1)}>
+                    {meta.twoPlayer.solo}
+                  </button>
+                  <button type="button" className={ui.btn} aria-pressed={two} onClick={() => setPlayers(2)}>
+                    👥 دونفره روی یک گوشی
+                  </button>
+                </fieldset>
+              )}
+              <p>{two ? meta.twoPlayer!.intro : meta.intro}</p>
               <h3 className={styles.cardHead}>راهنما</h3>
               <ul className={styles.howTo}>
                 {howTo.map((l) => (
                   <li key={l}>{l}</li>
                 ))}
               </ul>
-              {meta.difficulty && (
+              {meta.difficulty && !two && (
                 <fieldset className={styles.levels}>
                   <legend>سطح حریف</legend>
                   {(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => (
@@ -199,12 +213,16 @@ function Host({ id }: { id: MiniGameId }) {
                   <li key={l}>{l}</li>
                 ))}
               </ul>
-              <p className={styles.best}>
-                امتیاز: {fa(Math.round(result.r.score))}
-                {result.record ? " — 🏆 رکورد جدید این دستگاه" : ""}
-              </p>
-              <NewAchievements list={result.fresh} />
-              <SubmitScore game={id} result={result.r} />
+              {!result.r.twoPlayer && (
+                <>
+                  <p className={styles.best}>
+                    امتیاز: {fa(Math.round(result.r.score))}
+                    {result.record ? " — 🏆 رکورد جدید این دستگاه" : ""}
+                  </p>
+                  <NewAchievements list={result.fresh} />
+                  <SubmitScore game={id} result={result.r} />
+                </>
+              )}
               <div className={styles.cardActions}>
                 <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={start}>
                   دوباره

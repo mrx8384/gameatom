@@ -36,6 +36,9 @@ export interface HockeyState {
   ai: Body;
   /** Where the player wants the mallet (pointer / keys). */
   target: Vec;
+  /** Two players on one device: the top mallet follows `target2` instead of the computer. */
+  twoPlayer: boolean;
+  target2: Vec;
   aiTarget: Vec;
   aiThink: number;
   score: { player: number; ai: number };
@@ -49,12 +52,14 @@ export interface HockeyState {
   difficulty: Difficulty;
 }
 
-export function createHockey(difficulty: Difficulty = "normal"): HockeyState {
+export function createHockey(difficulty: Difficulty = "normal", twoPlayer = false): HockeyState {
   const s: HockeyState = {
     puck: { x: 0, y: 0, vx: 0, vy: 0 },
     player: { x: 0, y: TABLE.L / 2 - 0.2, vx: 0, vy: 0 },
     ai: { x: 0, y: -TABLE.L / 2 + 0.2, vx: 0, vy: 0 },
     target: { x: 0, y: TABLE.L / 2 - 0.2 },
+    twoPlayer,
+    target2: { x: 0, y: -TABLE.L / 2 + 0.2 },
     aiTarget: { x: 0, y: -TABLE.L / 2 + 0.2 },
     aiThink: 0,
     score: { player: 0, ai: 0 },
@@ -174,8 +179,11 @@ export function stepHockey(s: HockeyState, dtIn: number): HockeyEvent[] {
   const dt = dtAll / steps;
   for (let i = 0; i < steps; i++) {
     moveMallet(s.player, s.target, MAX_MALLET, dt, "player");
-    think(s, dt);
-    moveMallet(s.ai, s.aiTarget, AI[s.difficulty].speed, dt, "ai");
+    if (s.twoPlayer) moveMallet(s.ai, s.target2, MAX_MALLET, dt, "ai");
+    else {
+      think(s, dt);
+      moveMallet(s.ai, s.aiTarget, AI[s.difficulty].speed, dt, "ai");
+    }
     if (s.pause > 0) {
       s.pause -= dt;
       continue;

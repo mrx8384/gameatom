@@ -64,6 +64,9 @@ What changed:
   `tests/e2e/weight.mjs` (download weight per step). First visit on a phone, «low»: selector 740 KB (was 903 KB),
   entering the hall 132 KB (was 465 KB); start button at 1 Mbit/s after 2.9 s (was 6.2 s).
 
+- Phase 9: 65 unit tests; `tests/e2e/minigames.mjs` adds 9 two-player checks (two fingers at once in air hockey,
+  turn change and winner in foot-pool, no score-table form after a two-player round).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 

@@ -86,3 +86,46 @@ describe("foot-pool", () => {
     expect(g.x).toBeCloseTo(s.balls[1].x - FIELD.ballR * 2, 3);
   });
 });
+
+describe("foot-pool, two players taking turns", () => {
+  it("a miss passes the turn", () => {
+    const s = createPool(2);
+    s.balls.forEach((b) => b.id && (b.inPocket = true));
+    s.pocketed = 0;
+    kick(s, 0, 1, 0.3);
+    const ev = settle(s);
+    expect(ev.some((e) => e.type === "turn" && e.player === 1)).toBe(true);
+    expect(s.turn).toBe(1);
+  });
+
+  it("pocketing a ball keeps the turn and counts for that player", () => {
+    const s = createPool(2);
+    s.balls.forEach((b) => b.id > 1 && (b.inPocket = true));
+    const p = POCKETS[5];
+    Object.assign(s.balls[1], { x: p.x - 0.6, y: p.y - 0.6 });
+    Object.assign(cueBall(s), { x: p.x - 1.2, y: p.y - 1.2 });
+    kick(s, 1, 1, 0.5);
+    settle(s);
+    expect(s.turn).toBe(0);
+    expect(s.balls2).toEqual([1, 0]);
+  });
+
+  it("dropping the white ball passes the turn even after a pocket", () => {
+    const s = createPool(2);
+    s.turn = 1;
+    s.balls.forEach((b) => b.id && (b.inPocket = true));
+    const p = POCKETS[0];
+    Object.assign(cueBall(s), { x: p.x + 0.8, y: p.y + 0.8 });
+    kick(s, -1, -1, 0.6);
+    settle(s);
+    expect(s.turn).toBe(0);
+  });
+
+  it("solo mode never changes the turn", () => {
+    const s = createPool(1);
+    s.balls.forEach((b) => b.id && (b.inPocket = true));
+    kick(s, 0, 1, 0.3);
+    settle(s);
+    expect(s.turn).toBe(0);
+  });
+});

@@ -20,11 +20,15 @@ export interface MiniGameResult {
   detail: string;
   /** Numbers / flags the achievements are checked against (and sent to the site with the score). */
   stats: Stats;
+  /** Two players on one device: no score table or achievements (the points are not one person's). */
+  twoPlayer?: boolean;
 }
 
 export interface MiniGameProps {
   paused: boolean;
   difficulty: Difficulty;
+  /** 2 = two players sharing this device */
+  players: 1 | 2;
   onHud: (items: HudItem[]) => void;
   onEnd: (r: MiniGameResult) => void;
 }
@@ -36,6 +40,8 @@ export interface MiniGameMeta {
   intro: string;
   howTo: { touch: string[]; desktop: string[] };
   difficulty: boolean;
+  /** Two players on one device: labels and how-to for that mode. */
+  twoPlayer?: { solo: string; intro: string; howTo: { touch: string[]; desktop: string[] } };
   /** Toy / temporary-model note shown on the intro card. */
   note?: string;
 }

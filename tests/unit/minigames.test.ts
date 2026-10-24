@@ -157,3 +157,29 @@ describe("excavator", () => {
     expect(s.over).toBe(true);
   });
 });
+
+describe("air hockey, two players on one device", () => {
+  it("the top mallet follows the second player, not the computer", () => {
+    const s = createHockey("hard", true);
+    s.pause = 0;
+    s.target2 = { x: 0.35, y: -0.5 };
+    for (let i = 0; i < 60; i++) stepHockey(s, 1 / 60);
+    expect(s.ai.x).toBeCloseTo(0.35, 2);
+    expect(s.ai.y).toBeCloseTo(-0.5, 2);
+  });
+
+  it("each player stays on their own half", () => {
+    const s = createHockey("normal", true);
+    s.target = { x: 0, y: -0.9 };
+    s.target2 = { x: 0, y: 0.9 };
+    for (let i = 0; i < 120; i++) stepHockey(s, 1 / 60);
+    expect(s.player.y).toBeGreaterThan(0);
+    expect(s.ai.y).toBeLessThan(0);
+  });
+
+  it("nobody scores by itself when both players stand still", () => {
+    const s = createHockey("hard", true);
+    for (let i = 0; i < 60 * 30; i++) stepHockey(s, 1 / 60);
+    expect(s.score.ai).toBe(0);
+  });
+});

@@ -24,15 +24,19 @@ function dragKick(a: Aim, m: DOMMatrix) {
   const dx = a.sx - a.px;
   const dy = a.sy - a.py;
   const scale = Math.sqrt(m.a ** 2 + m.b ** 2);
-  return { dx, dy, power: Math.min(1, (Math.hypot(dx, dy) * scale) / MAX_DRAG) };
+  return {
+    dx,
+    dy,
+    power: Math.min(1, (Math.hypot(dx, dy) * scale) / MAX_DRAG),
+  };
 }
 
 /**
  * Foot-pool on the upper floor's field: navy carpet, grey rails, six glowing orange pockets.
  * Pull back from the white ball (like a slingshot) and let go to kick; keys: ←/→ aim, hold Space.
  */
-export default function FootPoolGame({ paused, onHud, onEnd }: MiniGameProps) {
-  const sim = useRef<PoolState>(createPool());
+export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGameProps) {
+  const sim = useRef<PoolState>(createPool(players));
   const hud = useHudThrottle(onHud);
   const aim = useRef<Aim | null>(null);
   const keyAim = useRef({ angle: 0, charging: false, power: 0 });
@@ -94,7 +98,10 @@ export default function FootPoolGame({ paused, onHud, onEnd }: MiniGameProps) {
     const long = FIELD.L + 0.9;
     const short = FIELD.W + 0.9;
     const scale = portrait ? Math.min(w / short, h / long) : Math.min(w / long, h / short);
-    view.current = new DOMMatrix().translate(w / 2, h / 2).rotate(portrait ? -90 : 0).scale(scale);
+    view.current = new DOMMatrix()
+      .translate(w / 2, h / 2)
+      .rotate(portrait ? -90 : 0)
+      .scale(scale);
 
     if (!pausedRef.current && !ended.current) {
       const ka = keyAim.current;
@@ -110,12 +117,32 @@ export default function FootPoolGame({ paused, onHud, onEnd }: MiniGameProps) {
           setMsg(`توپ ${fa(e.id)} داخل جیب! ⚽`);
         } else if (e.type === "scratch") {
           audio.goal(false);
-          setMsg("توپ سفید افتاد: ۵۰ امتیاز جریمه");
+          setMsg(s.players === 2 ? "توپ سفید افتاد!" : "توپ سفید افتاد: ۵۰ امتیاز جریمه");
+        } else if (e.type === "turn") {
+          audio.countdown(false);
+          window.setTimeout(() => setMsg(`نوبت بازیکن ${e.player === 0 ? "۱ (سبز)" : "۲ (صورتی)"}`), 400);
         }
       }
       if (s.over && !ended.current) {
         ended.current = true;
         const score = Math.max(0, Math.round(s.score));
+        if (s.players === 2) {
+          const [a, b] = s.balls2;
+          window.setTimeout(
+            () =>
+              onEnd({
+                won: true,
+                twoPlayer: true,
+                score: 0,
+                detail: "",
+                stats: {},
+                headline: a === b ? "🤝 مساوی!" : `🏆 بازیکن ${a > b ? "۱ (سبز)" : "۲ (صورتی)"} برد!`,
+                lines: [`توپ‌ها: بازیکن ۱ ${fa(a)} — بازیکن ۲ ${fa(b)}`, `ضربه‌ها: ${fa(s.kicks)}`, `زمان: ${formatTime(s.elapsed)}`],
+              }),
+            600,
+          );
+          return;
+        }
         window.setTimeout(
           () =>
             onEnd({
@@ -124,18 +151,36 @@ export default function FootPoolGame({ paused, onHud, onEnd }: MiniGameProps) {
               lines: [`ضربه‌ها: ${fa(s.kicks)}`, `افتادن توپ سفید: ${fa(s.scratches)}`, `زمان: ${formatTime(s.elapsed)}`],
               score,
               detail: `${fa(s.kicks)} ضربه`,
-              stats: { cleared: true, kicks: s.kicks, scratches: s.scratches, seconds: Math.round(s.elapsed), score },
+              stats: {
+                cleared: true,
+                kicks: s.kicks,
+                scratches: s.scratches,
+                seconds: Math.round(s.elapsed),
+                score,
+              },
             }),
           600,
         );
       }
     }
-    hud([
-      { label: "ضربه", value: fa(s.kicks) },
-      { label: "باقی‌مانده", value: fa(BALLS - s.pocketed) },
-      { label: "امتیاز", value: fa(Math.max(0, Math.round(s.score))) },
-      { label: "زمان", value: formatTime(s.elapsed) },
-    ]);
+    if (s.players === 2)
+      hud([
+        {
+          label: "نوبت",
+          value: s.turn === 0 ? "بازیکن ۱ (سبز)" : "بازیکن ۲ (صورتی)",
+          warn: s.turn === 1,
+        },
+        { label: "بازیکن ۱", value: `${fa(s.balls2[0])} توپ` },
+        { label: "بازیکن ۲", value: `${fa(s.balls2[1])} توپ` },
+        { label: "باقی‌مانده", value: fa(BALLS - s.pocketed) },
+      ]);
+    else
+      hud([
+        { label: "ضربه", value: fa(s.kicks) },
+        { label: "باقی‌مانده", value: fa(BALLS - s.pocketed) },
+        { label: "امتیاز", value: fa(Math.max(0, Math.round(s.score))) },
+        { label: "زمان", value: formatTime(s.elapsed) },
+      ]);
     draw(ctx, w, h, s, view.current, aim.current, keyAim.current);
   });
 
@@ -241,7 +286,10 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: PoolState,
   const c = cueBall(s);
   // aiming: drag line + guide to the first contact
   if (!s.moving && !s.over) {
-    let dir: { x: number; y: number } | null = { x: Math.cos(ka.angle), y: Math.sin(ka.angle) };
+    let dir: { x: number; y: number } | null = {
+      x: Math.cos(ka.angle),
+      y: Math.sin(ka.angle),
+    };
     let power = 0;
     if (aim) {
       const k = dragKick(aim, m);
@@ -258,7 +306,8 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: PoolState,
       const g = aimGuide(s, dir.x, dir.y);
       ctx.setLineDash([0.08, 0.06]);
       ctx.lineWidth = 0.025;
-      ctx.strokeStyle = "rgba(57,255,136,0.85)";
+      // the aiming line takes the colour of whoever kicks (two players: green / pink)
+      ctx.strokeStyle = s.players === 2 && s.turn === 1 ? "rgba(255,79,160,0.9)" : "rgba(57,255,136,0.85)";
       ctx.beginPath();
       ctx.moveTo(c.x, c.y);
       ctx.lineTo(g.x, g.y);
