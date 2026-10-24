@@ -15,7 +15,7 @@ const pub = join(root, "public");
 const dir = join(pub, "atom-world");
 
 // runtime files only (design references, docs and the unused Draco decoder are left out)
-const include = [/^models\/.+\.glb$/, /^textures\/.+\.webp$/, /^photos\/.+\.webp$/, /^references\/characters\/[^/]+\/[^/]+-thumb\.webp$/, /^icons\/.+\.png$/, /^manifest\.webmanifest$/];
+const include = [/^envs\/[\w-]+\/.+\.(glb|webp|png|jpg)$/, /^models\/.+\.glb$/, /^textures\/.+\.webp$/, /^photos\/.+\.webp$/, /^references\/characters\/[^/]+\/[^/]+-thumb\.webp$/, /^icons\/.+\.png$/, /^manifest\.webmanifest$/];
 
 function walk(d) {
   return readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));

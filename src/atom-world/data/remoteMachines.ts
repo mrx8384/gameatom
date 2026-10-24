@@ -1,6 +1,6 @@
 import { isTestPath, MACHINES_URL } from "../config";
 import { ACHIEVEMENTS, rewardStore } from "../minigames/achievements";
-import { type MachineInfo, machineStore, machines } from "./machines";
+import { BASE_MACHINES, type MachineInfo, machineStore, machines } from "./machines";
 import { createStore } from "../store";
 
 /**
@@ -145,7 +145,7 @@ export async function loadRemoteMachines(url: string = remoteUrl(), timeoutMs = 
     const res = await fetch(url, { signal: ctrl.signal, headers: { accept: "application/json" }, credentials: "omit" });
     if (!res.ok) return false;
     const json: unknown = await res.json();
-    machineStore.set({ byId: mergeMachines(machines, parseMachineOverrides(json)) });
+    machineStore.set({ byId: mergeMachines(BASE_MACHINES, parseMachineOverrides(json)) });
     rewardStore.set({ byId: parseRewards(json) });
     clubStore.set(parseClub(json));
     loaded = url;

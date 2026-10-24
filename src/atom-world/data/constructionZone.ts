@@ -69,10 +69,4 @@ export const ZONE_INTERACTABLES = [
     position: [ZONE_ORIGIN.x - 0.3, 1.0, ZONE_ORIGIN.z + 0.9] as [number, number, number],
     radius: 2.2,
   },
-  {
-    id: "zone-exit",
-    machineId: "travel-hall",
-    position: [ZONE_ORIGIN.x + ZONE_EXIT.x, 1.0, ZONE_ORIGIN.z + ZONE_EXIT.z] as [number, number, number],
-    radius: 1.4,
-  },
 ];

@@ -419,3 +419,5 @@
 
 /* «کاهش حرکت» (reduced motion): no transitions or animations except the loading spinner */
 .root[data-reduced-motion="true"] *:not(.spinner) { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+
+.noPlan { margin: 0; padding: 0.8rem; color: var(--aw-muted); font-size: 0.8rem; text-align: center; }

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useDialogFocus } from "./useDialogFocus";
 import { useMachines } from "../data/machines";
 import { areaAt, WORLD_INTERACTABLES } from "../data/world";
+import { envAt, START_ENV } from "../world/registry";
 import { useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
 import { AREA_LABEL } from "./GameHUD";
@@ -14,6 +15,7 @@ export function MachineList() {
   const dialogRef = useRef<HTMLElement>(null);
   useDialogFocus(dialogRef, open);
   const machines = useMachines();
+  const env = useWorld((s) => s.env);
   if (!open) return null;
   const close = () => worldStore.set({ listOpen: false });
   const entries = Object.values(machines)
@@ -22,7 +24,8 @@ export function MachineList() {
       const spots = WORLD_INTERACTABLES.filter((i) => i.machineId === m.id);
       const first = spots[0];
       const area = first ? areaAt(first.position[0], first.position[1] - 0.9, first.position[2]) : null;
-      return { m, spots, first, area };
+      const spotEnv = first ? envAt(first.position[0], first.position[2]) : null;
+      return { m, spots, first, area, spotEnv };
     });
 
   return (
@@ -37,7 +40,7 @@ export function MachineList() {
           </button>
         </div>
         <ul className={styles.list}>
-          {entries.map(({ m, spots, first, area }) => (
+          {entries.map(({ m, spots, first, area, spotEnv }) => (
             <li key={m.id} className={styles.listItem}>
               <div className={styles.listInfo}>
                 <span className={styles.listEmoji} aria-hidden>
@@ -61,8 +64,8 @@ export function MachineList() {
                 <button type="button" className={styles.btn} onClick={() => worldStore.set({ listOpen: false, panel: first ? { id: first.id, machineId: m.id } : null })}>
                   اطلاعات
                 </button>
-                {area === "zone" ? (
-                  <button type="button" className={styles.btn} onClick={() => worldStore.set({ listOpen: false, travel: "construction-zone" })}>
+                {spotEnv && spotEnv.id !== env ? (
+                  <button type="button" className={styles.btn} onClick={() => worldStore.set({ listOpen: false, travel: { env: spotEnv.id, spawn: spotEnv.id === START_ENV ? "counter" : undefined } })}>
                     رفتن به این بخش
                   </button>
                 ) : (

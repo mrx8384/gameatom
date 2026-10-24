@@ -9,6 +9,7 @@ import type { Body } from "../systems/CollisionSystem";
 import { travelTo, useRuntimeRef } from "../systems/runtime";
 import { getMachine } from "../data/machines";
 import { areaAt, surfaceAt } from "../data/world";
+import { envAt, walkThroughPortalAt } from "../world/registry";
 import { audio } from "../systems/AudioManager";
 import { type AnimSource, CharacterModel } from "./CharacterModel";
 
@@ -37,6 +38,8 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
   const vel = useRef({ x: 0, z: 0 });
   const interactT = useRef(0);
   const airTime = useRef(0);
+  /** walk-through doorways work only after the player has been outside all of them */
+  const doorArmed = useRef(false);
   const body = useRef<Body | null>(null);
 
   useFrame((_, delta) => {
@@ -46,6 +49,7 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     const travel = worldStore.get().travel;
     if (travel) {
       travelTo(rt, travel);
+      doorArmed.current = false;
       vel.current.x = vel.current.z = 0;
       worldStore.set({ travel: null });
     }
@@ -194,7 +198,16 @@ export function CharacterController({ def, castShadow }: { def: CharacterDef; ca
     playerPose.heading = p.heading;
     playerPose.floor = b.y > 2.5 ? 1 : 0;
     const area = areaAt(b.x, b.y, b.z);
-    if (area !== worldStore.get().area) worldStore.set({ area });
+    const env = envAt(b.x, b.z).id;
+    if (area !== worldStore.get().area || env !== worldStore.get().env) worldStore.set({ area, env });
+    // walk-through doorways between environments (no key press)
+    // (after arriving, the player must first step out of any doorway, so arriving inside one never bounces back)
+    const door = walkThroughPortalAt(b.x, b.y, b.z);
+    if (!door) doorArmed.current = true;
+    else if (doorArmed.current && !worldStore.get().travel) {
+      doorArmed.current = false;
+      worldStore.set({ travel: door.to, nearby: null });
+    }
 
     if (group.current) {
       group.current.position.set(b.x, b.y, b.z);

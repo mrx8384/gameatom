@@ -1,0 +1,97 @@
+import type { ComponentType } from "react";
+import type { Box, Vec3 } from "../data/environment";
+import type { Surface } from "../systems/AudioManager";
+import type { QualityLevel, QualityPreset } from "../systems/QualityManager";
+
+/**
+ * One 3D environment of ATOM World (the amusement hall, the RC club, later the gaming center…).
+ * The character, camera, input, collisions, interactions, menus and mini-games are shared; an
+ * environment only describes its own place. Adding one = a new folder + one line in
+ * `world/registry.ts`; nothing in the core changes (docs/ENVIRONMENTS.md).
+ *
+ * Every environment owns a separate rectangle of world space (`bounds`), so geometry and colliders
+ * of two environments never overlap. Coordinates inside are plain metres, y = 0 at its main floor.
+ */
+export interface EnvironmentDef {
+  id: string;
+  /** Persian name (menus, HUD). */
+  name: string;
+  /** World-space rectangle that belongs to this environment (x, z). */
+  bounds: { xMin: number; xMax: number; zMin: number; zMax: number };
+  /** Static colliders, built once per session. */
+  colliders: () => Box[];
+  /** Ground height without colliders (e.g. a lower sidewalk). Default 0. */
+  baseFloor?: (x: number, z: number) => number;
+  /** Machines and services the player can walk up to. */
+  interactables: Interactable[];
+  /** Named entry points; `default` is required. */
+  spawns: Record<string, Spawn> & { default: Spawn };
+  /** Doors, corridors, stairs or paths to other environments (see PortalDef). */
+  portals: PortalDef[];
+  /** Finer place inside the environment (HUD floor label, mini-map). */
+  areaAt: (x: number, y: number, z: number) => string;
+  /** Persian label for each area id returned by areaAt. */
+  areaLabels: Record<string, string>;
+  /** Footstep surface; default "tile". */
+  surfaceAt?: (x: number, y: number, z: number, onStairs: boolean) => Surface;
+  /**
+   * The scene (models, textures). A separate download (code split) loaded only when needed:
+   * - "initial": with the first screen (the start environment)
+   * - "after-initial": right after the start environment is ready
+   * - "on-demand": when the player travels there, or comes within `preloadDistance` metres of it
+   */
+  scene: () => Promise<{ default: ComponentType<EnvSceneProps> }>;
+  load: "initial" | "after-initial" | "on-demand";
+  preloadDistance?: number;
+  /** Shown in the menu as a place to go to directly (until a real doorway is confirmed). */
+  menuTravel?: { label: string; spawn?: string };
+  /** Files under /public this environment downloads (offline copy, documentation). */
+  assets?: string[];
+}
+
+export interface Interactable {
+  id: string;
+  machineId: string;
+  position: Vec3;
+  radius: number;
+}
+
+export interface Spawn {
+  x: number;
+  y: number;
+  z: number;
+  heading: number;
+}
+
+/**
+ * A connection between environments. `kind` says what it is in the real building:
+ * - "door" / "stairs": a doorway — interact (E) to go through, or walk into it when `walkThrough`
+ * - "corridor" / "path": an open passage — the two environments' geometry meet, the player just
+ *   walks on (no teleport); the portal only makes sure the next scene is loaded in time
+ * - "menu": no real connection known yet (menu / button travel only)
+ */
+export interface PortalDef {
+  id: string;
+  kind: "door" | "stairs" | "corridor" | "path" | "menu";
+  /** World position of the doorway, and how close the player must be. */
+  at: Vec3;
+  radius: number;
+  to: { env: string; spawn?: string };
+  /** Prompt / label, e.g. «🚪 بازگشت به سالن اصلی». */
+  prompt: string;
+  /** Walking into the doorway travels (no key press). */
+  walkThrough?: boolean;
+}
+
+export interface EnvSceneProps {
+  quality: QualityLevel;
+  preset: QualityPreset;
+  /** The player is in this environment (inactive scenes stay loaded but hidden). */
+  active: boolean;
+}
+
+/** Where to send the player: an environment and one of its spawns. */
+export interface TravelTarget {
+  env: string;
+  spawn?: string;
+}

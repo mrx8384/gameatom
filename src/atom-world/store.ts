@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { CharacterId } from "./data/characters";
 import type { MiniGameId } from "./data/machines";
 import type { Area } from "./data/world";
+import type { TravelTarget } from "./world/types";
 import type { QualityLevel } from "./systems/QualityManager";
 
 /** UI state shared between the 3D scene and the HTML overlay. */
@@ -22,8 +23,10 @@ export interface WorldState {
   ready: boolean;
   /** Where the player is (HUD floor label, mini-map). */
   area: Area;
-  /** Request from the UI to move the player (handled inside the Canvas). */
-  travel: "hall" | "construction-zone" | null;
+  /** Request from the UI to move the player to another environment (handled inside the Canvas). */
+  travel: TravelTarget | null;
+  /** Environment the player is in (world/registry.ts); the selected character stays the same everywhere. */
+  env: string;
   /** List of games & services (menu). */
   listOpen: boolean;
   /** Interactable highlighted on the big map. */
@@ -93,6 +96,7 @@ export const worldStore = createStore<WorldState>({
   ready: false,
   area: "street",
   travel: null,
+  env: "amusement",
   listOpen: false,
   mapFocus: null,
   sound: true,

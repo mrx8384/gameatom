@@ -114,6 +114,8 @@ function usePose() {
 
 const rect = (x0: number, z0: number, x1: number, z1: number) => ({ x: x0, y: z0, width: x1 - x0, height: z1 - z0 });
 
+const KNOWN_PLANS = ["ground", "upper", "zone"];
+
 function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area; labels?: boolean; window?: number; focusId?: string }) {
   const pose = usePose();
   const nearbyId = useWorld((s) => s.nearby?.id);
@@ -126,6 +128,8 @@ function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area;
   const focusSpot = focusId ? WORLD_INTERACTABLES.find((i) => i.id === focusId) : undefined;
 
   const plan = area === "street" ? "ground" : area;
+  // a new environment brings its own plan once it is measured; until then say so instead of a wrong map
+  if (!KNOWN_PLANS.includes(plan)) return <p className={styles.noPlan}>نقشهٔ این بخش هنوز ثبت نشده است.</p>;
   let vb = plan === "zone" ? ZONE_VB : plan === "upper" ? UPPER_VB : HALL_VB;
   if (win && plan === "ground") {
     const top = Math.min(Math.max(pose.z - win / 2, -hl - PAD), SIDEWALK.zMax - win);

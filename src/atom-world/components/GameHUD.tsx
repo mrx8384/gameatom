@@ -1,5 +1,6 @@
 "use client";
 
+import { ENVIRONMENTS } from "../world/registry";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { SITE_URL } from "../config";
@@ -87,7 +88,8 @@ export function GameHUD() {
   );
 }
 
-export const AREA_LABEL = { street: "ورودی مجموعه", ground: "طبقهٔ همکف", upper: "طبقهٔ دوم", zone: "🚜 ماشین‌آلات راه‌سازی" } as const;
+/** Area id → Persian label, from every registered environment (world/registry.ts). */
+export const AREA_LABEL: Record<string, string> = Object.assign({}, ...ENVIRONMENTS.map((e) => e.areaLabels));
 
 export function ControlsGuide() {
   const rows: [string, string][] = [

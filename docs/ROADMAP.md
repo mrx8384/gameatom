@@ -144,3 +144,14 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   reading, validation of the friend's messages) — `docs/REVIEW.md`.
 - «کاهش حرکت» (follows the device setting), «اندازهٔ متن» (3 sizes), full keyboard play (focus kept in dialogs,
   focus returned on close, camera and map keys), screen-reader announcements; axe on every panel.
+
+## Phase 13 — modular environments, ready for the gaming center ✅ (no gaming center built yet)
+- Environments are modules on one shared core (character, camera, input, collisions, interactions, menus,
+  mini-games): `world/types.ts`, `world/registry.ts`, `environments/amusement/`, `environments/construction-zone/`.
+- Each environment: own world rectangle, colliders, spawns, doorways (door / stairs / corridor / path / menu,
+  optional walk-through), areas and a lazily loaded scene (separate download). Travel keeps the character.
+- The menu, the games list, the HUD labels and the map read places from the registry; registry checks in tests,
+  including a test-only third environment that plugs in without core changes.
+- Gaming-center photos saved as references; the real connection (street door under the orange sign → stairs down)
+  is documented. Modelling waits for a floor plan — `docs/ENVIRONMENTS.md`.
+- Also: air-hockey friendly-tournament bracket logic (4 / 8 players), UI not wired yet.

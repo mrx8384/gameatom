@@ -1,31 +1,25 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CharacterController } from "../characters/CharacterController";
 import { characters } from "../data/characters";
-import { ConstructionZone } from "../environments/ConstructionZone";
-import { GroundFloor } from "../environments/GroundFloor";
-import { UpperFloor } from "../environments/UpperFloor";
-import { Visitors } from "../environments/Visitors";
-import { Glows } from "../environments/Glows";
-import { EventBoard } from "../environments/EventBoard";
-import { StaticBatch } from "../systems/StaticBatch";
 import { InteractionSystem } from "../interactions/InteractionSystem";
 import { inputBlocked as inputBlockedNow, savePref, useWorld, worldStore } from "../store";
 import { audio } from "../systems/AudioManager";
 import { releasePhotoTextures } from "../systems/AssetLoader";
 import { CameraController } from "../systems/CameraController";
-import { QUALITY_PRESETS, type QualityPreset } from "../systems/QualityManager";
+import { QUALITY_PRESETS, type QualityLevel, type QualityPreset } from "../systems/QualityManager";
+import { distanceToEnv, ENVIRONMENTS } from "../world/registry";
+import type { EnvironmentDef, EnvSceneProps } from "../world/types";
 import { RuntimeContext, type RuntimeRef, useRuntimeRef } from "../systems/runtime";
 
 /** The 3D game view. Remounts (new WebGL context) when the quality preset changes. */
 export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
   const quality = useWorld((s) => s.quality);
   const characterId = useWorld((s) => s.character);
-  const inZone = useWorld((s) => s.area === "zone");
   const ready = useWorld((s) => s.ready);
   // a mini-game covers the screen: stop drawing the 3D world (battery, GPU) until it closes
   const miniGame = useWorld((s) => s.miniGame !== null);
@@ -72,42 +66,60 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
       <RuntimeContext.Provider value={runtime}>
         <Lights preset={preset} />
         {preset.envMap && <RoomReflections />}
+        {/* every environment is its own module; the start one loads first, the others when needed */}
         <Suspense fallback={null}>
-          {/* only the area the player is in is drawn (the zone is a separate module) */}
-          <group visible={!inZone}>
-            <GroundFloor castShadow={preset.shadows} floorTexSize={preset.maxTexture >= 1024 ? 1024 : 512} />
-            <Visitors quality={quality} castShadow={quality === "high"} />
-            <Glows />
-            <EventBoard />
-          </group>
+          {ENVIRONMENTS.filter((e) => e.load === "initial").map((e) => (
+            <EnvSlot key={e.id} env={e} quality={quality} preset={preset} />
+          ))}
           <Ready />
         </Suspense>
-        {/* the upper floor's wall art loads just after the hall (the player starts on the street) */}
-        {ready && (
-          <Suspense fallback={null}>
-            <group visible={!inZone}>
-              <StaticBatch>
-                <UpperFloor castShadow={preset.shadows} />
-              </StaticBatch>
-            </group>
-          </Suspense>
-        )}
-        {/* the RC club is a separate module: loaded after the hall so the first load is faster */}
-        {ready && (
-          <Suspense fallback={null}>
-            <group visible={inZone}>
-              <StaticBatch>
-                <ConstructionZone castShadow={preset.shadows} />
-              </StaticBatch>
-            </group>
-          </Suspense>
-        )}
+        {ready &&
+          ENVIRONMENTS.filter((e) => e.load !== "initial").map((e) => (
+            <LazyEnv key={e.id} env={e} quality={quality} preset={preset} />
+          ))}
         <PerformanceGuard />
         <CharacterController def={characters[characterId]} castShadow={preset.shadows} />
         <CameraController />
         <InteractionSystem />
       </RuntimeContext.Provider>
     </Canvas>
+  );
+}
+
+/** One lazy component per environment, created once at load time (each scene is a separate download). */
+const SCENES = new Map(ENVIRONMENTS.map((e) => [e.id, lazy(e.scene)]));
+
+/** Draws an environment's scene; hidden (but kept loaded) while the player is elsewhere. */
+function EnvSlot({ env, quality, preset }: { env: EnvironmentDef; quality: QualityLevel; preset: QualityPreset }) {
+  const active = useWorld((s) => s.env === env.id);
+  const scene = SCENES.get(env.id);
+  const props: EnvSceneProps = { quality, preset, active };
+  return (
+    <group visible={active} name={`env:${env.id}`}>
+      {scene && createElement(scene, props)}
+    </group>
+  );
+}
+
+/**
+ * Loads an "after-initial" environment right away, an "on-demand" one when the player travels there
+ * or comes within its preload distance. Once loaded it stays (hidden when not active).
+ */
+function LazyEnv({ env, quality, preset }: { env: EnvironmentDef; quality: QualityLevel; preset: QualityPreset }) {
+  const rtRef = useRuntimeRef();
+  const [wanted, setWanted] = useState(env.load === "after-initial");
+  const active = useWorld((s) => s.env === env.id || s.travel?.env === env.id);
+  const want = wanted || active;
+  useFrame(() => {
+    if (want) return;
+    const p = rtRef.current.player;
+    if (distanceToEnv(env, p.x, p.z) < (env.preloadDistance ?? 12)) setWanted(true);
+  });
+  if (!want) return null;
+  return (
+    <Suspense fallback={null}>
+      <EnvSlot env={env} quality={quality} preset={preset} />
+    </Suspense>
   );
 }
 

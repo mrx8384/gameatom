@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { createStore } from "../store";
+import { allPortals, portalMachineId } from "../world/registry";
+import type { TravelTarget } from "../world/types";
 
 /**
  * Machines / attractions shown in the 3D world.
@@ -23,8 +25,8 @@ export interface MachineInfo {
   price: string | null;
   /** Mini-game started from the info panel («شروع مینی‌گیم»). */
   miniGame: MiniGameId | null;
-  /** If set, interacting moves the player to this area instead of opening the info panel. */
-  travel?: "hall" | "construction-zone";
+  /** If set, interacting moves the player to this environment instead of opening the info panel. */
+  travel?: TravelTarget;
   /** Buttons to pages of the main site (paths relative to the site root). */
   links?: { label: string; href: string }[];
   /** Hide the tariff block (for services that are not a game). */
@@ -109,19 +111,18 @@ export const machines = {
     listed: false,
     opens: "events",
   },
-  "travel-hall": {
-    id: "travel-hall",
-    name: "بازگشت به سالن اصلی",
-    prompt: "🚪 بازگشت به سالن اصلی",
-    emoji: "🚪",
-    description: "",
-    photos: [],
-    price: null,
-    miniGame: null,
-    travel: "hall",
-    listed: false,
-  },
 } satisfies Record<string, MachineInfo>;
+
+/** Doorways between environments behave like a machine whose interaction is travelling. */
+const portalMachines: Record<string, MachineInfo> = Object.fromEntries(
+  allPortals().map((p) => [
+    portalMachineId(p),
+    { id: portalMachineId(p), name: p.prompt.replace(/^\S+\s/, ""), prompt: p.prompt, emoji: "🚪", description: "", photos: [], price: null, miniGame: null, travel: p.to, listed: false, noPrice: true },
+  ]),
+);
+
+/** Every machine the world knows: the club's machines and the doorways of all environments. */
+export const BASE_MACHINES: Record<string, MachineInfo> = { ...machines, ...portalMachines };
 
 export type MachineId = keyof typeof machines;
 
@@ -130,7 +131,7 @@ export type MachineId = keyof typeof machines;
  * panel merged over them (see data/remoteMachines.ts). Starts with the local data, so the world
  * works the same when the site is unreachable.
  */
-export const machineStore = createStore<{ byId: Record<string, MachineInfo> }>({ byId: { ...machines } });
+export const machineStore = createStore<{ byId: Record<string, MachineInfo> }>({ byId: { ...BASE_MACHINES } });
 
 export function getMachine(id: string): MachineInfo | undefined {
   return machineStore.get().byId[id];

@@ -8,6 +8,7 @@ import { savePref, useWorld, worldStore } from "../store";
 import { QUALITY_LEVELS, QUALITY_PRESETS } from "../systems/QualityManager";
 import styles from "../styles/atomWorld.module.css";
 import { ControlsGuide } from "./GameHUD";
+import { ENVIRONMENTS, START_ENV } from "../world/registry";
 import { OfflineSection } from "./OfflineSection";
 
 /** Pause menu (Esc / ☰): resume, graphics quality, controls, change character, back to site. */
@@ -16,7 +17,7 @@ export function GameMenu() {
   const dialogRef = useRef<HTMLElement>(null);
   useDialogFocus(dialogRef, open);
   const quality = useWorld((s) => s.quality);
-  const area = useWorld((s) => s.area);
+  const env = useWorld((s) => s.env);
   const sound = useWorld((s) => s.sound);
   const volume = useWorld((s) => s.volume);
   const reducedMotion = useWorld((s) => s.reducedMotion);
@@ -51,15 +52,17 @@ export function GameMenu() {
           <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, booking: { machineId: null } })}>
             📅 ساعت کاری و رزرو
           </button>
-          {area === "zone" ? (
-            <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: "hall" })}>
+          {/* places to go: from the environment registry (a new environment appears here by itself) */}
+          {env !== START_ENV && (
+            <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: { env: START_ENV, spawn: "counter" } })}>
               🚪 بازگشت به سالن اصلی
             </button>
-          ) : (
-            <button type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: "construction-zone" })}>
-              🚜 دنیای ماشین‌آلات راه‌سازی
-            </button>
           )}
+          {ENVIRONMENTS.filter((e) => e.menuTravel && e.id !== env).map((e) => (
+            <button key={e.id} type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: { env: e.id, spawn: e.menuTravel!.spawn } })}>
+              {e.menuTravel!.label}
+            </button>
+          ))}
           <div className={styles.sectionLabel}>کیفیت گرافیک</div>
           <div className={styles.seg} role="group" aria-label="کیفیت گرافیک">
             {QUALITY_LEVELS.map((q) => (
