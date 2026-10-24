@@ -67,6 +67,11 @@ What changed:
 - Phase 9: 65 unit tests; `tests/e2e/minigames.mjs` adds 9 two-player checks (two fingers at once in air hockey,
   turn change and winner in foot-pool, no score-table form after a two-player round).
 
+- Phase 10: 75 unit tests (room relay: codes, seats, tokens, limits, offline notice; booking validation, Persian
+  dates, club info); `tests/e2e/online.mjs` (21 checks: two separate phones in a foot-pool and an air-hockey room,
+  invite link, out-of-turn kick blocked, both phones agree after a kick, winner on both; booking panel with mocked
+  site data and request).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 

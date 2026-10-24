@@ -13,6 +13,7 @@ import { releaseCharacterModels } from "./characters/GltfCharacter";
 import { loadRemoteMachines } from "./data/remoteMachines";
 import { MiniGameHost } from "./minigames/MiniGameHost";
 import { ScoresPanel } from "./minigames/ScoresPanel";
+import { BookingPanel } from "./booking/BookingPanel";
 import { closeHelp, savePref, useWorld, worldStore } from "./store";
 import { releasePhotoTextures } from "./systems/AssetLoader";
 import { audio } from "./systems/AudioManager";
@@ -86,6 +87,13 @@ export default function GameSession() {
     if (!navigator.onLine) worldStore.set({ toast: "اینترنت وصل نیست؛ نسخهٔ ذخیره‌شدهٔ دنیای اتم اجرا شد." });
   }, []);
 
+  // invite link: open the friend's game lobby as soon as the hall is ready
+  useEffect(() => {
+    if (!ready) return;
+    const p = worldStore.get().pendingRoom;
+    if (p) worldStore.set({ miniGame: p.game, helpOpen: false });
+  }, [ready]);
+
   useEffect(() => {
     const kb = new KeyboardInput(
       runtime.current.input,
@@ -94,6 +102,7 @@ export default function GameSession() {
         if (s.miniGame) return; // the mini-game handles Esc itself (pause)
         if (s.panel) worldStore.set({ panel: null });
         else if (s.scoresOpen) worldStore.set({ scoresOpen: false });
+        else if (s.booking) worldStore.set({ booking: null });
         else if (s.mapOpen) worldStore.set({ mapOpen: false, mapFocus: null });
         else if (s.listOpen) worldStore.set({ listOpen: false });
         else if (s.helpOpen) closeHelp();
@@ -101,7 +110,7 @@ export default function GameSession() {
       },
       () => {
         const s = worldStore.get();
-        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen;
+        return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen || s.booking !== null;
       },
     );
     kb.attach();
@@ -126,6 +135,7 @@ export default function GameSession() {
       <GameMenu />
       <MachineList />
       <ScoresPanel />
+      <BookingPanel />
       <MiniGameHost />
       <Toast />
       {!ready && (

@@ -3,6 +3,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { MiniGameId } from "../data/machines";
 import { useWorld, worldStore } from "../store";
+import { onlineAvailable, type OnlineGame, type RoomLink } from "../online/connection";
+import { Lobby } from "../online/Lobby";
 import { audio } from "../systems/AudioManager";
 import ui from "../styles/atomWorld.module.css";
 import styles from "./minigames.module.css";
@@ -33,7 +35,12 @@ function Host({ id }: { id: MiniGameId }) {
   const [count, setCount] = useState(3);
   const [paused, setPaused] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
-  const [players, setPlayers] = useState<1 | 2>(1);
+  const [mode, setMode] = useState<"solo" | "local" | "online">(() => (worldStore.get().pendingRoom ? "online" : "solo"));
+  const [canOnline, setCanOnline] = useState(false);
+  const [link, setLink] = useState<RoomLink | null>(null);
+  const [joinCode] = useState(() => worldStore.get().pendingRoom?.code);
+  const players: 1 | 2 = mode === "solo" ? 1 : 2;
+  const setPlayers = (p: 1 | 2) => setMode(p === 1 ? "solo" : "local");
   const [hud, setHud] = useState<HudItem[]>([]);
   const [result, setResult] = useState<{ r: MiniGameResult; fresh: Achievement[]; record: boolean } | null>(null);
   const [best] = useState(() => bestScore(id));
@@ -42,7 +49,19 @@ function Host({ id }: { id: MiniGameId }) {
 
   const exit = useCallback(() => worldStore.set({ miniGame: null }), []);
 
-  const start = () => {
+  // online play: is the room server there? (not in the stand-alone preview)
+  useEffect(() => {
+    if (!meta.twoPlayer) return;
+    let live = true;
+    void onlineAvailable().then((ok) => live && setCanOnline(ok));
+    if (worldStore.get().pendingRoom) worldStore.set({ pendingRoom: null });
+    return () => {
+      live = false;
+    };
+  }, [meta.twoPlayer]);
+  useEffect(() => () => link?.close(), [link]);
+
+  const start = useCallback(() => {
     audio.unlock();
     setResult(null);
     setPaused(false);
@@ -50,6 +69,21 @@ function Host({ id }: { id: MiniGameId }) {
     setRound((n) => n + 1);
     setCount(3);
     setPhase("countdown");
+  }, []);
+
+  // the friend's phone starts / restarts together with the host
+  useEffect(() => {
+    if (!link) return;
+    return link.on((m) => {
+      if (m.t === "start" && link.state.get().seat === 1) start();
+    });
+  }, [link, start]);
+  const restart = () => {
+    if (link) {
+      if (link.state.get().seat !== 0) return;
+      link.send({ t: "start" });
+    }
+    start();
   };
 
   // 3-2-1 before each round
@@ -98,7 +132,10 @@ function Host({ id }: { id: MiniGameId }) {
 
   const playing = phase === "play" || phase === "countdown";
   const two = players === 2 && !!meta.twoPlayer;
-  const howToSet = two ? meta.twoPlayer!.howTo : meta.howTo;
+  const online = mode === "online" && !!link;
+  const guest = online && link!.state.get().seat === 1;
+  // online: each player has their own phone, so the normal controls apply
+  const howToSet = two && mode !== "online" ? meta.twoPlayer!.howTo : meta.howTo;
   const howTo = touch ? howToSet.touch : howToSet.desktop;
 
   return (
@@ -130,7 +167,7 @@ function Host({ id }: { id: MiniGameId }) {
       <div className={styles.stage}>
         {round > 0 && (
           <Suspense fallback={<div className={styles.center}>در حال آماده‌سازی…</div>}>
-            <Game key={round} paused={paused || phase !== "play"} difficulty={difficulty} players={two ? 2 : 1} onHud={setHud} onEnd={onEnd} />
+            <Game key={round} paused={(paused && !online) || phase !== "play"} difficulty={difficulty} players={two ? 2 : 1} online={online ? link : null} onHud={setHud} onEnd={onEnd} />
           </Suspense>
         )}
 
@@ -149,12 +186,17 @@ function Host({ id }: { id: MiniGameId }) {
                   <button type="button" className={ui.btn} aria-pressed={!two} onClick={() => setPlayers(1)}>
                     {meta.twoPlayer.solo}
                   </button>
-                  <button type="button" className={ui.btn} aria-pressed={two} onClick={() => setPlayers(2)}>
+                  <button type="button" className={ui.btn} aria-pressed={mode === "local"} onClick={() => setPlayers(2)}>
                     👥 دونفره روی یک گوشی
                   </button>
+                  {canOnline && (
+                    <button type="button" className={ui.btn} aria-pressed={mode === "online"} onClick={() => setMode("online")}>
+                      🌐 آنلاین با دوست
+                    </button>
+                  )}
                 </fieldset>
               )}
-              <p>{two ? meta.twoPlayer!.intro : meta.intro}</p>
+              <p>{mode === "online" ? "هر کدام روی گوشی خودتان: یکی اتاق می‌سازد و کد ۵ رقمی را برای دیگری می‌فرستد. هر دو باید به اینترنت وصل باشید." : two ? meta.twoPlayer!.intro : meta.intro}</p>
               <h3 className={styles.cardHead}>راهنما</h3>
               <ul className={styles.howTo}>
                 {howTo.map((l) => (
@@ -172,11 +214,14 @@ function Host({ id }: { id: MiniGameId }) {
                 </fieldset>
               )}
               {best > 0 && <p className={styles.best}>بهترین امتیاز این دستگاه: {fa(best)}</p>}
-              {meta.note && <p className={styles.note}>{meta.note}</p>}
+              {meta.note && (!two || id !== "foot-pool") && <p className={styles.note}>{meta.note}</p>}
+              {mode === "online" && <Lobby game={id as OnlineGame} link={link} setLink={setLink} onStart={start} joinCode={joinCode} />}
               <div className={styles.cardActions}>
-                <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={start}>
-                  شروع بازی
-                </button>
+                {mode !== "online" && (
+                  <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={start}>
+                    شروع بازی
+                  </button>
+                )}
                 <button type="button" className={ui.btn} onClick={exit}>
                   بازگشت به دنیای اتم
                 </button>
@@ -189,13 +234,16 @@ function Host({ id }: { id: MiniGameId }) {
           <div className={styles.cardWrap}>
             <section className={styles.card}>
               <h3 className={styles.cardHead}>بازی متوقف شد</h3>
+              {online && <p className={styles.note}>بازی آنلاین روی گوشی دوستتان ادامه دارد.</p>}
               <div className={styles.cardActions}>
                 <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={() => setPaused(false)}>
                   ادامهٔ بازی
                 </button>
-                <button type="button" className={ui.btn} onClick={start}>
-                  شروع دوباره
-                </button>
+                {!guest && (
+                  <button type="button" className={ui.btn} onClick={restart}>
+                    شروع دوباره
+                  </button>
+                )}
                 <button type="button" className={ui.btn} onClick={exit}>
                   خروج
                 </button>
@@ -223,10 +271,13 @@ function Host({ id }: { id: MiniGameId }) {
                   <SubmitScore game={id} result={result.r} />
                 </>
               )}
+              {guest && <p className={styles.note}>میزبان می‌تواند بازی را دوباره شروع کند.</p>}
               <div className={styles.cardActions}>
-                <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={start}>
-                  دوباره
-                </button>
+                {!guest && (
+                  <button ref={primary} type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={restart}>
+                    دوباره
+                  </button>
+                )}
                 <button type="button" className={ui.btn} onClick={exit}>
                   بازگشت به دنیای اتم
                 </button>

@@ -382,3 +382,20 @@
 .offlineBox { display: grid; gap: 0.4rem; padding: 0.55rem 0.8rem; border-radius: 12px; border: 1px solid rgb(57 255 136 / 0.35); background: rgb(57 255 136 / 0.07); font-size: 0.85rem; line-height: 1.8; margin: 0; }
 .offlineNote { margin: 0.2rem 0; color: var(--aw-muted); font-size: 0.82rem; line-height: 1.8; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* booking panel */
+.bookingForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 0.8rem; }
+.bookingForm label { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--aw-muted); }
+.bookingForm input,
+.bookingForm select,
+.bookingForm textarea { min-height: 44px; padding: 0.4rem 0.7rem; border-radius: 10px; border: 1px solid var(--aw-border); background: #111412; color: var(--aw-white); font: inherit; user-select: text; -webkit-user-select: text; }
+.bookingForm textarea { resize: vertical; }
+.bookingForm [aria-invalid="true"] { border-color: var(--aw-pink); }
+.bookingForm :focus-visible { outline: 2px solid var(--aw-green); outline-offset: 1px; }
+.bookingWide { grid-column: 1 / -1; }
+.fieldError { color: var(--aw-pink); font-size: 0.78rem; }
+.bookingDone { padding: 0.6rem 0.8rem; border-radius: 12px; border: 1px solid rgb(57 255 136 / 0.4); background: rgb(57 255 136 / 0.08); line-height: 1.9; }
+.inlineLink { color: var(--aw-green); }
+@media (max-width: 480px) {
+  .bookingForm { grid-template-columns: 1fr; }
+}

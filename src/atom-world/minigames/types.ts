@@ -1,5 +1,6 @@
 import type { MiniGameId } from "../data/machines";
 import type { Stats } from "./achievements";
+import type { RoomLink } from "../online/connection";
 
 export type Difficulty = "easy" | "normal" | "hard";
 
@@ -27,8 +28,10 @@ export interface MiniGameResult {
 export interface MiniGameProps {
   paused: boolean;
   difficulty: Difficulty;
-  /** 2 = two players sharing this device */
+  /** 2 = two players (this device, or online when `online` is set) */
   players: 1 | 2;
+  /** Playing with a friend on another phone. */
+  online?: RoomLink | null;
   onHud: (items: HudItem[]) => void;
   onEnd: (r: MiniGameResult) => void;
 }

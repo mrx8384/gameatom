@@ -5,7 +5,8 @@ import { audio } from "../../systems/AudioManager";
 import styles from "../minigames.module.css";
 import { fa, formatTime, type MiniGameProps } from "../types";
 import { exposeForTests, useCanvasLoop, useHudThrottle } from "../useCanvas";
-import { createHockey, type HockeyState, stepHockey, TABLE, WIN_SCORE } from "./engine";
+import type { Message } from "../../online/connection";
+import { createHockey, type HockeyEvent, type HockeyState, stepHockey, TABLE, WIN_SCORE } from "./engine";
 
 const GREEN = "#39ff88";
 const PINK = "#ff4fa0";
@@ -15,8 +16,14 @@ const PINK = "#ff4fa0";
  * LED strips (green on the player's side, pink on the computer's side).
  * Portrait screens: the player is at the bottom. Landscape: the player is on the right.
  */
-export default function AirHockeyGame({ paused, difficulty, players, onHud, onEnd }: MiniGameProps) {
+export default function AirHockeyGame({ paused, difficulty, players, online, onHud, onEnd }: MiniGameProps) {
   const sim = useRef<HockeyState>(createHockey(difficulty, players === 2));
+  // online: the room creator (seat 0) runs the physics; the friend (seat 1) shows it turned around
+  const [net] = useState(() => online ?? null);
+  const [seat] = useState<0 | 1>(() => online?.state.get().seat ?? 0);
+  const isGuest = !!net && seat === 1;
+  const peerName = net?.state.get().peerName ?? "دوست شما";
+  const remote = useRef<{ snap: Snapshot | null; at: number; lastSent: number }>({ snap: null, at: 0, lastSent: 0 });
   /** pointer id → which mallet it drives (two players: by the half where the finger landed) */
   const fingers = useRef(new Map<number, 1 | 2>());
   const hud = useHudThrottle(onHud);
@@ -27,6 +34,32 @@ export default function AirHockeyGame({ paused, difficulty, players, onHud, onEn
   const ended = useRef(false);
   const pausedRef = useRef(paused);
   useEffect(() => exposeForTests(sim.current), []);
+
+  // online messages: the host takes the friend's mallet position; the friend takes the host's snapshots
+  useEffect(() => {
+    if (!net) return;
+    return net.on((m) => {
+      const s = sim.current;
+      if (m.t === "in" && !isGuest && typeof m.x === "number" && typeof m.y === "number") s.target2 = { x: m.x, y: m.y };
+      if (m.t === "st" && isGuest) remote.current = { ...remote.current, snap: m as unknown as Snapshot, at: performance.now() };
+      if (m.t === "ev" && isGuest && Array.isArray(m.e)) for (const e of m.e as HockeyEvent[]) playEvent(e);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- playEvent only touches refs / state setters
+  }, [net, isGuest]);
+
+  function playEvent(e: HockeyEvent) {
+    if (e.type === "hit") audio.hockeyHit(e.v);
+    else if (e.type === "wall") audio.hockeyWall(e.v);
+    else {
+      const mine = net ? (e.scorer === "player") === (seat === 0) : e.scorer === "player";
+      audio.goal(net ? mine : e.scorer === "player");
+      setFlash(net ? (mine ? "گل شما! ⚽" : `گل ${peerName}`) : s2pGoal(e.scorer));
+      trail.current = [];
+    }
+  }
+  function s2pGoal(scorer: "player" | "ai") {
+    return sim.current.twoPlayer ? `گل بازیکن ${scorer === "player" ? "۱ (سبز)" : "۲ (صورتی)"}! ⚽` : scorer === "player" ? "گل! ⚽" : "گل حریف";
+  }
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
@@ -57,14 +90,17 @@ export default function AirHockeyGame({ paused, difficulty, players, onHud, onEn
     const long = TABLE.L + 0.22;
     const short = TABLE.W + 0.22;
     const scale = landscape ? Math.min(w / long, h / short) : Math.min(w / short, h / long);
-    view.current = { cx: w / 2, cy: h / 2, scale, landscape };
+    view.current = { cx: w / 2, cy: h / 2, scale, landscape, flip: isGuest };
 
-    if (!pausedRef.current && !ended.current) {
+    if (isGuest && !ended.current) {
+      guestFrame(s, dt, landscape);
+    } else if (!pausedRef.current && !ended.current) {
       // keyboard moves the target
       const k = keys.current;
       const axis = (pos: string[], neg: string[]) => (pos.some((p) => k.has(p)) ? 1 : 0) - (neg.some((n) => k.has(n)) ? 1 : 0);
       // one player: arrows or WASD; two players: arrows = player 1, WASD = player 2
-      const p1 = s.twoPlayer ? { x: axis(["arrowright"], ["arrowleft"]), y: axis(["arrowdown"], ["arrowup"]) } : { x: axis(["arrowright", "d"], ["arrowleft", "a"]), y: axis(["arrowdown", "s"], ["arrowup", "w"]) };
+      const split = s.twoPlayer && !net; // two players on this keyboard
+      const p1 = split ? { x: axis(["arrowright"], ["arrowleft"]), y: axis(["arrowdown"], ["arrowup"]) } : { x: axis(["arrowright", "d"], ["arrowleft", "a"]), y: axis(["arrowdown", "s"], ["arrowup", "w"]) };
       const nudge = (t: { x: number; y: number }, kx: number, ky: number, yMin: number, yMax: number) => {
         if (!kx && !ky) return;
         // screen directions → table directions
@@ -74,19 +110,27 @@ export default function AirHockeyGame({ paused, difficulty, players, onHud, onEn
         t.y = Math.max(yMin, Math.min(yMax, t.y + ty * 1.8 * dt));
       };
       nudge(s.target, p1.x, p1.y, 0, TABLE.L / 2);
-      if (s.twoPlayer) nudge(s.target2, axis(["d"], ["a"]), axis(["s"], ["w"]), -TABLE.L / 2, 0);
-      for (const e of stepHockey(s, dt)) {
-        if (e.type === "hit") audio.hockeyHit(e.v);
-        else if (e.type === "wall") audio.hockeyWall(e.v);
-        else {
-          audio.goal(e.scorer === "player");
-          setFlash(s.twoPlayer ? `گل بازیکن ${e.scorer === "player" ? "۱ (سبز)" : "۲ (صورتی)"}! ⚽` : e.scorer === "player" ? "گل! ⚽" : "گل حریف");
-          trail.current = [];
+      if (split) nudge(s.target2, axis(["d"], ["a"]), axis(["s"], ["w"]), -TABLE.L / 2, 0);
+      const events = stepHockey(s, dt);
+      for (const e of events) playEvent(e);
+      if (net) {
+        // host → friend: events right away, positions 20 times a second
+        const sound = events.filter((e) => e.type !== "wall" || e.v > 0.5);
+        if (sound.length) net.send({ t: "ev", e: sound });
+        const now = performance.now();
+        if (now - remote.current.lastSent > 50 || s.over) {
+          remote.current.lastSent = now;
+          const snap: Snapshot = { t: "st", p: [s.puck.x, s.puck.y, s.puck.vx, s.puck.vy], m: [s.player.x, s.player.y], a: [s.ai.x, s.ai.y], s: [s.score.player, s.score.ai], over: s.over, pause: s.pause };
+          net.send(snap as unknown as Message, true);
         }
       }
       if (s.over && !ended.current) {
         ended.current = true;
         const won = s.score.player > s.score.ai;
+        if (net) {
+          window.setTimeout(() => onEnd(onlineResult(won, s)), 700);
+          return;
+        }
         if (s.twoPlayer) {
           window.setTimeout(
             () =>
@@ -122,7 +166,13 @@ export default function AirHockeyGame({ paused, difficulty, players, onHud, onEn
       }
     }
     hud(
-      s.twoPlayer
+      net
+        ? [
+            { label: "شما", value: fa(seat === 0 ? s.score.player : s.score.ai) },
+            { label: peerName, value: fa(seat === 0 ? s.score.ai : s.score.player) },
+            { label: "گل برای برد", value: fa(WIN_SCORE) },
+          ]
+        : s.twoPlayer
         ? [
             { label: "بازیکن ۱ (سبز)", value: fa(s.score.player) },
             { label: "بازیکن ۲ (صورتی)", value: fa(s.score.ai) },
@@ -139,13 +189,68 @@ export default function AirHockeyGame({ paused, difficulty, players, onHud, onEn
     draw(ctx, w, h, s, view.current, trail.current);
   });
 
+  /** Friend's phone: show the host's latest state (puck extrapolated), own mallet follows the finger at once. */
+  function guestFrame(s: HockeyState, dt: number, landscape: boolean) {
+    const k = keys.current;
+    const axis = (pos: string[], neg: string[]) => (pos.some((p) => k.has(p)) ? 1 : 0) - (neg.some((n) => k.has(n)) ? 1 : 0);
+    const kx = axis(["arrowright", "d"], ["arrowleft", "a"]);
+    const ky = axis(["arrowdown", "s"], ["arrowup", "w"]);
+    if (kx || ky) {
+      // the table is turned around on this phone: screen directions are reversed
+      const tx = -(landscape ? -ky : kx);
+      const ty = -(landscape ? kx : ky);
+      s.target2.x = Math.max(-0.5, Math.min(0.5, s.target2.x + tx * 1.8 * dt));
+      s.target2.y = Math.max(-TABLE.L / 2, Math.min(0, s.target2.y + ty * 1.8 * dt));
+    }
+    const r = remote.current;
+    const now = performance.now();
+    if (now - r.lastSent > 50) {
+      r.lastSent = now;
+      net!.send({ t: "in", x: s.target2.x, y: s.target2.y }, true);
+    }
+    // own mallet: straight to the finger (clamped to the own half)
+    const t = { x: Math.max(-0.43, Math.min(0.43, s.target2.x)), y: Math.max(-TABLE.L / 2 + 0.07, Math.min(-0.035, s.target2.y)) };
+    const f = 1 - Math.exp(-dt * 25);
+    s.ai.x += (t.x - s.ai.x) * f;
+    s.ai.y += (t.y - s.ai.y) * f;
+    const snap = r.snap;
+    if (!snap) return;
+    const age = Math.min(0.15, (now - r.at) / 1000);
+    const still = snap.pause > 0 ? 0 : 1;
+    s.puck.x = snap.p[0] + snap.p[2] * age * still;
+    s.puck.y = snap.p[1] + snap.p[3] * age * still;
+    s.player.x += (snap.m[0] - s.player.x) * f;
+    s.player.y += (snap.m[1] - s.player.y) * f;
+    s.score.player = snap.s[0];
+    s.score.ai = snap.s[1];
+    if (snap.over && !ended.current) {
+      ended.current = true;
+      const won = snap.s[1] > snap.s[0];
+      window.setTimeout(() => onEnd(onlineResult(won, s)), 700);
+    }
+  }
+
+  function onlineResult(won: boolean, s: HockeyState) {
+    const mine = seat === 0 ? s.score.player : s.score.ai;
+    const theirs = seat === 0 ? s.score.ai : s.score.player;
+    return {
+      won,
+      twoPlayer: true,
+      score: 0,
+      detail: "",
+      stats: {},
+      headline: won ? "🏆 شما بردید!" : `${peerName} برد`,
+      lines: [`نتیجه: شما ${fa(mine)} — ${peerName} ${fa(theirs)}`, "بازی آنلاین با دوست"],
+    };
+  }
+
   const onPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.pointerType !== "mouse" && e.buttons === 0 && e.type === "pointermove") return;
     const s = sim.current;
     const r = e.currentTarget.getBoundingClientRect();
     const t = toTable(view.current, e.clientX - r.left, e.clientY - r.top);
-    let side: 1 | 2 = 1;
-    if (s.twoPlayer && e.pointerType !== "mouse") {
+    let side: 1 | 2 = isGuest ? 2 : 1;
+    if (s.twoPlayer && !net && e.pointerType !== "mouse") {
       side = fingers.current.get(e.pointerId) ?? (t.y < 0 ? 2 : 1);
       fingers.current.set(e.pointerId, side);
     }
@@ -190,11 +295,25 @@ interface View {
   cy: number;
   scale: number;
   landscape: boolean;
+  /** online friend: the table is shown turned around (own mallet at the bottom) */
+  flip?: boolean;
+}
+
+/** Position message from the host (online). */
+interface Snapshot {
+  t: "st";
+  p: [number, number, number, number];
+  m: [number, number];
+  a: [number, number];
+  s: [number, number];
+  over: boolean;
+  pause: number;
 }
 
 /** Screen point (CSS px) → table space. */
 function toTable(v: View, sx: number, sy: number) {
-  return v.landscape ? { x: -(sy - v.cy) / v.scale, y: (sx - v.cx) / v.scale } : { x: (sx - v.cx) / v.scale, y: (sy - v.cy) / v.scale };
+  const t = v.landscape ? { x: -(sy - v.cy) / v.scale, y: (sx - v.cx) / v.scale } : { x: (sx - v.cx) / v.scale, y: (sy - v.cy) / v.scale };
+  return v.flip ? { x: -t.x, y: -t.y } : t;
 }
 
 function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: HockeyState, v: View, tr: { x: number; y: number }[]) {
@@ -203,6 +322,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: HockeyStat
     ctx.save();
     ctx.translate(v.cx, v.cy);
     if (landscape) ctx.rotate(-Math.PI / 2);
+    if (v.flip) ctx.rotate(Math.PI);
     ctx.scale(scale, scale);
     // from here: table space (x right, y down towards the player)
     const W = TABLE.W;

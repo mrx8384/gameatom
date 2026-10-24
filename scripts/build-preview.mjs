@@ -44,6 +44,9 @@ const result = await build({
     "process.env.NEXT_PUBLIC_ATOM_SCORES_URL": '""',
     // the preview is a single sandboxed page: no service worker
     "process.env.NEXT_PUBLIC_ATOM_OFFLINE": '"0"',
+    // no server behind the preview: online rooms are hidden
+    "process.env.NEXT_PUBLIC_ATOM_ONLINE": '"0"',
+    "process.env.NEXT_PUBLIC_ATOM_BOOKING_URL": '""',
     // three's DRACOLoader builds default paths from import.meta.url (unused: we set our own path)
     "import.meta.url": "document.baseURI",
   },

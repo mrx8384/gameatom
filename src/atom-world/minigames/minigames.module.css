@@ -224,3 +224,13 @@
 .achLocked .achEmoji { filter: grayscale(1); opacity: 0.55; }
 .tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
 .tabs button[aria-selected="true"] { border-color: var(--aw-green); color: var(--aw-green); }
+
+/* online lobby */
+.lobby { display: grid; gap: 0.6rem; margin: 0.4rem 0; }
+.lobbyOr { text-align: center; color: var(--aw-muted); font-size: 0.8rem; }
+.lobbyCodeLabel { color: var(--aw-muted); font-size: 0.85rem; text-align: center; }
+.lobbyCode { text-align: center; font-size: 2.6rem; font-weight: 900; letter-spacing: 0.35em; color: var(--aw-green); text-shadow: 0 0 20px rgb(57 255 136 / 0.5); font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all; }
+.lobbyError { color: var(--aw-pink); margin: 0; font-size: 0.88rem; }
+.codeInput { letter-spacing: 0.3em; text-align: center; direction: ltr; font-variant-numeric: tabular-nums; }
+.onlineBadge { position: absolute; top: 0.5rem; inset-inline-start: 0.6rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; background: rgb(5 6 5 / 0.8); border: 1px solid var(--aw-green); pointer-events: none; z-index: 2; }
+.onlineBadge[data-warn="true"] { border-color: var(--aw-pink); color: var(--aw-pink); }

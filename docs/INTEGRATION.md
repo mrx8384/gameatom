@@ -30,7 +30,10 @@ copied without changing existing pages. Nothing in the main site was modified.
      (and `no-cache` for `/atom-world/offline-manifest.json`) — see `next.config.ts` here;
    - the site's CSP already has `worker-src 'self' blob:` and `manifest-src 'self'`; the site has no worker of its own,
      so nothing conflicts. The worker only answers requests from `/atom-world` pages.
-7. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/*.mjs`.
+7. Online play (phase 10): copy `src/atom-world/server/` and `src/app/api/atom-world/rooms/` (`docs/ONLINE.md`);
+   add `server-only` (the site already has it). Booking: `NEXT_PUBLIC_ATOM_BOOKING_URL` + the site route in
+   `docs/BOOKING.md`; the club's contact settings go into the machines JSON as `club`.
+8. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/*.mjs`.
 
 `cacheComponents` (site) is compatible: the page is a static server component that loads the game
 on the client only (`next/dynamic` with `ssr: false`).

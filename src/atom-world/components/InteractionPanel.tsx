@@ -74,6 +74,11 @@ function PanelBody({ machineId }: { machineId: string }) {
               {l.label} ↗
             </a>
           ))}
+          {!m.noPrice && !m.travel && (
+            <button type="button" className={styles.btn} onClick={() => worldStore.set({ panel: null, booking: { machineId: m.id } })}>
+              📅 رزرو و ساعت کاری
+            </button>
+          )}
           {m.miniGame && (
             <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ panel: null, miniGame: m.miniGame })}>
               🎮 مینی‌گیم {MINI_GAMES[m.miniGame].title}

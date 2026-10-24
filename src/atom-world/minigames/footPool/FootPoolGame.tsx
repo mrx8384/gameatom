@@ -5,7 +5,7 @@ import { audio } from "../../systems/AudioManager";
 import styles from "../minigames.module.css";
 import { fa, formatTime, type MiniGameProps } from "../types";
 import { exposeForTests, useCanvasLoop, useHudThrottle } from "../useCanvas";
-import { aimGuide, BALLS, createPool, cueBall, FIELD, kick, POCKETS, type PoolState, stepPool } from "./engine";
+import { aimGuide, BALLS, createPool, cueBall, FIELD, kick, POCKETS, type PoolEvent, type PoolState, stepPool } from "./engine";
 
 /** Ball colours (pool-style numbers on footballs; the club's real ball set is not documented). */
 const COLORS = ["#ffffff", "#f6c21a", "#2f6fe0", "#e23b3b", "#7b3fc4", "#f07a12", "#1f9e5a", "#8b2b2b", "#222222"];
@@ -35,8 +35,15 @@ function dragKick(a: Aim, m: DOMMatrix) {
  * Foot-pool on the upper floor's field: navy carpet, grey rails, six glowing orange pockets.
  * Pull back from the white ball (like a slingshot) and let go to kick; keys: ←/→ aim, hold Space.
  */
-export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGameProps) {
+export default function FootPoolGame({ paused, players, online, onHud, onEnd }: MiniGameProps) {
   const sim = useRef<PoolState>(createPool(players));
+  // online: whoever's turn it is kicks and simulates on their phone; the other phone follows (turn 0 = seat 0)
+  const [net] = useState(() => online ?? null);
+  const [seat] = useState<0 | 1>(() => online?.state.get().seat ?? 0);
+  const peerName = net?.state.get().peerName ?? "دوست شما";
+  const link = useRef({ kicking: false, lastSent: 0, aimSent: false, targets: null as [number, number, number][] | null, ghost: null as Ghost | null });
+  const myTurn = () => !net || sim.current.turn === seat;
+  const who = (turn: 0 | 1) => (net ? (turn === seat ? "شما" : peerName) : turn === 0 ? "بازیکن ۱ (سبز)" : "بازیکن ۲ (صورتی)");
   const hud = useHudThrottle(onHud);
   const aim = useRef<Aim | null>(null);
   const keyAim = useRef({ angle: 0, charging: false, power: 0 });
@@ -57,9 +64,56 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
   }, [msg]);
 
   const doKick = (dx: number, dy: number, power: number) => {
+    if (!myTurn()) {
+      setMsg(`نوبت ${peerName} است`);
+      return;
+    }
     const ev = kick(sim.current, dx, dy, power);
-    if (ev.length) audio.footKick(power);
+    if (!ev.length) return;
+    audio.footKick(power);
+    if (net) {
+      link.current.kicking = true;
+      net.send({ t: "kick", power });
+    }
   };
+
+  // online messages from the friend's phone
+  useEffect(() => {
+    if (!net) return;
+    return net.on((m) => {
+      const s = sim.current;
+      const l = link.current;
+      if (m.t === "kick") {
+        audio.footKick(Number(m.power) || 0.5);
+        l.ghost = null;
+      } else if (m.t === "aim") l.ghost = typeof m.dx === "number" ? { dx: m.dx as number, dy: m.dy as number, power: Number(m.power) || 0 } : null;
+      else if (m.t === "bs" && Array.isArray(m.b)) l.targets = m.b as [number, number, number][];
+      else if (m.t === "ev" && Array.isArray(m.e)) for (const e of m.e as PoolEvent[]) showEvent(e);
+      else if (m.t === "end" && m.st && typeof m.st === "object") {
+        const st = m.st as EndState;
+        st.b.forEach(([x, y, inP], i) => Object.assign(s.balls[i], { x, y, vx: 0, vy: 0, inPocket: inP === 1 }));
+        Object.assign(s, { turn: st.turn, balls2: st.balls2, pocketed: st.pocketed, kicks: st.kicks, scratches: st.scratches, over: st.over, moving: false });
+        l.targets = null;
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- showEvent only touches refs / state setters
+  }, [net]);
+
+  function showEvent(e: PoolEvent) {
+    const s = sim.current;
+    if (e.type === "ballHit" && e.v > 0.3) audio.footBall(e.v);
+    else if (e.type === "cushion" && e.v > 0.3) audio.hockeyWall(e.v);
+    else if (e.type === "pocket") {
+      audio.pocket();
+      setMsg(`توپ ${fa(e.id)} داخل جیب! ⚽`);
+    } else if (e.type === "scratch") {
+      audio.goal(false);
+      setMsg(s.players === 2 ? "توپ سفید افتاد!" : "توپ سفید افتاد: ۵۰ امتیاز جریمه");
+    } else if (e.type === "turn") {
+      audio.countdown(false);
+      window.setTimeout(() => setMsg(net ? (e.player === seat ? "نوبت شماست" : `نوبت ${peerName}`) : `نوبت ${who(e.player)}`), 400);
+    }
+  }
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -67,7 +121,7 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
       const k = e.key.toLowerCase();
       if (k === " ") {
         e.preventDefault();
-        if (!e.repeat && !sim.current.moving) keyAim.current.charging = true;
+        if (!e.repeat && !sim.current.moving && myTurn()) keyAim.current.charging = true;
         return;
       }
       if (k.startsWith("arrow")) e.preventDefault();
@@ -89,6 +143,7 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- doKick / myTurn read refs only
   }, []);
 
   const canvas = useCanvasLoop((ctx, w, h, dt) => {
@@ -109,23 +164,30 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
       const turn = (k.has("arrowright") || k.has("d") ? 1 : 0) - (k.has("arrowleft") || k.has("a") ? 1 : 0);
       if (turn) ka.angle += turn * 1.6 * dt;
       if (ka.charging) ka.power = Math.min(1, ka.power + dt * 0.8);
-      for (const e of stepPool(s, dt)) {
-        if (e.type === "ballHit" && e.v > 0.3) audio.footBall(e.v);
-        else if (e.type === "cushion" && e.v > 0.3) audio.hockeyWall(e.v);
-        else if (e.type === "pocket") {
-          audio.pocket();
-          setMsg(`توپ ${fa(e.id)} داخل جیب! ⚽`);
-        } else if (e.type === "scratch") {
-          audio.goal(false);
-          setMsg(s.players === 2 ? "توپ سفید افتاد!" : "توپ سفید افتاد: ۵۰ امتیاز جریمه");
-        } else if (e.type === "turn") {
-          audio.countdown(false);
-          window.setTimeout(() => setMsg(`نوبت بازیکن ${e.player === 0 ? "۱ (سبز)" : "۲ (صورتی)"}`), 400);
-        }
-      }
+      const events = stepPool(s, dt);
+      for (const e of events) showEvent(e);
+      if (net) syncOnline(s, events);
       if (s.over && !ended.current) {
         ended.current = true;
         const score = Math.max(0, Math.round(s.score));
+        if (net) {
+          const mine = s.balls2[seat];
+          const theirs = s.balls2[seat === 0 ? 1 : 0];
+          window.setTimeout(
+            () =>
+              onEnd({
+                won: mine >= theirs,
+                twoPlayer: true,
+                score: 0,
+                detail: "",
+                stats: {},
+                headline: mine === theirs ? "🤝 مساوی!" : mine > theirs ? "🏆 شما بردید!" : `${peerName} برد`,
+                lines: [`توپ‌ها: شما ${fa(mine)} — ${peerName} ${fa(theirs)}`, "بازی آنلاین با دوست"],
+              }),
+            600,
+          );
+          return;
+        }
         if (s.players === 2) {
           const [a, b] = s.balls2;
           window.setTimeout(
@@ -163,7 +225,14 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
         );
       }
     }
-    if (s.players === 2)
+    if (net)
+      hud([
+        { label: "نوبت", value: s.turn === seat ? "شما" : peerName, warn: s.turn !== seat },
+        { label: "شما", value: `${fa(s.balls2[seat])} توپ` },
+        { label: peerName, value: `${fa(s.balls2[seat === 0 ? 1 : 0])} توپ` },
+        { label: "باقی‌مانده", value: fa(BALLS - s.pocketed) },
+      ]);
+    else if (s.players === 2)
       hud([
         {
           label: "نوبت",
@@ -181,8 +250,54 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
         { label: "امتیاز", value: fa(Math.max(0, Math.round(s.score))) },
         { label: "زمان", value: formatTime(s.elapsed) },
       ]);
-    draw(ctx, w, h, s, view.current, aim.current, keyAim.current);
+    draw(ctx, w, h, s, view.current, myTurn() ? aim.current : null, keyAim.current, net ? { mine: myTurn(), ghost: link.current.ghost, mySeat: seat } : null);
   });
+
+  /** Online: stream my kick to the friend, or follow theirs. */
+  function syncOnline(s: PoolState, events: PoolEvent[]) {
+    const l = link.current;
+    const now = performance.now();
+    if (l.kicking) {
+      const shown = events.filter((e) => e.type === "pocket" || e.type === "scratch" || e.type === "turn" || (e.type === "ballHit" && e.v > 1));
+      if (shown.length) net!.send({ t: "ev", e: shown });
+      if (now - l.lastSent > 66) {
+        l.lastSent = now;
+        net!.send({ t: "bs", b: s.balls.map((b) => [round(b.x), round(b.y), b.inPocket ? 1 : 0]) }, true);
+      }
+      if (!s.moving) {
+        l.kicking = false;
+        const st: EndState = { b: s.balls.map((b) => [b.x, b.y, b.inPocket ? 1 : 0]), turn: s.turn, balls2: s.balls2, pocketed: s.pocketed, kicks: s.kicks, scratches: s.scratches, over: s.over };
+        net!.send({ t: "end", st });
+      }
+      return;
+    }
+    // my aim, so the friend can watch (10 times a second)
+    if (myTurn() && !s.moving) {
+      const a = aim.current;
+      const ka = keyAim.current;
+      const k = a ? dragKick(a, view.current) : null;
+      const aiming = (k && k.power > 0.04) || ka.charging;
+      if (aiming && now - l.lastSent > 100) {
+        l.lastSent = now;
+        l.aimSent = true;
+        const d = k && k.power > 0.04 ? { dx: k.dx, dy: k.dy, power: k.power } : { dx: Math.cos(ka.angle), dy: Math.sin(ka.angle), power: ka.power };
+        net!.send({ t: "aim", ...d }, true);
+      } else if (!aiming && l.aimSent) {
+        l.aimSent = false;
+        net!.send({ t: "aim" }, true);
+      }
+    }
+    // the friend's kick: glide the balls to the positions they send
+    if (l.targets) {
+      const f = 1 - Math.exp(-(1 / 60) * 18);
+      l.targets.forEach(([x, y, inP], i) => {
+        const b = s.balls[i];
+        b.inPocket = inP === 1;
+        b.x += (x - b.x) * f;
+        b.y += (y - b.y) * f;
+      });
+    }
+  }
 
   const toTable = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -199,6 +314,10 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
         aria-label="زمین فوت‌پول. از توپ سفید به عقب بکشید و رها کنید تا ضربه بزنید."
         onPointerDown={(e) => {
           if (sim.current.moving || pausedRef.current) return;
+          if (!myTurn()) {
+            setMsg(`نوبت ${peerName} است`);
+            return;
+          }
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
@@ -237,7 +356,35 @@ export default function FootPoolGame({ paused, players, onHud, onEnd }: MiniGame
   );
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: PoolState, m: DOMMatrix, aim: Aim | null, ka: { angle: number; charging: boolean; power: number }) {
+interface Ghost {
+  dx: number;
+  dy: number;
+  power: number;
+}
+
+/** Final positions after an online kick: [x, y, inPocket] per ball + turn bookkeeping. */
+interface EndState {
+  b: [number, number, number][];
+  turn: 0 | 1;
+  balls2: [number, number];
+  pocketed: number;
+  kicks: number;
+  scratches: number;
+  over: boolean;
+}
+
+const round = (v: number) => Math.round(v * 1000) / 1000;
+
+function draw(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: PoolState,
+  m: DOMMatrix,
+  aim: Aim | null,
+  ka: { angle: number; charging: boolean; power: number },
+  net: { mine: boolean; ghost: Ghost | null; mySeat: 0 | 1 } | null = null,
+) {
   ctx.clearRect(0, 0, w, h);
   ctx.save();
   ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
@@ -285,12 +432,17 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: PoolState,
 
   const c = cueBall(s);
   // aiming: drag line + guide to the first contact
-  if (!s.moving && !s.over) {
+  if (!s.moving && !s.over && (!net || net.mine || net.ghost)) {
     let dir: { x: number; y: number } | null = {
       x: Math.cos(ka.angle),
       y: Math.sin(ka.angle),
     };
     let power = 0;
+    if (net && !net.mine && net.ghost) {
+      // the friend is aiming
+      dir = { x: net.ghost.dx, y: net.ghost.dy };
+      power = net.ghost.power;
+    }
     if (aim) {
       const k = dragKick(aim, m);
       if (k.power > 0.04) {
@@ -298,7 +450,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: PoolState,
         power = k.power;
       }
     }
-    if (ka.charging) {
+    if (ka.charging && (!net || net.mine)) {
       dir = { x: Math.cos(ka.angle), y: Math.sin(ka.angle) };
       power = ka.power;
     }
@@ -307,7 +459,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: PoolState,
       ctx.setLineDash([0.08, 0.06]);
       ctx.lineWidth = 0.025;
       // the aiming line takes the colour of whoever kicks (two players: green / pink)
-      ctx.strokeStyle = s.players === 2 && s.turn === 1 ? "rgba(255,79,160,0.9)" : "rgba(57,255,136,0.85)";
+      ctx.strokeStyle = (net ? !net.mine : s.players === 2 && s.turn === 1) ? "rgba(255,79,160,0.9)" : "rgba(57,255,136,0.85)";
       ctx.beginPath();
       ctx.moveTo(c.x, c.y);
       ctx.lineTo(g.x, g.y);

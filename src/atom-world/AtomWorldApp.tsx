@@ -42,6 +42,11 @@ export function AtomWorldApp() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time capability probe on mount
     setWebgl(hasWebGL());
     // leaving /atom-world: drop cached models and textures so the site gets its memory back
+    // invite link from a friend: /atom-world?room=12345&game=foot-pool
+    const params = new URLSearchParams(window.location.search);
+    const room = params.get("room");
+    const game = params.get("game");
+    if (room && /^\d{5}$/.test(room) && (game === "air-hockey" || game === "foot-pool")) worldStore.set({ pendingRoom: { code: room, game } });
     // start downloading the world right away (the selector is shown meanwhile)
     void loadSession();
     initOffline();

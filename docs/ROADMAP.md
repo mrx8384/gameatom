@@ -121,3 +121,13 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   (a tie is possible). The bar shows whose turn it is and the aiming line takes that player's colour.
 - Two-player rounds are not entered in the score table or achievements (the points are not one person's).
 - Tests: engine unit tests for both modes; e2e with two simultaneous touch pointers and a turn change.
+
+## Phase 10 — online play with friends, opening hours & booking ✅ (game side; site side planned for booking)
+- 🌐 «آنلاین با دوست» for air hockey and foot-pool: create a room → 5-digit code / invite link → the friend joins
+  on their own phone; the host starts both phones together. Relay in this app (`src/atom-world/server/rooms.ts`,
+  `src/app/api/atom-world/rooms/`): Server-Sent Events + POST, in memory, limits and tokens — `docs/ONLINE.md`.
+  Air hockey: host-run physics, the friend sees the table turned around. Foot-pool: the kicker simulates, the final
+  table is sent so both phones agree. Hidden where there is no server (the stand-alone preview).
+- 📅 «ساعت کاری و رزرو»: opening hours, address, call / WhatsApp / Telegram / contact page — only what the club
+  entered in the site's contact settings; booking request form when the site endpoint is set (a request, not a
+  confirmed booking) — `docs/BOOKING.md`.
