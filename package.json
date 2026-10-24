@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/model.mjs && node tests/e2e/devices.mjs && node tests/e2e/minigames.mjs && node tests/e2e/offline.mjs && node tests/e2e/online.mjs && node tests/e2e/a11y.mjs && node tests/e2e/gaming-center.mjs",
     "test:preview": "node scripts/build-preview.mjs && node tests/e2e/preview.mjs",
+    "test:admin": "node tests/e2e/admin.mjs && MOBILE=1 node tests/e2e/admin.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "packageManager": "pnpm@10.28.0",

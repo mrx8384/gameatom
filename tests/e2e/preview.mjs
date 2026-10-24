@@ -67,8 +67,12 @@ try {
 // ── world editor of the preview (saved on the device): rename the street entrance, see it in the HUD
 try {
   const f = () => page.frameLocator("iframe");
-  await f().getByRole("button", { name: "منو" }).first().click().catch(() => {});
-  await f().getByRole("button", { name: /بازگشت به بازی|ادامهٔ بازی/ }).first().click().catch(() => {});
+  // fresh page: start the game, open the menu
+  await page.goto(`${BASE}/frame.html`);
+  await f().getByRole("button", { name: "شروع ماجراجویی" }).click({ timeout: 60000 });
+  await f().locator("canvas").waitFor({ timeout: 180000 });
+  const gotIt = f().getByRole("button", { name: "متوجه شدم" });
+  if (await gotIt.isVisible().catch(() => false)) await gotIt.click();
   await f().getByRole("button", { name: "منو" }).first().click();
   await f().getByRole("button", { name: /ویرایشگر دنیا/ }).click();
   await f().getByRole("heading", { name: "ویرایش دنیای سه‌بعدی اتم" }).waitFor({ timeout: 30000 });
