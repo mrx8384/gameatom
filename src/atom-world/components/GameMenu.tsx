@@ -6,6 +6,7 @@ import { savePref, useWorld, worldStore } from "../store";
 import { QUALITY_LEVELS, QUALITY_PRESETS } from "../systems/QualityManager";
 import styles from "../styles/atomWorld.module.css";
 import { ControlsGuide } from "./GameHUD";
+import { OfflineSection } from "./OfflineSection";
 
 /** Pause menu (Esc / ☰): resume, graphics quality, controls, change character, back to site. */
 export function GameMenu() {
@@ -96,6 +97,7 @@ export function GameMenu() {
               worldStore.set({ volume: v });
             }}
           />
+          <OfflineSection />
           <div className={styles.sectionLabel}>راهنمای کنترل</div>
           <div style={{ fontSize: "0.85rem", lineHeight: 1.9 }}>
             <ControlsGuide />

@@ -59,6 +59,11 @@ What changed:
   not kicking, score submit, scores panel + axe). Draw calls with the hall visitors: low 155, medium 223, high 283
   (entrance view, 1280×720).
 
+- Phase 8: `tests/e2e/offline.mjs` (12 checks: manifest link, worker scope and header, save for offline, reload with
+  no network → selector, hall, mini-game; RC zone and upper-floor art saved; other site pages untouched) and
+  `tests/e2e/weight.mjs` (download weight per step). First visit on a phone, «low»: selector 740 KB (was 903 KB),
+  entering the hall 132 KB (was 465 KB); start button at 1 Mbit/s after 2.9 s (was 6.2 s).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 

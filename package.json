@@ -5,12 +5,12 @@
   "description": "ATOM GAME CLUB 3D interactive experience (/atom-world). Built to be merged into mrx8384/gamenetsite.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-offline.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/model.mjs && node tests/e2e/devices.mjs && node tests/e2e/minigames.mjs",
+    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/model.mjs && node tests/e2e/devices.mjs && node tests/e2e/minigames.mjs && node tests/e2e/offline.mjs",
     "test:preview": "node scripts/build-preview.mjs && node tests/e2e/preview.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },

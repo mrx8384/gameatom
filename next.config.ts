@@ -21,6 +21,7 @@ const csp = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "worker-src 'self' blob:",
+  "manifest-src 'self'",
 ].join("; ");
 
 const nextConfig: NextConfig = {
@@ -34,6 +35,16 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
+      },
+      {
+        // the offline worker and its file list must never be served stale
+        source: "/atom-world/:file(sw\\.js|offline-manifest\\.json)",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        // lets the worker (in /atom-world/) control the page /atom-world itself — and nothing else
+        source: "/atom-world/sw.js",
+        headers: [{ key: "Service-Worker-Allowed", value: "/atom-world" }],
       },
     ];
   },

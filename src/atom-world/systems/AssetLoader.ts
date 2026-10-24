@@ -3,6 +3,26 @@
 import { useLoader } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useState } from "react";
 import * as THREE from "three";
+import { useWorld } from "../store";
+
+/** Wall-art textures that have a half-size copy in textures/sm/ (scripts/make-small-textures.py). */
+const SMALL = new Set([
+  "air-hockey-side-panel",
+  "mural-batman-joker",
+  "mural-excavator",
+  "mural-lamppost-man",
+  "mural-upper-back",
+  "mural-upper-cards",
+  "mural-upper-dice",
+  "mural-woman-lamp",
+]);
+
+/** On the «low» preset, use the half-size copy when there is one. */
+export function textureVariant(url: string, low: boolean) {
+  if (!low) return url;
+  const m = url.match(/^(.*\/textures\/)([\w-]+)\.webp$/);
+  return m && SMALL.has(m[2]) ? `${m[1]}sm/${m[2]}.webp` : url;
+}
 
 /**
  * Asset helpers. Everything is loaded from this origin (/public/atom-world), never from a CDN.
@@ -28,7 +48,9 @@ export function useRepeatedTexture(factory: () => THREE.Texture, rx: number, ry:
 const loaded = new Map<string, THREE.Texture>();
 
 /** Loads image textures (suspends until ready). sRGB, mip-mapped. */
-export function usePhotoTextures(urls: string[]): THREE.Texture[] {
+export function usePhotoTextures(wanted: string[]): THREE.Texture[] {
+  const low = useWorld((s) => s.quality === "low");
+  const [urls] = useState(() => wanted.map((u) => textureVariant(u, low)));
   const textures = useLoader(THREE.TextureLoader, urls) as THREE.Texture[];
   // runs before the first frame renders, so the GPU upload already uses sRGB
   useLayoutEffect(() => {

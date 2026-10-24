@@ -23,7 +23,14 @@ copied without changing existing pages. Nothing in the main site was modified.
    `NEXT_PUBLIC_ATOM_MACHINES_URL=/api/atom-world/machines` turns on machine info edited in the admin panel
    (site-side route, action and admin page: `docs/ADMIN_MACHINES.md`).
    `NEXT_PUBLIC_ATOM_SCORES_URL=/api/atom-world/scores` turns on the shared score table (`docs/SCORES.md`).
-6. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/smoke.mjs`.
+6. Offline / install (phase 8):
+   - run `node scripts/build-offline.mjs` before `next build` (regenerates `public/atom-world/sw.js` and
+     `offline-manifest.json`; copy `scripts/build-offline.mjs` and `scripts/sw-template.js`);
+   - headers for `/atom-world/sw.js`: `Service-Worker-Allowed: /atom-world` and `Cache-Control: no-cache`
+     (and `no-cache` for `/atom-world/offline-manifest.json`) — see `next.config.ts` here;
+   - the site's CSP already has `worker-src 'self' blob:` and `manifest-src 'self'`; the site has no worker of its own,
+     so nothing conflicts. The worker only answers requests from `/atom-world` pages.
+7. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/*.mjs`.
 
 `cacheComponents` (site) is compatible: the page is a static server component that loads the game
 on the client only (`next/dynamic` with `ssr: false`).

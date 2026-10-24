@@ -1,0 +1,145 @@
+{
+ "version": "de5c41aa5aa7",
+ "assets": [
+  {
+   "url": "/atom-world/icons/apple-touch-icon.png",
+   "bytes": 11061
+  },
+  {
+   "url": "/atom-world/icons/icon-192.png",
+   "bytes": 8850
+  },
+  {
+   "url": "/atom-world/icons/icon-512.png",
+   "bytes": 35059
+  },
+  {
+   "url": "/atom-world/icons/maskable-192.png",
+   "bytes": 9629
+  },
+  {
+   "url": "/atom-world/icons/maskable-512.png",
+   "bytes": 51087
+  },
+  {
+   "url": "/atom-world/manifest.webmanifest",
+   "bytes": 994
+  },
+  {
+   "url": "/atom-world/models/atom-boy.glb",
+   "bytes": 131896
+  },
+  {
+   "url": "/atom-world/models/atom-girl.glb",
+   "bytes": 138468
+  },
+  {
+   "url": "/atom-world/photos/air-hockey-left-wall.webp",
+   "bytes": 44490
+  },
+  {
+   "url": "/atom-world/photos/construction-zone.webp",
+   "bytes": 39230
+  },
+  {
+   "url": "/atom-world/photos/entrance-glass-white-sofas.webp",
+   "bytes": 41494
+  },
+  {
+   "url": "/atom-world/photos/exterior-facade-night.webp",
+   "bytes": 62570
+  },
+  {
+   "url": "/atom-world/photos/foot-pool-field-and-mural.webp",
+   "bytes": 52282
+  },
+  {
+   "url": "/atom-world/photos/footballs-tables-gray-sofa.webp",
+   "bytes": 87546
+  },
+  {
+   "url": "/atom-world/photos/hall-overview.webp",
+   "bytes": 72298
+  },
+  {
+   "url": "/atom-world/photos/staircase.webp",
+   "bytes": 67538
+  },
+  {
+   "url": "/atom-world/references/characters/boy/boy-thumb.webp",
+   "bytes": 3504
+  },
+  {
+   "url": "/atom-world/references/characters/girl/girl-thumb.webp",
+   "bytes": 3408
+  },
+  {
+   "url": "/atom-world/textures/air-hockey-side-panel.webp",
+   "bytes": 26196
+  },
+  {
+   "url": "/atom-world/textures/atom-logo.webp",
+   "bytes": 15008
+  },
+  {
+   "url": "/atom-world/textures/mural-batman-joker.webp",
+   "bytes": 35930
+  },
+  {
+   "url": "/atom-world/textures/mural-excavator.webp",
+   "bytes": 40372
+  },
+  {
+   "url": "/atom-world/textures/mural-lamppost-man.webp",
+   "bytes": 46494
+  },
+  {
+   "url": "/atom-world/textures/mural-upper-back.webp",
+   "bytes": 77782
+  },
+  {
+   "url": "/atom-world/textures/mural-upper-cards.webp",
+   "bytes": 32366
+  },
+  {
+   "url": "/atom-world/textures/mural-upper-dice.webp",
+   "bytes": 76074
+  },
+  {
+   "url": "/atom-world/textures/mural-woman-lamp.webp",
+   "bytes": 32434
+  },
+  {
+   "url": "/atom-world/textures/sm/air-hockey-side-panel.webp",
+   "bytes": 8206
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-batman-joker.webp",
+   "bytes": 9906
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-excavator.webp",
+   "bytes": 13948
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-lamppost-man.webp",
+   "bytes": 11782
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-upper-back.webp",
+   "bytes": 25402
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-upper-cards.webp",
+   "bytes": 10968
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-upper-dice.webp",
+   "bytes": 24638
+  },
+  {
+   "url": "/atom-world/textures/sm/mural-woman-lamp.webp",
+   "bytes": 8770
+  }
+ ]
+}

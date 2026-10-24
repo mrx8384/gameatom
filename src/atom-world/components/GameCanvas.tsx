@@ -75,14 +75,21 @@ export function GameCanvas({ runtime }: { runtime: RuntimeRef }) {
           {/* only the area the player is in is drawn (the zone is a separate module) */}
           <group visible={!inZone}>
             <GroundFloor castShadow={preset.shadows} floorTexSize={preset.maxTexture >= 1024 ? 1024 : 512} />
-            <StaticBatch>
-              <UpperFloor castShadow={preset.shadows} />
-            </StaticBatch>
             <Visitors quality={quality} castShadow={quality === "high"} />
             <Glows />
           </group>
           <Ready />
         </Suspense>
+        {/* the upper floor's wall art loads just after the hall (the player starts on the street) */}
+        {ready && (
+          <Suspense fallback={null}>
+            <group visible={!inZone}>
+              <StaticBatch>
+                <UpperFloor castShadow={preset.shadows} />
+              </StaticBatch>
+            </group>
+          </Suspense>
+        )}
         {/* the RC club is a separate module: loaded after the hall so the first load is faster */}
         {ready && (
           <Suspense fallback={null}>
