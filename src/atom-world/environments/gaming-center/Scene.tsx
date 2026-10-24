@@ -54,6 +54,7 @@ const URLS = [
 const H = GC_HEIGHT;
 const { hall, london, train, stairs } = ROOMS;
 const OFF = WALL_T / 2 + 0.005;
+const DOOR_MID = (STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2;
 
 type Face = "+x" | "-x" | "+z" | "-z";
 
@@ -198,7 +199,9 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
         <Panel face="+z" at={hall.zMin} a={TRAIN_DOOR.xMin} b={TRAIN_DOOR.xMax} y0={TRAIN_DOOR.height} y1={H} color="#5a3b2e" />
         <Panel face="+z" at={hall.zMin} a={-2.75} b={1.35} y0={0} y1={H} color="#2b2019" />
         <Panel face="+z" at={hall.zMin} a={SHELVES.xMin} b={SHELVES.xMax} y0={SHELVES.yMin} y1={SHELVES.yMax} map={shelves} emissive={0.55} lift={0.01} />
-        <Panel face="+z" at={hall.zMin} a={1.35} b={hall.xMax} y0={0} y1={H} map={woodNorth} color="#c9935c" />
+        <Panel face="+z" at={hall.zMin} a={1.35} b={STAIR_DOOR.xMin} y0={0} y1={H} map={woodNorth} color="#c9935c" />
+        <Panel face="+z" at={hall.zMin} a={STAIR_DOOR.xMax} b={hall.xMax} y0={0} y1={H} map={woodNorth} color="#c9935c" />
+        <Panel face="+z" at={hall.zMin} a={STAIR_DOOR.xMin} b={STAIR_DOOR.xMax} y0={STAIR_DOOR.height} y1={H} map={woodNorth} color="#c9935c" />
 
         {/* east wall: wood planks (controllers, chalkboard, sign 2), black arch panel, castle mural, dark wall */}
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.wood.zMin} b={EAST_WALL.wood.zMax} y0={0} y1={H} map={woodEast} color="#c9935c" />
@@ -349,14 +352,14 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           </mesh>
         ))}
 
-        {/* ── stairs to the street: white panelled walls, 14 marble steps, WELCOME paddle */}
+        {/* ── stairs to the street (north of the hall): white panelled walls, 14 marble steps, WELCOME paddle */}
         <Panel face="+x" at={stairs.xMin} a={stairs.zMin} b={stairs.zMax} y0={0} y1={STAIR_CEILING} map={stairPanels} />
         <Panel face="-x" at={stairs.xMax} a={stairs.zMin} b={stairs.zMax} y0={0} y1={STAIR_CEILING} map={stairPanels} />
-        <Panel face="+z" at={hall.zMax} a={stairs.xMin} b={STAIR_DOOR.xMin} y0={0} y1={STAIR_CEILING} map={stairPanelsEnd} />
-        <Panel face="+z" at={hall.zMax} a={STAIR_DOOR.xMax} b={stairs.xMax} y0={0} y1={STAIR_CEILING} map={stairPanelsEnd} />
-        <Panel face="+z" at={hall.zMax} a={STAIR_DOOR.xMin} b={STAIR_DOOR.xMax} y0={STAIR_DOOR.height} y1={STAIR_CEILING} map={stairPanelsEnd} />
-        <Panel face="+z" at={hall.zMax} a={1.85} b={2.85} y0={3.05} y1={3.24} map={welcome} lift={0.02} transparent basic />
-        <mesh position={[2.25, 2.85, hall.zMax + 0.16]}>
+        <Panel face="-z" at={hall.zMin} a={stairs.xMin} b={STAIR_DOOR.xMin} y0={0} y1={STAIR_CEILING} map={stairPanelsEnd} />
+        <Panel face="-z" at={hall.zMin} a={STAIR_DOOR.xMax} b={stairs.xMax} y0={0} y1={STAIR_CEILING} map={stairPanelsEnd} />
+        <Panel face="-z" at={hall.zMin} a={STAIR_DOOR.xMin} b={STAIR_DOOR.xMax} y0={STAIR_DOOR.height} y1={STAIR_CEILING} map={stairPanelsEnd} />
+        <Panel face="-z" at={hall.zMin} a={DOOR_MID - 0.5} b={DOOR_MID + 0.5} y0={3.05} y1={3.24} map={welcome} lift={0.02} transparent basic />
+        <mesh position={[DOOR_MID, 2.85, hall.zMin - 0.16]}>
           <sphereGeometry args={[0.06, 10, 8]} />
           <meshStandardMaterial color="#e8e8e8" roughness={0.3} />
         </mesh>
@@ -364,33 +367,34 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           <planeGeometry args={[stairs.xMax - stairs.xMin, stairs.zMax - stairs.zMin]} />
           <meshStandardMaterial color="#f0f2f3" roughness={0.9} />
         </mesh>
-        <mesh rotation-x={-Math.PI / 2} position={[(stairs.xMin + stairs.xMax) / 2, 0.002, (stairs.zMin + STAIR_STEPS.zStart) / 2]} receiveShadow>
-          <planeGeometry args={[stairs.xMax - stairs.xMin, STAIR_STEPS.zStart - stairs.zMin]} />
+        {/* bottom landing in front of the stair door */}
+        <mesh rotation-x={-Math.PI / 2} position={[(stairs.xMin + stairs.xMax) / 2, 0.002, (STAIR_STEPS.zStart + stairs.zMax) / 2]} receiveShadow>
+          <planeGeometry args={[stairs.xMax - stairs.xMin, stairs.zMax - STAIR_STEPS.zStart]} />
           <meshStandardMaterial color="#e3d9c8" roughness={0.35} />
         </mesh>
         {Array.from({ length: STAIR_STEPS.count }, (_, i) => {
           const k = i + 1;
-          const z0 = STAIR_STEPS.zStart + i * STAIR_STEPS.run;
+          const z0 = STAIR_STEPS.zStart - i * STAIR_STEPS.run;
           const top = k * STAIR_STEPS.rise;
-          const z1 = k === STAIR_STEPS.count ? stairs.zMax : z0 + STAIR_STEPS.run;
+          const z1 = k === STAIR_STEPS.count ? stairs.zMin : z0 - STAIR_STEPS.run;
           return (
             <mesh key={k} position={[(stairs.xMin + stairs.xMax) / 2, top / 2, (z0 + z1) / 2]} receiveShadow castShadow={cast}>
-              <boxGeometry args={[stairs.xMax - stairs.xMin, top, z1 - z0]} />
+              <boxGeometry args={[stairs.xMax - stairs.xMin, top, z0 - z1]} />
               <meshStandardMaterial color={k % 2 ? "#e6dccb" : "#e0d5c3"} roughness={0.35} />
             </mesh>
           );
         })}
         {/* street door at the top: daylight */}
-        <Panel face="-z" at={stairs.zMax} a={1.75} b={2.75} y0={STAIR_TOP_Y} y1={STAIR_TOP_Y + 2.4} color="#fdfbf2" basic lift={0.01} />
-        <Panel face="-z" at={stairs.zMax} a={stairs.xMin} b={stairs.xMax} y0={0} y1={STAIR_CEILING} map={stairPanelsEnd} />
+        <Panel face="+z" at={stairs.zMin} a={DOOR_MID - 0.5} b={DOOR_MID + 0.5} y0={STAIR_TOP_Y} y1={STAIR_TOP_Y + 2.4} color="#fdfbf2" basic lift={0.01} />
+        <Panel face="+z" at={stairs.zMin} a={stairs.xMin} b={stairs.xMax} y0={0} y1={STAIR_CEILING} map={stairPanelsEnd} />
         {/* stair door into the hall: white frame, the leaf standing open towards the stairs */}
         {[STAIR_DOOR.xMin, STAIR_DOOR.xMax].map((x) => (
-          <mesh key={x} position={[x, STAIR_DOOR.height / 2, hall.zMax]}>
+          <mesh key={x} position={[x, STAIR_DOOR.height / 2, hall.zMin]}>
             <boxGeometry args={[0.06, STAIR_DOOR.height, WALL_T + 0.04]} />
             <meshStandardMaterial color="#f4f4f2" roughness={0.5} />
           </mesh>
         ))}
-        <group position={[STAIR_DOOR.xMin + 0.03, 0, hall.zMax + WALL_T / 2]} rotation-y={-1.7}>
+        <group position={[STAIR_DOOR.xMin + 0.03, 0, hall.zMin - WALL_T / 2]} rotation-y={1.7}>
           <mesh position={[0.47, STAIR_DOOR.height / 2, 0]}>
             <boxGeometry args={[0.94, STAIR_DOOR.height - 0.04, 0.04]} />
             <meshStandardMaterial color="#f4f4f2" roughness={0.5} />

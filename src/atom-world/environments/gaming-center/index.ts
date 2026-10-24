@@ -29,7 +29,7 @@ import {
 
 /**
  * 🎮 The gaming center (گیم‌نت) in the basement: main hall with the counter and stations 1–4, 8–12,
- * the London room behind the arch (5–6), the train-mural room, and the stairs up to the street
+ * the London room behind the arch (5–6), the train-mural room (13), and the stairs up to the street
  * door under the orange sign. Approximate layout from the owner's photos — see ./layout.ts.
  */
 
@@ -42,17 +42,28 @@ export interface WallDef {
   height: number;
   /** Bottom of the wall (default 0). */
   base?: number;
-  gap?: { from: number; to: number; height: number };
+  /** Doorways, in order along the wall. */
+  gaps?: { from: number; to: number; height: number }[];
 }
 
 const H = GC_HEIGHT;
 const { hall, london, train, stairs } = ROOMS;
 
 export const WALLS: WallDef[] = [
-  { axis: "z", at: hall.zMin, from: hall.xMin, to: hall.xMax, height: H, gap: { from: TRAIN_DOOR.xMin, to: TRAIN_DOOR.xMax, height: TRAIN_DOOR.height } },
-  { axis: "z", at: hall.zMax, from: hall.xMin, to: hall.xMax, height: H, gap: { from: STAIR_DOOR.xMin, to: STAIR_DOOR.xMax, height: STAIR_DOOR.height } },
+  {
+    axis: "z",
+    at: hall.zMin,
+    from: hall.xMin,
+    to: hall.xMax,
+    height: H,
+    gaps: [
+      { from: TRAIN_DOOR.xMin, to: TRAIN_DOOR.xMax, height: TRAIN_DOOR.height },
+      { from: STAIR_DOOR.xMin, to: STAIR_DOOR.xMax, height: STAIR_DOOR.height },
+    ],
+  },
+  { axis: "z", at: hall.zMax, from: hall.xMin, to: hall.xMax, height: H },
   { axis: "x", at: hall.xMin, from: hall.zMin, to: hall.zMax, height: H },
-  { axis: "x", at: hall.xMax, from: hall.zMin, to: hall.zMax, height: H, gap: { from: ARCH.zMin, to: ARCH.zMax, height: ARCH.height } },
+  { axis: "x", at: hall.xMax, from: hall.zMin, to: hall.zMax, height: H, gaps: [{ from: ARCH.zMin, to: ARCH.zMax, height: ARCH.height }] },
   { axis: "z", at: london.zMin, from: london.xMin, to: london.xMax, height: H },
   { axis: "z", at: london.zMax, from: london.xMin, to: london.xMax, height: H },
   { axis: "x", at: london.xMax, from: london.zMin, to: london.zMax, height: H },
@@ -61,9 +72,9 @@ export const WALLS: WallDef[] = [
   { axis: "x", at: train.xMax, from: train.zMin, to: train.zMax, height: H },
   { axis: "x", at: stairs.xMin, from: stairs.zMin, to: stairs.zMax, height: STAIR_CEILING },
   { axis: "x", at: stairs.xMax, from: stairs.zMin, to: stairs.zMax, height: STAIR_CEILING },
-  { axis: "z", at: stairs.zMax, from: stairs.xMin, to: stairs.xMax, height: STAIR_CEILING },
+  { axis: "z", at: stairs.zMin, from: stairs.xMin, to: stairs.xMax, height: STAIR_CEILING },
   // the stair hall is taller than the basement: wall above the stair door
-  { axis: "z", at: hall.zMax, from: stairs.xMin, to: stairs.xMax, height: STAIR_CEILING, base: H },
+  { axis: "z", at: hall.zMin, from: stairs.xMin, to: stairs.xMax, height: STAIR_CEILING, base: H },
 ];
 
 /** Axis-aligned footprint of something built facing +z and turned by rotY (multiples of 90° only). */
@@ -88,8 +99,14 @@ export function wallPieces(w: WallDef): [number, number, number, number, number,
   const from = w.from - t;
   const to = w.to + t;
   const y0 = w.base ?? 0;
-  if (!w.gap) return [seg(from, to, y0, w.height)];
-  return [seg(from, w.gap.from, y0, w.height), seg(w.gap.to, to, y0, w.height), seg(w.gap.from, w.gap.to, w.gap.height, w.height)];
+  const out: [number, number, number, number, number, number][] = [];
+  let a = from;
+  for (const g of w.gaps ?? []) {
+    out.push(seg(a, g.from, y0, w.height), seg(g.from, g.to, g.height, w.height));
+    a = g.to;
+  }
+  out.push(seg(a, to, y0, w.height));
+  return out;
 }
 
 function seatBox(s: Seat, depth: number, height: number) {
@@ -104,7 +121,7 @@ export function buildGamingCenterColliders(): Box[] {
   out.push(lbox(stairs.xMin, STAIR_CEILING, stairs.zMin, stairs.xMax, STAIR_CEILING + 0.2, stairs.zMax, "slab"));
   // stairs: step k (1 = lowest) has its top at k·rise; the last one is the street-level landing
   for (let k = 1; k <= STAIR_STEPS.count; k++) {
-    out.push(lbox(stairs.xMin, 0, STAIR_STEPS.zStart + (k - 1) * STAIR_STEPS.run, stairs.xMax, k * STAIR_STEPS.rise, stairs.zMax, "stairs", false));
+    out.push(lbox(stairs.xMin, 0, stairs.zMin, stairs.xMax, k * STAIR_STEPS.rise, STAIR_STEPS.zStart - (k - 1) * STAIR_STEPS.run, "stairs", false));
   }
   // counter (the staff side behind it is closed), fridge, column
   out.push(lbox(COUNTER.xMin, 0, hall.zMin, COUNTER.xMax, COUNTER.height, COUNTER.zMax, "furniture", false));
@@ -135,7 +152,7 @@ export const GC_INTERACTABLES: Interactable[] = [
 export function gamingCenterAreaAt(x: number, _y: number, z: number): string {
   const lx = x - ox;
   const lz = z - oz;
-  if (lz > hall.zMax) return "gc-stairs";
+  if (lz < hall.zMin && lx > stairs.xMin - 0.2) return "gc-stairs";
   if (lx > hall.xMax) return "gc-london";
   if (lz < hall.zMin) return "gc-train";
   return "gc-hall";
@@ -159,15 +176,15 @@ function mapShapes(): MapShape[] {
     r(stairs.xMin, stairs.zMin, stairs.xMax, stairs.zMax, "#c9bfae"),
     r(hall.xMax - 0.1, ARCH.zMin, hall.xMax + 0.1, ARCH.zMax, "#e9e9e6"),
     r(TRAIN_DOOR.xMin, hall.zMin - 0.1, TRAIN_DOOR.xMax, hall.zMin + 0.1, "#e9e9e6"),
-    r(STAIR_DOOR.xMin, hall.zMax - 0.1, STAIR_DOOR.xMax, hall.zMax + 0.1, "#e9e9e6"),
-    r(stairs.xMin, stairs.zMax - 0.25, stairs.xMax, stairs.zMax + 0.1, "#39ff88"),
+    r(STAIR_DOOR.xMin, hall.zMin - 0.1, STAIR_DOOR.xMax, hall.zMin + 0.1, "#e9e9e6"),
+    r(stairs.xMin, stairs.zMin - 0.1, stairs.xMax, stairs.zMin + 0.25, "#39ff88"),
     r(COUNTER.xMin, COUNTER.zMin, COUNTER.xMax, COUNTER.zMax, "#8a5a32", { hot: "gc-counter" }),
     r(FRIDGE.xMin, FRIDGE.zMin, FRIDGE.xMax, FRIDGE.zMax, "#bdbdbd"),
     r(PILLAR.x - PILLAR.size / 2, PILLAR.z - PILLAR.size / 2, PILLAR.x + PILLAR.size / 2, PILLAR.z + PILLAR.size / 2, "#8b8f94"),
   ];
   for (let k = 0; k < STAIR_STEPS.count; k++) {
-    const z = STAIR_STEPS.zStart + k * STAIR_STEPS.run;
-    shapes.push(r(stairs.xMin, z, stairs.xMax, z + 0.04, "#9a907f"));
+    const z = STAIR_STEPS.zStart - k * STAIR_STEPS.run;
+    shapes.push(r(stairs.xMin, z - 0.04, stairs.xMax, z, "#9a907f"));
   }
   for (const s of [...SOFAS, ...ARMCHAIRS]) {
     const f = footprint(s.x, s.z, s.rotY, s.length, s.length < 1 ? 0.7 : SOFA_DEPTH);
@@ -181,8 +198,8 @@ function mapShapes(): MapShape[] {
   shapes.push(
     text(-0.7, COUNTER.zMax + 0.6, "پیشخوان", 0.45, "#5a3b2e"),
     text((london.xMin + london.xMax) / 2, london.zMax - 0.5, "اتاق لندن", 0.45),
-    text((train.xMin + train.xMax) / 2, train.zMin + 1.2, "اتاق قطار", 0.45),
-    text((stairs.xMin + stairs.xMax) / 2 - 1.7, stairs.zMax - 0.5, "به خیابان", 0.45, "#cfd3cf"),
+    text((train.xMin + train.xMax) / 2, train.zMax - 0.5, "اتاق قطار", 0.45),
+    text((stairs.xMax + 1.5), stairs.zMin + 0.6, "به خیابان", 0.45, "#cfd3cf"),
   );
   return shapes;
 }
@@ -190,7 +207,7 @@ function mapShapes(): MapShape[] {
 export const gamingCenter: EnvironmentDef = {
   id: "gaming-center",
   name: "گیم‌نت اتم",
-  bounds: { xMin: ox - 8, xMax: ox + 14, zMin: oz - 14, zMax: oz + 17 },
+  bounds: { xMin: ox - 8, xMax: ox + 14, zMin: oz - 18, zMax: oz + 9 },
   colliders: buildGamingCenterColliders,
   interactables: GC_INTERACTABLES,
   spawns: {
@@ -225,5 +242,5 @@ export const gamingCenter: EnvironmentDef = {
   preloadDistance: 5,
   menuTravel: { label: "🎮 گیم‌نت (زیرزمین)" },
   assets: ["envs/gaming-center/*"],
-  mapPlan: { viewBox: { x: ox - 6, y: oz - 13, w: 18.5, h: 29.6 }, shapes: mapShapes() },
+  mapPlan: { viewBox: { x: ox - 6, y: oz - 16.4, w: 18.5, h: 24.2 }, shapes: mapShapes() },
 };

@@ -73,13 +73,17 @@ await page.waitForTimeout(3000);
 await page.screenshot({ path: `${SHOTS}/gc-02-stairs-top.png` });
 
 // ── walk down the 14 steps and through the stair door
-await page.evaluate(() => Object.assign(window.__atomWorld.camera, { yaw: 0, pitch: 0.2, distance: 3.2, snap: true }));
+await page.evaluate(() => Object.assign(window.__atomWorld.camera, { yaw: Math.PI, pitch: 0.2, distance: 3.2, snap: true }));
 await page.keyboard.down("KeyW");
-const down = await page.waitForFunction(() => window.__atomWorld.player.z < 5.5 && window.__atomWorld.player.y < 0.05, null, { timeout: 120000 }).then(() => true, () => false);
+const down = await page.waitForFunction(() => window.__atomWorld.player.z > -5.5 && window.__atomWorld.player.y < 0.05, null, { timeout: 120000 }).then(() => true, () => false);
 await page.keyboard.up("KeyW");
 const bottom = await player();
 check(down, `walked down the stairs into the hall (y ${bottom.y.toFixed(2)}, z ${bottom.z.toFixed(2)})`);
 check(await hud("🎮 گیم‌نت"), "HUD shows «🎮 گیم‌نت»");
+// just inside the stair door, looking into the hall: the counter is on the right (owner)
+await place({ x: 83.2, z: -6.2, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.2, distance: 3.4 });
+await page.waitForTimeout(4000);
+await page.screenshot({ path: `${SHOTS}/gc-02b-enter-hall.png` });
 
 // ── views
 const views = [
@@ -131,7 +135,7 @@ await dialog.getByRole("button", { name: "بستن" }).click();
 await page.waitForTimeout(500);
 
 // ── back up: walk into the street door at the top of the stairs
-await place({ x: 82.25, z: 14.3, y: 2.52, heading: 0 }, { yaw: Math.PI, pitch: 0.2, distance: 2.5 });
+await place({ x: 83.2, z: -14.3, y: 2.52, heading: Math.PI }, { yaw: 0, pitch: 0.2, distance: 2.5 });
 await page.keyboard.down("KeyW");
 const out = await page.waitForFunction(() => window.__atomWorld.player.x < 20, null, { timeout: 30000 }).then(() => true, () => false);
 await page.keyboard.up("KeyW");

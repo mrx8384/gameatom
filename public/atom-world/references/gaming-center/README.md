@@ -28,8 +28,8 @@ controller-shaped sign (1–12 seen). Floor: large light tiles; ceiling: perfora
 
 1. Floor plan: none — the layout is estimated from these photos.
 2. Station positions: as seen in the photos.
-3. Consoles: station 1 is a PS5, stations 2–12 are PS4.
-4. The train-mural room is part of the gaming center.
+3. Consoles: station 1 is a PS5, twelve PS4 (stations 2–13).
+4. The train-mural room is part of the gaming center; its station is 13.
+5. Coming down the stairs into the hall, the counter is on the right.
 
-Still open (not guessed): the number of the train room's station (probably 7), a sign for station 1, where the
-stair door opens into the hall, tariffs (only from the site's admin panel).
+Still open (not guessed): where station 7 is (not in any photo), tariffs (only from the site's admin panel).

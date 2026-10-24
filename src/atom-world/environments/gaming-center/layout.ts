@@ -7,11 +7,11 @@
  * ≈ 2.9 m, 60 cm floor tiles, sofas ≈ 1.9 m). Correct the numbers here when better information
  * arrives — the scene, colliders, interactions and map are all generated from this file.
  *
- * What the owner confirmed: station 1 is a PS5, stations 2–12 are PS4; the train-mural room is
- * part of the gaming center; the entrance is the street door under the orange «اتم گیم کلاب» sign,
- * with stairs going down (photos 13–15).
- * Not seen in any photo (left out or marked): a number sign for stations 1 and 7, where the bottom
- * door of the stairs opens into the hall.
+ * What the owner confirmed: station 1 is a PS5, stations 2–13 are PS4 (twelve); the train-mural
+ * room is part of the gaming center and holds station 13; the entrance is the street door under the
+ * orange «اتم گیم کلاب» sign, with stairs going down (photos 13–15), and coming in from the stairs the
+ * counter is on your right — so the stair door is in the counter's wall, just east of it.
+ * Not seen in any photo (not drawn): number signs for stations 1 and 13.
  *
  * Local axes (metres): +x east, +z south, y up, y = 0 on the basement floor. Facing the counter you
  * look north (-z). World position = GC_ORIGIN + local.
@@ -28,17 +28,17 @@ export const ROOMS = {
   london: { xMin: 5, xMax: 11, zMin: -5, zMax: 1 },
   /** Through the door left of the counter: couple-and-train mural (photos 01, 02). */
   train: { xMin: -5, xMax: -0.6, zMin: -12.2, zMax: -7 },
-  /** From the street door down to the hall (photos 13, 14). */
-  stairs: { xMin: 1.5, xMax: 3.0, zMin: 7, zMax: 15.6 },
+  /** From the street door down to the hall (photos 13, 14); comes in through the north wall. */
+  stairs: { xMin: 2.45, xMax: 3.95, zMin: -15.6, zMax: -7 },
 } as const;
 
 /** Openings in the walls (local). */
 export const TRAIN_DOOR = { xMin: -4.3, xMax: -3.3, height: 2.1 } as const; // wall z = -7
 export const ARCH = { zMin: -2.15, zMax: -1.05, height: 2.25 } as const; // wall x = 5
-export const STAIR_DOOR = { xMin: 1.75, xMax: 2.75, height: 2.1 } as const; // wall z = 7
+export const STAIR_DOOR = { xMin: 2.7, xMax: 3.7, height: 2.1 } as const; // wall z = -7, right of the counter seen from the door
 
-/** Stairs from the street: 14 marble steps rising towards the street door (+z). */
-export const STAIR_STEPS = { count: 14, zStart: 8.4, run: 0.28, rise: 0.18 } as const;
+/** Stairs from the street: 14 marble steps rising away from the hall (towards -z); zStart = front edge of the lowest. */
+export const STAIR_STEPS = { count: 14, zStart: -8.4, run: 0.28, rise: 0.18 } as const;
 export const STAIR_TOP_Y = STAIR_STEPS.count * STAIR_STEPS.rise;
 export const STAIR_CEILING = 5.3;
 
@@ -90,7 +90,7 @@ const W = Math.PI / 2; // faces +x (TV on the west wall)
  * Stations with their wall signs as seen: 2 on the wood wall by the chalkboard, 3–4 on the castle
  * mural, 5–6 on the London mural, 8–10 on the portrait wall, 11–12 on the Paris mural.
  * Station 1 (PS5): no sign in the photos; the TV in front of the counter (photos 03, 09).
- * The train room's TV has no sign in the photos (probably station 7 — to be confirmed).
+ * Station 13: the train room's TV (owner), no sign in the photos. No station 7 is seen anywhere.
  */
 export const STATIONS: Station[] = [
   { number: 1, console: "ps5", room: "hall", x: 0.3, z: -3.9, rotY: 0 },
@@ -99,7 +99,7 @@ export const STATIONS: Station[] = [
   { number: 4, console: "ps4", room: "hall", x: 4.55, z: 3.4, rotY: E, sign: { x: 4.88, y: 1.7, z: 3.9, rotY: E } },
   { number: 5, console: "ps4", room: "london", x: 10.45, z: -0.9, rotY: E },
   { number: 6, console: "ps4", room: "london", x: 10.45, z: -3.2, rotY: E },
-  { number: null, console: "ps4", room: "train", x: -2.9, z: -11.75, rotY: 0 },
+  { number: 13, console: "ps4", room: "train", x: -2.9, z: -11.75, rotY: 0 },
   { number: 8, console: "ps4", room: "hall", x: -4.45, z: -4.0, rotY: W },
   { number: 9, console: "ps4", room: "hall", x: -4.45, z: -2.3, rotY: W },
   { number: 10, console: "ps4", room: "hall", x: -4.45, z: -0.7, rotY: W },
@@ -137,9 +137,9 @@ export const ARMCHAIRS: Seat[] = [
 ];
 
 /** Where you arrive: top of the stairs (from the street) and inside the stair door. */
-export const SPAWN_TOP = { x: 2.25, z: 13.4, heading: Math.PI } as const;
-export const SPAWN_HALL = { x: 2.25, z: 5.6, heading: Math.PI } as const;
+export const SPAWN_TOP = { x: 3.2, z: -13.4, heading: 0 } as const;
+export const SPAWN_HALL = { x: 3.2, z: -5.6, heading: 0 } as const;
 /** Street door at the top of the stairs (walk into it to go back out). */
-export const STREET_EXIT = { x: 2.25, z: 15.35, radius: 0.55 } as const;
+export const STREET_EXIT = { x: 3.2, z: -15.35, radius: 0.55 } as const;
 
 export const toWorld = (x: number, z: number): [number, number] => [GC_ORIGIN.x + x, GC_ORIGIN.z + z];

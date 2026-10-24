@@ -94,5 +94,5 @@ model: { url: "/atom-world/models/atom-boy.glb", height: 1.55, clips: { idle: "I
 6. The **number of air-hockey tables** (3 are visible across the photos) and their exact spots.
 7. Original **artwork files**: murals, ATOM branding strip, air-hockey graphics.
 8. **Tariffs / descriptions** of each game as registered on the site (none are shown until then).
-9. **Gaming center**: the number of the train room's station (probably 7), and where the stair door opens into
-   the hall. A few measurements (hall length/width) would make it exact.
+9. **Gaming center**: where station 7 is (not in any photo). A few measurements (hall length/width) would make
+   it exact.

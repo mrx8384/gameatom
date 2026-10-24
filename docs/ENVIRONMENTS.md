@@ -42,7 +42,8 @@ animation, scores, settings and open session stay the same. Tests: `tests/unit/e
 ## The gaming center (`environments/gaming-center/`)
 
 Built from the owner's 15 photos (`public/atom-world/references/gaming-center/README.md`) and answers:
-station 1 is a PS5, stations 2–12 are PS4, the train-mural room belongs to the gaming center. There is no floor
+station 1 is a PS5, stations 2–13 are PS4 (13 is in the train-mural room, which belongs to the gaming center),
+coming down the stairs the counter is on your right. There is no floor
 plan, so **the layout is approximate** — the order of walls, murals, doors and station signs follows the
 photos; sizes are estimated.
 
@@ -55,11 +56,11 @@ photos; sizes are estimated.
 - Wall art: `scripts/make-gaming-center-textures.sh` rectifies the murals from the photos into
   `public/atom-world/envs/gaming-center/` (and resized info-panel photos into `photos/`).
 - The real path: `gc-street-door` on the amusement sidewalk (the open door under the orange sign, `STAIR_DOOR` in
-  `data/exterior.ts`) → 14 steps down → the hall; walking back into the street door returns to the sidewalk.
+  `data/exterior.ts`) → 14 steps down → the stair door in the counter's wall (counter on the right) → the hall; walking back into the street door returns to the sidewalk.
 - Machines `gc-ps5`, `gc-ps4`, `gc-counter` (tariffs only from the admin panel), `gc-tournament-board` (the
   «برگزاری تورنومنت» chalkboard opens the events panel).
-- Not seen in the photos, so not drawn: number signs for station 1 and for the train room's TV (probably 7),
-  and where exactly the stair door opens into the hall.
+- Not seen in the photos, so not drawn: number signs for stations 1 and 13, and **station 7** (13 systems in all,
+  but no 7 in any photo — not placed until its spot is known).
 - Tests: `tests/unit/environments.test.ts`, `tests/e2e/gaming-center.mjs` (the whole walk, on demand loading).
 
 ## Adding another environment — checklist

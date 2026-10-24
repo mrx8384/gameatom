@@ -52,19 +52,20 @@ describe("environment registry", () => {
     expect(preloadDistanceTo(gc, STREET_SPAWN.x, STREET_SPAWN.z)).toBeGreaterThan(gc.preloadDistance!);
   });
 
-  it("gaming center: 12 stations (1 = PS5, the rest PS4), counter and chalkboard, all with machine info", () => {
+  it("gaming center: the 12 stations seen in the photos (1 = PS5; 2–6, 8–13 PS4; 7 not placed), counter and chalkboard, all with machine info", () => {
     const gc = envById("gaming-center")!;
     const stations = gc.interactables.filter((i) => i.id.startsWith("gc-station"));
     expect(stations).toHaveLength(12);
     expect(stations.filter((i) => i.machineId === "gc-ps5").map((i) => i.id)).toEqual(["gc-station-1"]);
     expect(stations.filter((i) => i.machineId === "gc-ps4")).toHaveLength(11);
-    for (const n of [2, 3, 4, 5, 6, 8, 9, 10, 11, 12]) expect(stations.some((i) => i.id === `gc-station-${n}`)).toBe(true);
+    expect(stations.some((i) => i.id === "gc-station-7")).toBe(false); // not in any photo: not guessed
+    for (const n of [2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13]) expect(stations.some((i) => i.id === `gc-station-${n}`)).toBe(true);
     for (const i of gc.interactables) expect(getMachine(i.machineId)?.price ?? null).toBeNull(); // no invented tariffs
     expect(getMachine("gc-tournament-board")?.opens).toBe("events");
     expect(areaAt(80, 0, 0)).toBe("gc-hall");
     expect(areaAt(88, 0, -2)).toBe("gc-london");
     expect(areaAt(77, 0, -9)).toBe("gc-train");
-    expect(areaAt(82, 1, 10)).toBe("gc-stairs");
+    expect(areaAt(83.2, 1, -10)).toBe("gc-stairs");
     expect(gc.mapPlan?.shapes.length).toBeGreaterThan(10);
   });
 
@@ -157,5 +158,17 @@ describe("adding an environment needs no change in the core", () => {
     expect(errors).toContain("outside its bounds");
     expect(errors).toContain('unknown environment "missing"');
     expect(errors).toContain("has no label");
+  });
+});
+
+describe("gaming center layout (owner's answers)", () => {
+  it("coming in from the stairs, the counter is on the right", async () => {
+    const { COUNTER, SPAWN_HALL } = await import("../../src/atom-world/environments/gaming-center/layout");
+    const s = SPAWN_HALL;
+    // facing (sin h, cos h); with y up, the right-hand side is (−f.z, f.x)
+    const f = { x: Math.sin(s.heading), z: Math.cos(s.heading) };
+    const right = { x: -f.z, z: f.x };
+    const c = { x: (COUNTER.xMin + COUNTER.xMax) / 2 - s.x, z: (COUNTER.zMin + COUNTER.zMax) / 2 - s.z };
+    expect(c.x * right.x + c.z * right.z).toBeGreaterThan(1);
   });
 });
