@@ -54,8 +54,9 @@ export function safeArtSrc(v: unknown, opts: { allowDataUrls?: boolean } = {}): 
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
-const round = (v: number, step = 0.01) => Math.round(v / step) * step;
-const angle = (v: number) => round(Math.atan2(Math.sin(v), Math.cos(v)), 0.001);
+// centimetres / thousandths of a radian, without float noise (75.55, not 75.55000000000001)
+const round = (v: number) => Math.round(v * 100) / 100;
+const angle = (v: number) => Math.round(Math.atan2(Math.sin(v), Math.cos(v)) * 1000) / 1000;
 const cleanText = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
 function insideEnv(envId: string, x: number, z: number) {

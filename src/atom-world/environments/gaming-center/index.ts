@@ -182,7 +182,7 @@ export const gamingCenter: EnvironmentDef = {
   bounds: { xMin: ox - 8, xMax: ox + 14, zMin: oz - 18, zMax: oz + 9 },
   colliders: buildGamingCenterColliders,
   interactables: GC_INTERACTABLES,
-  levels: [{ id: "main", y: 0, label: "گیم‌نت" }],
+  levels: [{ id: "main", y: 0, label: "گیم‌نت", view: { xMin: ox - 5.5, xMax: ox + 11.5, zMin: oz - 16, zMax: oz + 7.5 } }],
   items: GC_ITEMS,
   spawns: {
     // inside the stair door (menu / list travel)

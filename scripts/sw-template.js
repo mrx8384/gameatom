@@ -34,8 +34,12 @@ function isWorldPage(url) {
   return url.pathname === PAGE || url.pathname === `${PAGE}/`;
 }
 
+// files only (with an extension): pages under /atom-world (e.g. the /atom-world/admin editor) are never cached
 function isStatic(url) {
-  return url.pathname.startsWith("/_next/static/") || (url.pathname.startsWith("/atom-world/") && !url.pathname.endsWith("/sw.js"));
+  if (url.pathname.startsWith("/_next/static/")) return true;
+  // images uploaded in the world editor: named by content hash, never change
+  if (/^\/api\/atom-world\/media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(url.pathname)) return true;
+  return /^\/atom-world\/.+\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith("/sw.js");
 }
 
 async function networkFirst(request) {
@@ -72,7 +76,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate" && isWorldPage(url)) event.respondWith(networkFirst(req));
-  else if (isStatic(url) && !url.search.includes("_rsc")) event.respondWith(cacheFirst(req));
+  else if (req.mode !== "navigate" && isStatic(url) && !url.search.includes("_rsc")) event.respondWith(cacheFirst(req));
 });
 
 self.addEventListener("message", (event) => {

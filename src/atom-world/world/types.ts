@@ -26,7 +26,7 @@ export interface EnvironmentDef {
   /** Fixed machines and services the player can walk up to (movable ones are `items`). */
   interactables: Interactable[];
   /** Floor levels (id, floor height, Persian name); items stand on one of them. */
-  levels: { id: string; y: number; label: string }[];
+  levels: { id: string; y: number; label: string; /** Area shown first in the admin plan editor (default: bounds). */ view?: { xMin: number; xMax: number; zMin: number; zMax: number } }[];
   /** Built-in movable furniture and machines (the admin editor can move, turn, hide and add). */
   items: WorldItem[];
   /** Named entry points; `default` is required. */

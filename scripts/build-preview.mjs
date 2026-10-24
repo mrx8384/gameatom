@@ -48,6 +48,9 @@ const result = await build({
     "process.env.NEXT_PUBLIC_ATOM_ONLINE": '"0"',
     "process.env.NEXT_PUBLIC_ATOM_BOOKING_URL": '""',
     "process.env.NEXT_PUBLIC_ATOM_EVENTS_URL": '""',
+    // world editor without a server: changes are kept on the device (#admin)
+    "process.env.NEXT_PUBLIC_ATOM_WORLD_URL": '""',
+    "process.env.NEXT_PUBLIC_ATOM_WORLD_ADMIN": '"local"',
     // three's DRACOLoader builds default paths from import.meta.url (unused: we set our own path)
     "import.meta.url": "document.baseURI",
   },

@@ -57,3 +57,6 @@ next-env.d.ts
 
 # stand-alone preview build
 /dist/
+
+# world editor data (config, versions, uploads) — lives on the server, not in git
+/.data/

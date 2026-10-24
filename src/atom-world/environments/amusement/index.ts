@@ -29,8 +29,8 @@ export const amusement: EnvironmentDef = {
   baseFloor: baseFloorAt,
   interactables: [...INTERACTABLES, ...UPPER_INTERACTABLES],
   levels: [
-    { id: "ground", y: 0, label: "طبقهٔ همکف" },
-    { id: "upper", y: UPPER_Y, label: "طبقهٔ دوم" },
+    { id: "ground", y: 0, label: "طبقهٔ همکف", view: { xMin: -5.2, xMax: 5.2, zMin: -13.6, zMax: 15.5 } },
+    { id: "upper", y: UPPER_Y, label: "طبقهٔ دوم", view: { xMin: -5.2, xMax: 5.2, zMin: -13.6, zMax: -3.2 } },
   ],
   items: AMUSEMENT_ITEMS,
   spawns: {
