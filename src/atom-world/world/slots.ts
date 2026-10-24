@@ -29,7 +29,6 @@ export const ART_SLOTS: ArtSlot[] = [
   { id: "upper-cards", label: "نقاشی کارت‌ها", place: "طبقهٔ دوم", default: `${T}/mural-upper-cards.webp`, aspect: 1.44 },
   { id: "zone-excavator", label: "نقاشی بیل مکانیکی", place: "ماشین‌آلات راه‌سازی", default: `${T}/mural-excavator.webp`, aspect: 1.6 },
   { id: "gc-castle", label: "نقاشی قصر و کالسکه (سیستم ۳ و ۴)", place: "گیم‌نت", default: `${GC}/mural-castle.webp`, aspect: 2.29 },
-  { id: "gc-london", label: "نقاشی لندن (اتاق لندن)", place: "گیم‌نت", default: `${GC}/mural-london.webp`, aspect: 1.83 },
   { id: "gc-paris", label: "نقاشی برج ایفل (سیستم ۱۱ و ۱۲)", place: "گیم‌نت", default: `${GC}/mural-paris.webp`, aspect: 2.0 },
   { id: "gc-portraits", label: "دیوار عکس‌ها و تابلوی cafe", place: "گیم‌نت", default: `${GC}/wall-portraits.webp`, aspect: 2.67 },
   { id: "gc-train", label: "نقاشی قطار (اتاق قطار)", place: "گیم‌نت", default: `${GC}/mural-train.webp`, aspect: 2.29 },

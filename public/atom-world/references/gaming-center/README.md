@@ -32,4 +32,7 @@ controller-shaped sign (1–12 seen). Floor: large light tiles; ceiling: perfora
 4. The train-mural room is part of the gaming center; its station is 13.
 5. Coming down the stairs into the hall, the counter is on the right.
 
+6. There is no room behind the arch (the «London room» was removed): stations 5 and 6 stand in the main hall,
+   opposite the counter; the London mural is not used.
+
 Still open (not guessed): where station 7 is (not in any photo), tariffs (only from the site's admin panel).

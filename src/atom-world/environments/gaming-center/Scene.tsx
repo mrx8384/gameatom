@@ -15,7 +15,6 @@ import {
   FRIDGE,
   GC_HEIGHT,
   GC_ORIGIN,
-  LONDON_MURAL,
   PILLAR,
   ROOMS,
   SHELVES,
@@ -31,12 +30,11 @@ import {
   WEST_WALL,
 } from "./layout";
 import { ItemsLayer } from "../../world/ItemsLayer";
-import { archTopTexture, chalkboardTexture, coffeeLogoTexture, fridgeTexture, stationSignTexture, welcomeTexture, whitePanelTexture } from "./textures";
+import { archInsetTexture, chalkboardTexture, coffeeLogoTexture, fridgeTexture, stationSignTexture, welcomeTexture, whitePanelTexture } from "./textures";
 
 const ART = "/atom-world/envs/gaming-center";
 const URLS = [
   "mural-castle",
-  "mural-london",
   "mural-paris",
   "wall-portraits",
   "mural-train",
@@ -48,7 +46,7 @@ const URLS = [
 ].map((n) => `${ART}/${n}.webp`);
 
 const H = GC_HEIGHT;
-const { hall, london, train, stairs } = ROOMS;
+const { hall, train, stairs } = ROOMS;
 const OFF = WALL_T / 2 + 0.005;
 const DOOR_MID = (STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2;
 
@@ -114,7 +112,7 @@ function Panel({
  * the interaction markers stay separate.
  */
 export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
-  const [castle, londonArt, paris, portraits, trainArt, shelves, controllers, stone, paintingParis, deer] = usePhotoTextures(URLS);
+  const [castle, paris, portraits, trainArt, shelves, controllers, stone, paintingParis, deer] = usePhotoTextures(URLS);
   const cast = preset.shadows;
   const floorHall = useRepeatedTexture(() => floorTilesTexture(512), (hall.xMax - hall.xMin) / 1.2, (hall.zMax - hall.zMin) / 1.2);
   const floorSide = useRepeatedTexture(() => floorTilesTexture(512), 5, 5);
@@ -134,7 +132,7 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
   const chalk = useOwnedTexture(chalkboardTexture);
   const coffee = useOwnedTexture(coffeeLogoTexture);
   const welcome = useOwnedTexture(welcomeTexture);
-  const archTop = useOwnedTexture(archTopTexture);
+  const archInset = useOwnedTexture(archInsetTexture);
   const drinks = useOwnedTexture(fridgeTexture);
   const [signTex] = useState(() => new Map(STATIONS.filter((s) => s.sign && s.number !== null).map((s) => [s.number!, stationSignTexture(s.number!)])));
   useEffect(() => () => signTex.forEach((t) => t.dispose()), [signTex]);
@@ -148,7 +146,7 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           <planeGeometry args={[hall.xMax - hall.xMin, hall.zMax - hall.zMin]} />
           <meshStandardMaterial map={floorHall} roughness={0.25} />
         </mesh>
-        {[london, train].map((r) => (
+        {[train].map((r) => (
           <group key={r.xMin}>
             <mesh rotation-x={-Math.PI / 2} position={[(r.xMin + r.xMax) / 2, 0, (r.zMin + r.zMax) / 2]} receiveShadow>
               <planeGeometry args={[r.xMax - r.xMin, r.zMax - r.zMin]} />
@@ -172,7 +170,6 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           [2.5, 1],
           [-2.5, 5],
           [2.5, 5],
-          [8, -2],
           [-2.8, -9.6],
         ].map(([x, z]) => (
           <mesh key={`${x}${z}`} rotation-x={Math.PI / 2} position={[x, H - 0.005, z]}>
@@ -203,9 +200,7 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.wood.zMin} b={EAST_WALL.wood.zMax} y0={0} y1={H} map={woodEast} color="#c9935c" />
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.controllers.zMin} b={EAST_WALL.controllers.zMax} y0={EAST_WALL.controllers.yMin} y1={EAST_WALL.controllers.yMax} map={controllers} lift={0.01} />
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.chalkboard.zMin} b={EAST_WALL.chalkboard.zMax} y0={EAST_WALL.chalkboard.yMin} y1={EAST_WALL.chalkboard.yMax} map={chalk} lift={0.02} />
-        <Panel face="-x" at={hall.xMax} a={EAST_WALL.black.zMin} b={ARCH.zMin} y0={0} y1={H} color="#141414" />
-        <Panel face="-x" at={hall.xMax} a={ARCH.zMax} b={EAST_WALL.black.zMax} y0={0} y1={H} color="#141414" />
-        <Panel face="-x" at={hall.xMax} a={ARCH.zMin} b={ARCH.zMax} y0={ARCH.height} y1={H} color="#141414" />
+        <Panel face="-x" at={hall.xMax} a={EAST_WALL.black.zMin} b={EAST_WALL.black.zMax} y0={0} y1={H} color="#141414" />
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.castle.zMin} b={EAST_WALL.castle.zMax} y0={0} y1={0.63} color="#7d6e55" />
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.castle.zMin} b={EAST_WALL.castle.zMax} y0={0.63} y1={H} map={castle} />
         <Panel face="-x" at={hall.xMax} a={EAST_WALL.dark.zMin} b={EAST_WALL.dark.zMax} y0={0} y1={H} color="#1d2026" />
@@ -229,24 +224,11 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           <meshStandardMaterial color="#f4f4f2" roughness={0.4} />
         </mesh>
 
-        {/* London room: mural on the far wall, framed Paris painting by the arch, projector screen case */}
-        <Panel face="-x" at={london.xMax} a={LONDON_MURAL.zMin} b={LONDON_MURAL.zMax} y0={0.25} y1={H} map={londonArt} />
-        <Panel face="+x" at={london.xMin} a={-4.3} b={-3.3} y0={1.7} y1={2.35} map={paintingParis} />
-        <mesh position={[(london.xMin + london.xMax) / 2 + 0.5, H - 0.12, london.zMax - 0.25]}>
-          <boxGeometry args={[3.6, 0.1, 0.1]} />
-          <meshStandardMaterial color="#f1f1ee" roughness={0.5} />
-        </mesh>
-        <mesh position={[london.xMax - 0.25, 0.35, 0.95 - 0.1]}>
-          <boxGeometry args={[0.1, 0.6, 1.0]} />
-          <meshStandardMaterial color="#f5f5f3" roughness={0.4} />
-        </mesh>
-
         {/* train room: couple-and-train mural on its north wall */}
         <Panel face="+z" at={train.zMin} a={TRAIN_MURAL.xMin} b={TRAIN_MURAL.xMax} y0={0.8} y1={2.48} map={trainArt} />
 
-        {/* ── arch top (half-round opening), both sides */}
-        <Panel face="-x" at={hall.xMax} a={ARCH.zMin} b={ARCH.zMax} y0={ARCH.height - 0.55} y1={ARCH.height} map={archTop} basic transparent lift={0.002} />
-        <Panel face="+x" at={hall.xMax} a={ARCH.zMin} b={ARCH.zMax} y0={ARCH.height - 0.55} y1={ARCH.height} map={archTop} basic transparent lift={0.002} />
+        {/* ── the arch on the black panel: a closed decoration (no room behind it) */}
+        <Panel face="-x" at={hall.xMax} a={ARCH.zMin} b={ARCH.zMax} y0={0} y1={ARCH.height} map={archInset} basic transparent lift={0.004} />
 
         {/* ── train-room door: black frame */}
         {[TRAIN_DOOR.xMin, TRAIN_DOOR.xMax].map((x) => (
@@ -329,7 +311,10 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
         </mesh>
 
         {/* ── stations, sofas, armchairs (movable items; their places can be changed in the admin editor) */}
-        <ItemsLayer envId="gaming-center" level="main" castShadow={cast} />
+        {/* items are in world coordinates: undo this scene's origin offset */}
+        <group position={[-GC_ORIGIN.x, 0, -GC_ORIGIN.z]}>
+          <ItemsLayer envId="gaming-center" level="main" castShadow={cast} />
+        </group>
 
         {/* ── station number signs that are not already in the mural photos */}
         {STATIONS.filter((s) => s.sign && s.number !== null).map((s) => (

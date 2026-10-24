@@ -155,7 +155,8 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - 🎮 Gaming center (گیم‌نت) built from the owner's 15 photos once they arrived: `environments/gaming-center/`.
   Reached by its real path — the street door under the orange sign, 14 steps down (walk in, walk out). Main hall
   with the counter (purple shelves, prize wheel, fridge, controllers wall), the tournament chalkboard (opens the
-  events panel), castle / Paris / portrait-café murals, the London room behind the arch and the train-mural room;
+  events panel), castle / Paris / portrait-café murals, the closed arch and the train-mural room (the owner removed the
+  London room: stations 5–6 stand opposite the counter);
   stations 1 (PS5) and 2–6, 8–13 (PS4) with their wall signs; the stairs come in beside the counter (owner).
   Station 7 is not in any photo and not placed yet. Wall art is rectified from the photos.
   **Approximate layout**: the owner has no floor plan; sizes are estimated from the photos (`layout.ts`).

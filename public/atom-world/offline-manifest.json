@@ -1,5 +1,5 @@
 {
- "version": "0315d6b1fc45",
+ "version": "0f7c9d02672c",
  "assets": [
   {
    "url": "/atom-world/envs/gaming-center/controllers-wall.webp",
@@ -12,10 +12,6 @@
   {
    "url": "/atom-world/envs/gaming-center/mural-castle.webp",
    "bytes": 65468
-  },
-  {
-   "url": "/atom-world/envs/gaming-center/mural-london.webp",
-   "bytes": 48082
   },
   {
    "url": "/atom-world/envs/gaming-center/mural-paris.webp",
@@ -40,10 +36,6 @@
   {
    "url": "/atom-world/envs/gaming-center/photos/05-arch-chalkboard-stations-2-3.webp",
    "bytes": 52878
-  },
-  {
-   "url": "/atom-world/envs/gaming-center/photos/06-london-mural-room-stations-5-6.webp",
-   "bytes": 28368
   },
   {
    "url": "/atom-world/envs/gaming-center/photos/10-long-view-paris-cafe-london.webp",

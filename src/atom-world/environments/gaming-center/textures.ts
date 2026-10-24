@@ -148,14 +148,25 @@ export function whitePanelTexture() {
   return toTexture(c, true);
 }
 
-/** Black wall with a transparent half-round opening: the top of the arch (photo 05). */
-export function archTopTexture() {
-  const { c, ctx } = canvas(256, 128);
-  ctx.fillStyle = "#141414";
-  ctx.fillRect(0, 0, 256, 128);
-  ctx.globalCompositeOperation = "destination-out";
+/** Closed arch on the black panel (photo 05): a dark grey arch with a light rim, transparent around it. */
+export function archInsetTexture() {
+  const { c, ctx } = canvas(220, 450);
+  const r = 110;
   ctx.beginPath();
-  ctx.ellipse(128, 128, 128, 128, 0, Math.PI, 0);
+  ctx.moveTo(0, 450);
+  ctx.lineTo(0, r);
+  ctx.arc(r, r, r, Math.PI, 0);
+  ctx.lineTo(220, 450);
+  ctx.closePath();
+  ctx.fillStyle = "#d9d8d3";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(12, 450);
+  ctx.lineTo(12, r);
+  ctx.arc(r, r, r - 12, Math.PI, 0);
+  ctx.lineTo(208, 450);
+  ctx.closePath();
+  ctx.fillStyle = "#2b2f34";
   ctx.fill();
   return toTexture(c);
 }

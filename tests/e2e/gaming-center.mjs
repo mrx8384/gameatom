@@ -80,6 +80,15 @@ await page.keyboard.up("KeyW");
 const bottom = await player();
 check(down, `walked down the stairs into the hall (y ${bottom.y.toFixed(2)}, z ${bottom.z.toFixed(2)})`);
 check(await hud("🎮 گیم‌نت"), "HUD shows «🎮 گیم‌نت»");
+// the 3D models of the stations stand where their interaction points are (not only the data)
+const modelAt = await page.evaluate(() => {
+  const o = window.__atomWorldScene.getObjectByName("item:gc-station-5");
+  if (!o) return null;
+  o.updateWorldMatrix(true, false);
+  const p = o.getWorldPosition(o.position.clone());
+  return [p.x, p.z];
+});
+check(modelAt && Math.abs(modelAt[0] - 82.6) < 0.01 && Math.abs(modelAt[1] - 6.55) < 0.01, `station 5's model stands at its place (${modelAt?.map((v) => v.toFixed(2)).join(", ")})`);
 // just inside the stair door, looking into the hall: the counter is on the right (owner)
 await place({ x: 83.2, z: -6.2, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.2, distance: 3.4 });
 await page.waitForTimeout(4000);
@@ -90,7 +99,7 @@ const views = [
   ["gc-03-hall-counter", { x: 81.5, z: -0.5, y: 0, heading: Math.PI }, { yaw: 0.25, pitch: 0.18, distance: 4.5 }],
   ["gc-04-west-murals", { x: 78.5, z: 2.0, y: 0, heading: -Math.PI / 2 }, { yaw: -Math.PI / 2 + Math.PI, pitch: 0.12, distance: 4.0 }],
   ["gc-05-east-castle-arch", { x: 82.0, z: 1.5, y: 0, heading: Math.PI / 2 }, { yaw: Math.PI / 2 + Math.PI + 0.35, pitch: 0.12, distance: 3.6 }],
-  ["gc-06-london", { x: 87.2, z: -1.6, y: 0, heading: Math.PI / 2 }, { yaw: Math.PI / 2 + Math.PI, pitch: 0.15, distance: 3.0 }],
+  ["gc-06-stations-5-6", { x: 81.4, z: 3.6, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.15, distance: 3.2 }],
   ["gc-07-train", { x: 77.5, z: -8.4, y: 0, heading: Math.PI }, { yaw: 0, pitch: 0.2, distance: 3.2 }],
 ];
 for (const [name, p, cam] of views) {
@@ -109,8 +118,8 @@ check(true, "station 1 info panel opens");
 await page.screenshot({ path: `${SHOTS}/gc-08-ps5-panel.png` });
 check(await hud("تعرفهٔ این بازی هنوز در سایت ثبت نشده است"), "no invented price: tariff not registered yet");
 await page.getByRole("button", { name: "بازگشت به بازی" }).click();
-await place({ x: 89.45, z: -0.9, y: 0, heading: Math.PI / 2 }, { yaw: -Math.PI / 2, pitch: 0.25, distance: 3 });
-check(await hud("سیستم پلی‌استیشن ۴"), "prompt for station 5 (PS4) in the London room");
+await place({ x: 82.6, z: 5.55, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.25, distance: 3 });
+check(await hud("سیستم پلی‌استیشن ۴"), "prompt for station 5 (PS4) opposite the counter");
 
 // ── chalkboard «برگزاری تورنومنت» opens the events panel
 await place({ x: 84.1, z: -4.85, y: 0, heading: Math.PI / 2 }, { yaw: -Math.PI / 2, pitch: 0.2, distance: 3 });

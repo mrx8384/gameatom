@@ -54,7 +54,7 @@ photos; sizes are estimated.
   scene, colliders, interactions and map follow.
 - `index.ts` — the `EnvironmentDef`: walls, colliders, interactables (`gc-station-N`, `gc-counter`,
   `gc-chalkboard`), spawns `default` (inside the stair door) and `from-street` (top of the stairs), the
-  `gc-street-exit` doorway, areas `gc-hall` / `gc-london` / `gc-train` / `gc-stairs`, map plan.
+  `gc-street-exit` doorway, areas `gc-hall` / `gc-train` / `gc-stairs`, map plan.
 - `Scene.tsx`, `props.tsx`, `textures.ts` — the 3D scene (batched), furniture, drawn small items.
 - Wall art: `scripts/make-gaming-center-textures.sh` rectifies the murals from the photos into
   `public/atom-world/envs/gaming-center/` (and resized info-panel photos into `photos/`).

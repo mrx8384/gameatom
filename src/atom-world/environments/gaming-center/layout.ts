@@ -24,8 +24,6 @@ export const WALL_T = 0.2;
 /** Rooms (local). */
 export const ROOMS = {
   hall: { xMin: -5, xMax: 5, zMin: -7, zMax: 7 },
-  /** Behind the arch: London mural, stations 5–6 (photos 05, 06). */
-  london: { xMin: 5, xMax: 11, zMin: -5, zMax: 1 },
   /** Through the door left of the counter: couple-and-train mural (photos 01, 02). */
   train: { xMin: -5, xMax: -0.6, zMin: -12.2, zMax: -7 },
   /** From the street door down to the hall (photos 13, 14); comes in through the north wall. */
@@ -34,6 +32,7 @@ export const ROOMS = {
 
 /** Openings in the walls (local). */
 export const TRAIN_DOOR = { xMin: -4.3, xMax: -3.3, height: 2.1 } as const; // wall z = -7
+/** Arch on the black panel (photo 05): a closed decoration — there is no room behind it (owner). */
 export const ARCH = { zMin: -2.15, zMax: -1.05, height: 2.25 } as const; // wall x = 5
 export const STAIR_DOOR = { xMin: 2.7, xMax: 3.7, height: 2.1 } as const; // wall z = -7, right of the counter seen from the door
 
@@ -65,7 +64,6 @@ export const EAST_WALL = {
   castle: { zMin: -0.6, zMax: 4.6 },
   dark: { zMin: 4.6, zMax: 7 },
 } as const;
-export const LONDON_MURAL = { zMin: -4.7, zMax: 0.7 } as const; // on the London room's east wall
 export const TRAIN_MURAL = { xMin: -4.85, xMax: -1.0 } as const; // on the train room's north wall
 
 export type Console = "ps5" | "ps4";
@@ -74,7 +72,7 @@ export interface Station {
   /** Number on the wall sign; null when no sign is seen in the photos. */
   number: number | null;
   console: Console;
-  room: "hall" | "london" | "train";
+  room: "hall" | "train";
   /** TV (centre of its cabinet) and the direction its screen faces (rotation about y). */
   x: number;
   z: number;
@@ -88,7 +86,7 @@ const W = Math.PI / 2; // faces +x (TV on the west wall)
 
 /**
  * Stations with their wall signs as seen: 2 on the wood wall by the chalkboard, 3–4 on the castle
- * mural, 5–6 on the London mural, 8–10 on the portrait wall, 11–12 on the Paris mural.
+ * mural, 8–10 on the portrait wall, 11–12 on the Paris mural; 5–6 stand opposite the counter.
  * Station 1 (PS5): no sign in the photos; the TV in front of the counter (photos 03, 09).
  * Station 13: the train room's TV (owner), no sign in the photos. No station 7 is seen anywhere.
  */
@@ -97,8 +95,9 @@ export const STATIONS: Station[] = [
   { number: 2, console: "ps4", room: "hall", x: 4.55, z: -3.0, rotY: E, sign: { x: 4.88, y: 1.5, z: -2.35, rotY: E } },
   { number: 3, console: "ps4", room: "hall", x: 4.55, z: 0.9, rotY: E, sign: { x: 4.88, y: 1.5, z: 1.0, rotY: E } },
   { number: 4, console: "ps4", room: "hall", x: 4.55, z: 3.4, rotY: E, sign: { x: 4.88, y: 1.7, z: 3.9, rotY: E } },
-  { number: 5, console: "ps4", room: "london", x: 10.45, z: -0.9, rotY: E },
-  { number: 6, console: "ps4", room: "london", x: 10.45, z: -3.2, rotY: E },
+  // 5 and 6: opposite the counter, on the south wall (owner: there is no London room)
+  { number: 5, console: "ps4", room: "hall", x: 2.6, z: 6.55, rotY: Math.PI, sign: { x: 2.6, y: 1.5, z: 6.88, rotY: Math.PI } },
+  { number: 6, console: "ps4", room: "hall", x: 0.2, z: 6.55, rotY: Math.PI, sign: { x: 0.2, y: 1.5, z: 6.88, rotY: Math.PI } },
   { number: 13, console: "ps4", room: "train", x: -2.9, z: -11.75, rotY: 0 },
   { number: 8, console: "ps4", room: "hall", x: -4.45, z: -4.0, rotY: W },
   { number: 9, console: "ps4", room: "hall", x: -4.45, z: -2.3, rotY: W },
@@ -111,6 +110,8 @@ export const stationId = (s: Station, i: number) => (s.number !== null ? `gc-sta
 
 /** Grey tufted sofas with brown side panels (all photos) and metal-frame armchairs. */
 export interface Seat {
+  /** Stable id (the admin editor's changes refer to it). */
+  id: string;
   x: number;
   z: number;
   rotY: number;
@@ -118,22 +119,21 @@ export interface Seat {
 }
 export const SOFA_DEPTH = 0.88;
 export const SOFAS: Seat[] = [
-  { x: 0.3, z: -1.7, rotY: Math.PI, length: 1.9 },
-  { x: 2.5, z: -3.0, rotY: W, length: 1.9 },
-  { x: 2.4, z: 2.15, rotY: W, length: 2.0 },
-  { x: -2.3, z: 2.5, rotY: E, length: 2.0 },
-  { x: -2.2, z: -1.5, rotY: E, length: 1.9 },
-  { x: -2.2, z: -4.3, rotY: E, length: 1.7 },
-  { x: -4.4, z: 5.6, rotY: W, length: 1.9 },
-  { x: 8.3, z: -2.05, rotY: W, length: 2.0 },
-  { x: 8.5, z: -4.45, rotY: 0, length: 1.9 },
-  { x: -1.1, z: -10.0, rotY: E, length: 1.6 },
+  { id: "gc-sofa-1", x: 0.3, z: -1.7, rotY: Math.PI, length: 1.9 },
+  { id: "gc-sofa-2", x: 2.5, z: -3.0, rotY: W, length: 1.9 },
+  { id: "gc-sofa-3", x: 2.4, z: 2.15, rotY: W, length: 2.0 },
+  { id: "gc-sofa-4", x: -2.3, z: 2.5, rotY: E, length: 2.0 },
+  { id: "gc-sofa-5", x: -2.2, z: -1.5, rotY: E, length: 1.9 },
+  { id: "gc-sofa-6", x: -2.2, z: -4.3, rotY: E, length: 1.7 },
+  { id: "gc-sofa-7", x: -4.4, z: 5.6, rotY: W, length: 1.9 },
+  { id: "gc-sofa-10", x: -1.1, z: -10.0, rotY: E, length: 1.6 },
+  // facing stations 5 and 6
+  { id: "gc-sofa-11", x: 1.4, z: 4.4, rotY: 0, length: 2.0 },
 ];
 export const ARMCHAIRS: Seat[] = [
-  { x: -1.15, z: -1.9, rotY: Math.PI - 0.4, length: 0.7 },
-  { x: 2.75, z: 0.35, rotY: W + 0.3, length: 0.7 },
-  { x: 9.9, z: 0.45, rotY: Math.PI, length: 0.7 },
-  { x: -4.3, z: -10.2, rotY: Math.PI * 0.8, length: 0.7 },
+  { id: "gc-armchair-1", x: -1.15, z: -1.9, rotY: Math.PI - 0.4, length: 0.7 },
+  { id: "gc-armchair-2", x: 2.75, z: 0.35, rotY: W + 0.3, length: 0.7 },
+  { id: "gc-armchair-4", x: -4.3, z: -10.2, rotY: Math.PI * 0.8, length: 0.7 },
 ];
 
 /** Where you arrive: top of the stairs (from the street) and inside the stair door. */

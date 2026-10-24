@@ -2,7 +2,6 @@ import { box, type Box } from "../../data/environment";
 import type { EnvironmentDef, Interactable, MapShape } from "../../world/types";
 import { GC_ITEMS } from "./items";
 import {
-  ARCH,
   COUNTER,
   EAST_WALL,
   FRIDGE,
@@ -24,7 +23,7 @@ import {
 
 /**
  * 🎮 The gaming center (گیم‌نت) in the basement: main hall with the counter and stations 1–4, 8–12,
- * the London room behind the arch (5–6), the train-mural room (13), and the stairs up to the street
+ * stations 5–6 opposite the counter, the train-mural room (13), and the stairs up to the street
  * door under the orange sign. Approximate layout from the owner's photos — see ./layout.ts.
  */
 
@@ -42,7 +41,7 @@ export interface WallDef {
 }
 
 const H = GC_HEIGHT;
-const { hall, london, train, stairs } = ROOMS;
+const { hall, train, stairs } = ROOMS;
 
 export const WALLS: WallDef[] = [
   {
@@ -58,10 +57,7 @@ export const WALLS: WallDef[] = [
   },
   { axis: "z", at: hall.zMax, from: hall.xMin, to: hall.xMax, height: H },
   { axis: "x", at: hall.xMin, from: hall.zMin, to: hall.zMax, height: H },
-  { axis: "x", at: hall.xMax, from: hall.zMin, to: hall.zMax, height: H, gaps: [{ from: ARCH.zMin, to: ARCH.zMax, height: ARCH.height }] },
-  { axis: "z", at: london.zMin, from: london.xMin, to: london.xMax, height: H },
-  { axis: "z", at: london.zMax, from: london.xMin, to: london.xMax, height: H },
-  { axis: "x", at: london.xMax, from: london.zMin, to: london.zMax, height: H },
+  { axis: "x", at: hall.xMax, from: hall.zMin, to: hall.zMax, height: H },
   { axis: "x", at: train.xMin, from: train.zMin, to: train.zMax, height: H },
   { axis: "z", at: train.zMin, from: train.xMin, to: train.xMax, height: H },
   { axis: "x", at: train.xMax, from: train.zMin, to: train.zMax, height: H },
@@ -107,7 +103,7 @@ export function wallPieces(w: WallDef): [number, number, number, number, number,
 export function buildGamingCenterColliders(): Box[] {
   const out: Box[] = WALLS.flatMap(wallPieces).map(([x0, y0, z0, x1, y1, z1]) => lbox(x0, y0, z0, x1, y1, z1, "wall"));
   // ceilings (the camera stays inside)
-  for (const r of [hall, london, train]) out.push(lbox(r.xMin, H, r.zMin, r.xMax, H + 0.2, r.zMax, "slab"));
+  for (const r of [hall, train]) out.push(lbox(r.xMin, H, r.zMin, r.xMax, H + 0.2, r.zMax, "slab"));
   out.push(lbox(stairs.xMin, STAIR_CEILING, stairs.zMin, stairs.xMax, STAIR_CEILING + 0.2, stairs.zMax, "slab"));
   // stairs: step k (1 = lowest) has its top at k·rise; the last one is the street-level landing
   for (let k = 1; k <= STAIR_STEPS.count; k++) {
@@ -133,7 +129,6 @@ export function gamingCenterAreaAt(x: number, _y: number, z: number): string {
   const lx = x - ox;
   const lz = z - oz;
   if (lz < hall.zMin && lx > stairs.xMin - 0.2) return "gc-stairs";
-  if (lx > hall.xMax) return "gc-london";
   if (lz < hall.zMin) return "gc-train";
   return "gc-hall";
 }
@@ -151,10 +146,8 @@ function mapShapes(): MapShape[] {
   const text = (x: number, z: number, t: string, size = 0.5, fill = "#111"): MapShape => ({ kind: "text", x: ox + x, z: oz + z, text: t, size, fill });
   const shapes: MapShape[] = [
     r(hall.xMin, hall.zMin, hall.xMax, hall.zMax, "#e9e9e6", { rx: 0.15 }),
-    r(london.xMin, london.zMin, london.xMax, london.zMax, "#dcdcd8"),
     r(train.xMin, train.zMin, train.xMax, train.zMax, "#dcdcd8"),
     r(stairs.xMin, stairs.zMin, stairs.xMax, stairs.zMax, "#c9bfae"),
-    r(hall.xMax - 0.1, ARCH.zMin, hall.xMax + 0.1, ARCH.zMax, "#e9e9e6"),
     r(TRAIN_DOOR.xMin, hall.zMin - 0.1, TRAIN_DOOR.xMax, hall.zMin + 0.1, "#e9e9e6"),
     r(STAIR_DOOR.xMin, hall.zMin - 0.1, STAIR_DOOR.xMax, hall.zMin + 0.1, "#e9e9e6"),
     r(stairs.xMin, stairs.zMin - 0.1, stairs.xMax, stairs.zMin + 0.25, "#39ff88"),
@@ -169,7 +162,6 @@ function mapShapes(): MapShape[] {
   // stations and seats are items: the map draws them from the live item list
   shapes.push(
     text(-0.7, COUNTER.zMax + 0.6, "پیشخوان", 0.45, "#5a3b2e"),
-    text((london.xMin + london.xMax) / 2, london.zMax - 0.5, "اتاق لندن", 0.45),
     text((train.xMin + train.xMax) / 2, train.zMax - 0.5, "اتاق قطار", 0.45),
     text((stairs.xMax + 1.5), stairs.zMin + 0.6, "به خیابان", 0.45, "#cfd3cf"),
   );
@@ -179,10 +171,10 @@ function mapShapes(): MapShape[] {
 export const gamingCenter: EnvironmentDef = {
   id: "gaming-center",
   name: "گیم‌نت اتم",
-  bounds: { xMin: ox - 8, xMax: ox + 14, zMin: oz - 18, zMax: oz + 9 },
+  bounds: { xMin: ox - 8, xMax: ox + 6, zMin: oz - 18, zMax: oz + 9 },
   colliders: buildGamingCenterColliders,
   interactables: GC_INTERACTABLES,
-  levels: [{ id: "main", y: 0, label: "گیم‌نت", view: { xMin: ox - 5.5, xMax: ox + 11.5, zMin: oz - 16, zMax: oz + 7.5 } }],
+  levels: [{ id: "main", y: 0, label: "گیم‌نت", view: { xMin: ox - 5.5, xMax: ox + 5.5, zMin: oz - 16, zMax: oz + 7.5 } }],
   items: GC_ITEMS,
   spawns: {
     // inside the stair door (menu / list travel)
@@ -205,7 +197,6 @@ export const gamingCenter: EnvironmentDef = {
   areaAt: gamingCenterAreaAt,
   areaLabels: {
     "gc-hall": "🎮 گیم‌نت",
-    "gc-london": "🎮 گیم‌نت · اتاق لندن",
     "gc-train": "🎮 گیم‌نت · اتاق قطار",
     "gc-stairs": "🎮 راه‌پلهٔ گیم‌نت",
   },
@@ -216,5 +207,5 @@ export const gamingCenter: EnvironmentDef = {
   preloadDistance: 5,
   menuTravel: { label: "🎮 گیم‌نت (زیرزمین)" },
   assets: ["envs/gaming-center/*"],
-  mapPlan: { viewBox: { x: ox - 6, y: oz - 16.4, w: 18.5, h: 24.2 }, shapes: mapShapes() },
+  mapPlan: { viewBox: { x: ox - 6, y: oz - 16.4, w: 12, h: 24.2 }, shapes: mapShapes() },
 };

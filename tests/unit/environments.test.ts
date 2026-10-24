@@ -63,7 +63,7 @@ describe("environment registry", () => {
     for (const i of gc.interactables) expect(getMachine(i.machineId)?.price ?? null).toBeNull(); // no invented tariffs
     expect(getMachine("gc-tournament-board")?.opens).toBe("events");
     expect(areaAt(80, 0, 0)).toBe("gc-hall");
-    expect(areaAt(88, 0, -2)).toBe("gc-london");
+    expect(areaAt(84, 0, -2)).toBe("gc-hall"); // no room behind the arch (owner)
     expect(areaAt(77, 0, -9)).toBe("gc-train");
     expect(areaAt(83.2, 1, -10)).toBe("gc-stairs");
     expect(gc.mapPlan?.shapes.length).toBeGreaterThan(10);

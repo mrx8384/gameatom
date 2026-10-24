@@ -36,7 +36,7 @@ the real artwork, position and colours, but have photo noise, reflections and li
 | `mural-excavator.jpg` | construction-zone.jpg |
 
 Gaming center (`scripts/make-gaming-center-textures.sh` → `public/atom-world/envs/gaming-center/`, from
-`references/gaming-center/`): `mural-castle` (04), `mural-london` (06), `mural-paris` (07), `wall-portraits` (08),
+`references/gaming-center/`): `mural-castle` (04), `mural-paris` (07), `wall-portraits` (08),
 `mural-train` (02), `counter-shelves` and `controllers-wall` (03), `stone-wall` (11), `painting-paris` (06),
 `poster-deer` (07), `street-door-view` (14, the view through the street door). Murals are cropped above the
 furniture, which is modelled. Drawn in code (`environments/gaming-center/textures.ts`): station number signs,

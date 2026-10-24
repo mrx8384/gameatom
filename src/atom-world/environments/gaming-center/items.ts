@@ -15,6 +15,6 @@ export const GC_ITEMS: WorldItem[] = [
     console: s.console,
     ...(s.number !== null ? { number: s.number } : {}),
   })),
-  ...SOFAS.map((s, i) => ({ ...base, id: `gc-sofa-${i + 1}`, kind: "gc-sofa" as const, x: GC_ORIGIN.x + s.x, z: GC_ORIGIN.z + s.z, rotY: s.rotY, length: s.length })),
-  ...ARMCHAIRS.map((s, i) => ({ ...base, id: `gc-armchair-${i + 1}`, kind: "gc-armchair" as const, x: GC_ORIGIN.x + s.x, z: GC_ORIGIN.z + s.z, rotY: s.rotY })),
+  ...SOFAS.map((s) => ({ ...base, id: s.id, kind: "gc-sofa" as const, x: GC_ORIGIN.x + s.x, z: GC_ORIGIN.z + s.z, rotY: s.rotY, length: s.length })),
+  ...ARMCHAIRS.map((s) => ({ ...base, id: s.id, kind: "gc-armchair" as const, x: GC_ORIGIN.x + s.x, z: GC_ORIGIN.z + s.z, rotY: s.rotY })),
 ];
