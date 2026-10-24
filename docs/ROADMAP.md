@@ -131,3 +131,10 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - 📅 «ساعت کاری و رزرو»: opening hours, address, call / WhatsApp / Telegram / contact page — only what the club
   entered in the site's contact settings; booking request form when the site endpoint is set (a request, not a
   confirmed booking) — `docs/BOOKING.md`.
+
+## Phase 11 — tournaments & events ✅ (game side; site route planned)
+- 📣 Virtual hologram board in the hall (in front of the counter; clearly a game object, not part of the building)
+  with up to three tournaments; walking up to it or menu → «📣 تورنومنت‌ها و رویدادها» opens the full list.
+- Data in the site's own shape (`getPublicTournaments()` + published news), the site's status/format labels,
+  Tehran-time Persian dates, «۳ روز دیگر»; sign-up / bracket / news links go to the site's pages — `docs/EVENTS.md`.
+- One notice per visit when a registration is open. Nothing invented: with no data the board says so.

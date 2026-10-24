@@ -72,6 +72,9 @@ What changed:
   invite link, out-of-turn kick blocked, both phones agree after a kick, winner on both; booking panel with mocked
   site data and request).
 
+- Phase 11: 79 unit tests (events parsing, board order, Tehran-time dates); `tests/e2e/online.mjs` adds 7 events checks
+  (notice, board interaction, list, cancelled hidden, sign-up link, news, panel stays open).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 

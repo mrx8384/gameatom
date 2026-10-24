@@ -254,6 +254,8 @@ if (run("events")) {
   check(!(await dlg.getByText("لغوشده", { exact: true }).count()), "events: cancelled tournaments are not shown");
   check((await dlg.getByRole("link", { name: /ثبت‌نام در سایت/ }).getAttribute("href")).endsWith("/tournaments/fc-cup"), "events: sign-up link to the site's tournament page");
   check(await dlg.getByText("خبر آزمایشی بخش RC").isVisible(), "events: news from the site");
+  await page.waitForTimeout(3000);
+  check(await dlg.isVisible(), "events: the panel stays open");
   await page.screenshot({ path: `${SHOTS}/events-panel.png` });
   check(errs.length === 0, `events: no page errors${errs.length ? " → " + errs[0] : ""}`);
   await ctx.close();
