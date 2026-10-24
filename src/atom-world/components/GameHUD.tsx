@@ -34,8 +34,14 @@ export function GameHUD() {
   const machine = nearby ? all[nearby.machineId] : undefined;
   const c = characters[character];
 
+  // screen readers: say what is nearby and where the player is
+  const announce = machine ? `${machine.name} نزدیک شماست؛ برای باز کردن کلید E یا دکمهٔ پایین صفحه را بزنید.` : `اکنون در ${AREA_LABEL[area]}`;
+
   return (
     <div className={styles.hud}>
+      <div className={styles.srOnly} role="status" aria-live="polite">
+        {announce}
+      </div>
       <div className={styles.topBar}>
         <div className={styles.hudBrand}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,7 +96,11 @@ export function ControlsGuide() {
     ["Space", "پریدن"],
     ["E", "تعامل با دستگاه"],
     ["ماوس", "کشیدن برای چرخاندن دوربین · چرخ برای زوم"],
-    ["Esc", "منو"],
+    [", .", "چرخاندن دوربین با کیبورد"],
+    ["- =", "دور و نزدیک کردن دوربین"],
+    ["M", "نقشهٔ بزرگ"],
+    ["Tab", "رفتن بین دکمه‌ها (Enter برای انتخاب)"],
+    ["Esc", "منو / بستن پنجره"],
   ];
   return (
     <div>

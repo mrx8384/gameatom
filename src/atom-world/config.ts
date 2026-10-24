@@ -25,3 +25,12 @@ export const BOOKING_URL = process.env.NEXT_PUBLIC_ATOM_BOOKING_URL || "";
  * only links to the site's tournaments page. After the merge: "/api/atom-world/events".
  */
 export const EVENTS_URL = process.env.NEXT_PUBLIC_ATOM_EVENTS_URL || "";
+
+/**
+ * Test hooks (`?debug=1&machinesUrl=…`, `eventsUrl`, `bookingUrl`) may only point at `/mock-…` paths.
+ * Any other address — even on the same site, e.g. an uploaded file under /media — is ignored, so a
+ * crafted link can never show fake prices, phone numbers or events, or send a booking elsewhere.
+ */
+export function isTestPath(p: string) {
+  return /^\/mock-[\w-]+\/[\w./-]+$/.test(p) && !p.includes("..");
+}

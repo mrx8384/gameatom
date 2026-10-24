@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "./useDialogFocus";
 import { PIT, PIT_COUNTERS, ZONE_EXIT, ZONE_ORIGIN, ZONE_ROOM } from "../data/constructionZone";
 import {
   AIR_HOCKEY_SIZE,
@@ -55,6 +56,8 @@ export function MiniMap() {
 }
 
 function BigMap({ area: playerArea }: { area: Area }) {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef);
   const focus = useWorld((s) => s.mapFocus);
   const focusSpot = focus ? WORLD_INTERACTABLES.find((i) => i.id === focus) : undefined;
   // «نمایش روی نقشه»: show the floor the machine is on
@@ -62,7 +65,7 @@ function BigMap({ area: playerArea }: { area: Area }) {
   const close = () => worldStore.set({ mapOpen: false, mapFocus: null });
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={`${styles.panel} ${styles.bigMap}`} role="dialog" aria-modal="true" aria-labelledby="aw-map-title" style={{ maxWidth: 440 }}>
+      <section ref={dialogRef} tabIndex={-1} className={`${styles.panel} ${styles.bigMap}`} role="dialog" aria-modal="true" aria-labelledby="aw-map-title" style={{ maxWidth: 440 }}>
         <div className={styles.panelHead}>
           <div>
             <h2 id="aw-map-title" className={styles.panelTitle}>

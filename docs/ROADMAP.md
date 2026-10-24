@@ -138,3 +138,9 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - Data in the site's own shape (`getPublicTournaments()` + published news), the site's status/format labels,
   Tehran-time Persian dates, «۳ روز دیگر»; sign-up / bracket / news links go to the site's pages — `docs/EVENTS.md`.
 - One notice per visit when a registration is open. Nothing invented: with no data the board says so.
+
+## Phase 12 — review & accessibility ✅
+- Security review with four fixes (test hooks limited to `/mock-` paths, per-IP room limits, body size check before
+  reading, validation of the friend's messages) — `docs/REVIEW.md`.
+- «کاهش حرکت» (follows the device setting), «اندازهٔ متن» (3 sizes), full keyboard play (focus kept in dialogs,
+  focus returned on close, camera and map keys), screen-reader announcements; axe on every panel.

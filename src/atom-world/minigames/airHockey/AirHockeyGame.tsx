@@ -40,9 +40,10 @@ export default function AirHockeyGame({ paused, difficulty, players, online, onH
     if (!net) return;
     return net.on((m) => {
       const s = sim.current;
-      if (m.t === "in" && !isGuest && typeof m.x === "number" && typeof m.y === "number") s.target2 = { x: m.x, y: m.y };
-      if (m.t === "st" && isGuest) remote.current = { ...remote.current, snap: m as unknown as Snapshot, at: performance.now() };
-      if (m.t === "ev" && isGuest && Array.isArray(m.e)) for (const e of m.e as HockeyEvent[]) playEvent(e);
+      if (m.t === "in" && !isGuest && fin(m.x) && fin(m.y)) s.target2 = { x: m.x as number, y: m.y as number };
+      if (m.t === "st" && isGuest && validSnapshot(m)) remote.current = { ...remote.current, snap: m, at: performance.now() };
+      if (m.t === "ev" && isGuest && Array.isArray(m.e))
+        for (const e of m.e.slice(0, 20) as HockeyEvent[]) if (e && (e.type === "hit" || e.type === "wall" ? fin(e.v) : e.type === "goal" && (e.scorer === "player" || e.scorer === "ai"))) playEvent(e);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- playEvent only touches refs / state setters
   }, [net, isGuest]);
@@ -308,6 +309,16 @@ interface Snapshot {
   s: [number, number];
   over: boolean;
   pause: number;
+}
+
+const fin = (v: unknown) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 100;
+const pair = (v: unknown, n: number) => Array.isArray(v) && v.length === n && v.every(fin);
+
+/** Host snapshot from the friend's phone: finite numbers only (a bad message is ignored, never crashes). */
+export function validSnapshot(m: unknown): m is Snapshot {
+  if (!m || typeof m !== "object") return false;
+  const o = m as Record<string, unknown>;
+  return pair(o.p, 4) && pair(o.m, 2) && pair(o.a, 2) && pair(o.s, 2) && typeof o.over === "boolean" && fin(o.pause);
 }
 
 /** Screen point (CSS px) → table space. */

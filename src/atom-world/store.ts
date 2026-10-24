@@ -46,6 +46,10 @@ export interface WorldState {
   booking: { machineId: string | null } | null;
   /** Tournaments & events panel. */
   eventsOpen: boolean;
+  /** «کاهش حرکت»: no camera swoops / tilts, no bobbing or flicker (default: the device setting). */
+  reducedMotion: boolean;
+  /** «اندازهٔ متن»: 1, 1.15 or 1.3 */
+  textScale: number;
 }
 
 type Listener = () => void;
@@ -101,6 +105,8 @@ export const worldStore = createStore<WorldState>({
   pendingRoom: null,
   booking: null,
   eventsOpen: false,
+  reducedMotion: false,
+  textScale: 1,
 });
 
 export function useWorld<S>(selector: (s: WorldState) => S): S {
@@ -119,7 +125,14 @@ export function inputBlocked(s: WorldState = worldStore.get()) {
 /** Player pose for the mini-map; written by the controller (not reactive, read on an interval). */
 export const playerPose = { x: 0, z: 0, heading: 0, floor: 0 };
 
-const STORAGE = { character: "atom-world:character", quality: "atom-world:quality", sound: "atom-world:sound", volume: "atom-world:volume" } as const;
+const STORAGE = {
+  character: "atom-world:character",
+  quality: "atom-world:quality",
+  sound: "atom-world:sound",
+  volume: "atom-world:volume",
+  motion: "atom-world:reduced-motion",
+  text: "atom-world:text-scale",
+} as const;
 
 export function loadPref(key: keyof typeof STORAGE): string | null {
   try {

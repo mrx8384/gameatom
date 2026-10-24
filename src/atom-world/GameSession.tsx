@@ -130,6 +130,8 @@ export default function GameSession() {
         const s = worldStore.get();
         return s.menuOpen || s.mapOpen || s.listOpen || s.panel !== null || s.miniGame !== null || s.scoresOpen || s.booking !== null || s.eventsOpen;
       },
+      // M: big map
+      () => worldStore.set((s) => ({ mapOpen: !s.mapOpen, mapFocus: null })),
     );
     kb.attach();
     // ?debug=1 exposes the runtime for automated tests (read-only use)

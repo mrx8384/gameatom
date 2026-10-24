@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
-import { useWorld } from "../store";
+import { useWorld, worldStore } from "../store";
 
 const tmp = new THREE.Vector3();
 
@@ -33,7 +33,8 @@ export function InteractiveMachine({
     // hide when the camera is right next to it (would fill the screen)
     m.getWorldPosition(tmp);
     m.visible = camera.position.distanceTo(tmp) > 1.6;
-    const t = clock.elapsedTime;
+    // «کاهش حرکت»: the marker stays still
+    const t = worldStore.get().reducedMotion ? 0 : clock.elapsedTime;
     m.rotation.y = t * 1.6;
     m.position.y = markerHeight + Math.sin(t * 2.4) * (near ? 0.09 : 0.04);
     m.scale.setScalar(near ? 1.25 : 0.85);

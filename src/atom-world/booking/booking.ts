@@ -1,4 +1,4 @@
-import { BOOKING_URL } from "../config";
+import { BOOKING_URL, isTestPath } from "../config";
 
 /**
  * Booking requests from the 3D world. A request is only a request: the club confirms by phone.
@@ -22,7 +22,7 @@ function bookingUrl() {
   if (typeof window === "undefined") return BOOKING_URL;
   const q = new URLSearchParams(window.location.search);
   const dbg = q.has("debug") ? q.get("bookingUrl") : null;
-  return dbg && dbg.startsWith("/") && !dbg.startsWith("//") ? dbg : BOOKING_URL;
+  return dbg && isTestPath(dbg) ? dbg : BOOKING_URL;
 }
 
 export const bookingEnabled = () => !!bookingUrl();

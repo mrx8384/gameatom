@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useDialogFocus } from "./useDialogFocus";
+import { useRef, useSyncExternalStore } from "react";
 import { SITE_URL } from "../config";
 import { boardTournaments, eventsStore, FORMAT_LABEL, formatStart, relativeStart, STATUS_LABEL, type TournamentItem } from "../data/events";
 import { fa } from "../minigames/types";
@@ -18,13 +19,15 @@ export function EventsPanel() {
 }
 
 function Body() {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const ev = useEvents();
   const list = boardTournaments(ev.tournaments);
   const close = () => worldStore.set({ eventsOpen: false });
 
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-events-title" style={{ maxWidth: 620 }}>
+      <section className={styles.panel} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-events-title" style={{ maxWidth: 620 }}>
         <div className={styles.panelHead}>
           <div>
             <h2 id="aw-events-title" className={styles.panelTitle}>

@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { boardTournaments, eventsStore, formatStart, STATUS_LABEL, type TournamentItem } from "../data/events";
 import { EVENTS_BOARD } from "../data/environment";
 import { InteractiveMachine } from "../interactions/InteractiveMachine";
+import { worldStore } from "../store";
 
 const W = 1024;
 const H = 648;
@@ -44,7 +45,8 @@ export function EventBoard() {
   }, [canvas, tex]);
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
+    // «کاهش حرکت»: no bobbing, no flicker
+    const t = worldStore.get().reducedMotion ? 0 : clock.elapsedTime;
     if (group.current) group.current.position.y = EVENTS_BOARD.y + Math.sin(t * 1.3) * 0.035;
     // faint hologram flicker
     if (mat.current) mat.current.opacity = 0.9 + Math.sin(t * 23) * 0.02 + (Math.sin(t * 3.1) > 0.995 ? -0.25 : 0);

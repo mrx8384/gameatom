@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "../components/useDialogFocus";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { MiniGameId } from "../data/machines";
 import { useWorld, worldStore } from "../store";
@@ -28,6 +29,8 @@ export function MiniGameHost() {
 }
 
 function Host({ id }: { id: MiniGameId }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const meta = MINI_GAMES[id];
   const Game = GAME_COMPONENTS[id];
   const [phase, setPhase] = useState<Phase>("intro");
@@ -139,7 +142,7 @@ function Host({ id }: { id: MiniGameId }) {
   const howTo = touch ? howToSet.touch : howToSet.desktop;
 
   return (
-    <div className={styles.layer} role="dialog" aria-modal="true" aria-labelledby="aw-mg-title">
+    <div className={styles.layer} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-mg-title">
       <header className={styles.bar}>
         <h2 id="aw-mg-title" className={styles.title}>
           <span aria-hidden>{meta.emoji}</span> {meta.title}

@@ -87,10 +87,10 @@ export default function FootPoolGame({ paused, players, online, onHud, onEnd }: 
         audio.footKick(Number(m.power) || 0.5);
         l.ghost = null;
       } else if (m.t === "aim") l.ghost = typeof m.dx === "number" ? { dx: m.dx as number, dy: m.dy as number, power: Number(m.power) || 0 } : null;
-      else if (m.t === "bs" && Array.isArray(m.b)) l.targets = m.b as [number, number, number][];
+      else if (m.t === "bs" && validBalls(m.b, s.balls.length)) l.targets = m.b;
       else if (m.t === "ev" && Array.isArray(m.e)) for (const e of m.e as PoolEvent[]) showEvent(e);
-      else if (m.t === "end" && m.st && typeof m.st === "object") {
-        const st = m.st as EndState;
+      else if (m.t === "end" && validEnd(m.st, s.balls.length)) {
+        const st = m.st;
         st.b.forEach(([x, y, inP], i) => Object.assign(s.balls[i], { x, y, vx: 0, vy: 0, inPocket: inP === 1 }));
         Object.assign(s, { turn: st.turn, balls2: st.balls2, pocketed: st.pocketed, kicks: st.kicks, scratches: st.scratches, over: st.over, moving: false });
         l.targets = null;
@@ -374,6 +374,30 @@ interface EndState {
 }
 
 const round = (v: number) => Math.round(v * 1000) / 1000;
+
+const num = (v: unknown) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 100;
+const nat = (v: unknown, max: number) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max;
+
+/** Ball list from the friend's phone: [x, y, inPocket] for every ball, finite numbers only. */
+export function validBalls(b: unknown, count: number): b is [number, number, number][] {
+  return Array.isArray(b) && b.length === count && b.every((r) => Array.isArray(r) && r.length === 3 && num(r[0]) && num(r[1]) && (r[2] === 0 || r[2] === 1));
+}
+
+export function validEnd(st: unknown, count: number): st is EndState {
+  if (!st || typeof st !== "object") return false;
+  const o = st as Record<string, unknown>;
+  return (
+    validBalls(o.b, count) &&
+    (o.turn === 0 || o.turn === 1) &&
+    Array.isArray(o.balls2) &&
+    o.balls2.length === 2 &&
+    o.balls2.every((n) => nat(n, BALLS)) &&
+    nat(o.pocketed, BALLS) &&
+    nat(o.kicks, 10000) &&
+    nat(o.scratches, 10000) &&
+    typeof o.over === "boolean"
+  );
+}
 
 function draw(
   ctx: CanvasRenderingContext2D,

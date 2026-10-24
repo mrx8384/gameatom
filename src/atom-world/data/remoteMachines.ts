@@ -1,4 +1,4 @@
-import { MACHINES_URL } from "../config";
+import { isTestPath, MACHINES_URL } from "../config";
 import { ACHIEVEMENTS, rewardStore } from "../minigames/achievements";
 import { type MachineInfo, machineStore, machines } from "./machines";
 import { createStore } from "../store";
@@ -162,6 +162,6 @@ function remoteUrl() {
   if (typeof window === "undefined") return MACHINES_URL;
   const q = new URLSearchParams(window.location.search);
   const dbg = q.has("debug") ? q.get("machinesUrl") : null;
-  if (dbg && dbg.startsWith("/") && !dbg.startsWith("//")) return dbg;
+  if (dbg && isTestPath(dbg)) return dbg;
   return MACHINES_URL;
 }

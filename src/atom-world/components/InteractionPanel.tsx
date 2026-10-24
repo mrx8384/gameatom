@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "./useDialogFocus";
 import { useEffect, useRef, useState } from "react";
 import { useMachine } from "../data/machines";
 import { MINI_GAMES } from "../minigames/registry";
@@ -20,6 +21,8 @@ export function InteractionPanel() {
 }
 
 function PanelBody({ machineId }: { machineId: string }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const m = useMachine(machineId);
   const [photo, setPhoto] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -29,7 +32,7 @@ function PanelBody({ machineId }: { machineId: string }) {
 
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-machine-title">
+      <section className={styles.panel} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-machine-title">
         <div className={styles.panelHead}>
           <div>
             <h2 id="aw-machine-title" className={styles.panelTitle}>

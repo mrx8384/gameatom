@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { useDialogFocus } from "./useDialogFocus";
 import { useMachines } from "../data/machines";
 import { areaAt, WORLD_INTERACTABLES } from "../data/world";
 import { useWorld, worldStore } from "../store";
@@ -9,6 +11,8 @@ import { AREA_LABEL } from "./GameHUD";
 /** Every game / service of the club with where it is, its info and «نمایش روی نقشه». */
 export function MachineList() {
   const open = useWorld((s) => s.listOpen);
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef, open);
   const machines = useMachines();
   if (!open) return null;
   const close = () => worldStore.set({ listOpen: false });
@@ -23,7 +27,7 @@ export function MachineList() {
 
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-list-title">
+      <section className={styles.panel} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-list-title">
         <div className={styles.panelHead}>
           <h2 id="aw-list-title" className={styles.panelTitle}>
             بازی‌ها و خدمات مجموعه

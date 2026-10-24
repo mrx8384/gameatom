@@ -1,4 +1,4 @@
-import { EVENTS_URL } from "../config";
+import { EVENTS_URL, isTestPath } from "../config";
 import { createStore } from "../store";
 
 /**
@@ -149,5 +149,5 @@ function eventsUrl() {
   if (typeof window === "undefined") return EVENTS_URL;
   const q = new URLSearchParams(window.location.search);
   const dbg = q.has("debug") ? q.get("eventsUrl") : null;
-  return dbg && dbg.startsWith("/") && !dbg.startsWith("//") ? dbg : EVENTS_URL;
+  return dbg && isTestPath(dbg) ? dbg : EVENTS_URL;
 }

@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { inputBlocked } from "../store";
+import { inputBlocked, worldStore } from "../store";
 import { useRuntimeRef } from "./runtime";
 
 export const CAMERA = {
@@ -96,7 +96,8 @@ export function CameraController() {
     const c = rt.camera;
     const inp = rt.input;
 
-    c.yaw += inp.lookYaw;
+    c.yaw += inp.lookYaw + inp.camTurn * dt * 1.8;
+    c.distance = THREE.MathUtils.clamp(c.distance + inp.camZoom * dt * 3, CAMERA.minDistance, CAMERA.maxDistance);
     c.pitch = THREE.MathUtils.clamp(c.pitch + inp.lookPitch, CAMERA.minPitch, CAMERA.maxPitch);
     c.distance = THREE.MathUtils.clamp(c.distance + inp.zoom, CAMERA.minDistance, CAMERA.maxDistance);
     inp.lookYaw = 0;
@@ -112,7 +113,7 @@ export function CameraController() {
     }
     const t = target.current;
     let wantDistance = c.distance;
-    if (rt.focus) {
+    if (rt.focus && !worldStore.get().reducedMotion) {
       const [fx, fy, fz] = rt.focus;
       t.lerp(tmp.current.set(fx, fy + 0.2, fz), 1 - Math.exp(-dt * 4));
       wantDistance = 3.4;
@@ -126,7 +127,8 @@ export function CameraController() {
     }
 
     // ── on the stairs the view tilts a little higher so the next steps stay visible
-    stairTilt.current += ((rt.player.onStairs ? 0.14 : 0) - stairTilt.current) * (1 - Math.exp(-dt * 3));
+    // (off with «کاهش حرکت»)
+    stairTilt.current += ((rt.player.onStairs && !worldStore.get().reducedMotion ? 0.14 : 0) - stairTilt.current) * (1 - Math.exp(-dt * 3));
     const pitch = Math.min(CAMERA.maxPitch, c.pitch + stairTilt.current);
 
     // ── desired position on the orbit

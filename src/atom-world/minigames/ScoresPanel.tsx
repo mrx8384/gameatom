@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useDialogFocus } from "../components/useDialogFocus";
+import { useRef, useState } from "react";
 import type { MiniGameId } from "../data/machines";
 import { useWorld, worldStore } from "../store";
 import ui from "../styles/atomWorld.module.css";
@@ -18,6 +19,8 @@ export function ScoresPanel() {
 }
 
 function Body() {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const games = Object.keys(MINI_GAMES) as MiniGameId[];
   const [tab, setTab] = useState<MiniGameId | "achievements">(games[0]);
   const [have] = useState(() => earned());
@@ -27,7 +30,7 @@ function Body() {
 
   return (
     <div className={ui.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={ui.panel} role="dialog" aria-modal="true" aria-labelledby="aw-scores-title">
+      <section className={ui.panel} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-scores-title">
         <div className={ui.panelHead}>
           <h2 id="aw-scores-title" className={ui.panelTitle}>
             🏆 امتیازها و دستاوردها

@@ -416,3 +416,6 @@
 .newsList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
 .newsList a { display: grid; gap: 0.15rem; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1px solid var(--aw-border); color: var(--aw-white); text-decoration: none; }
 .newsList a:hover { border-color: var(--aw-green); }
+
+/* «کاهش حرکت» (reduced motion): no transitions or animations except the loading spinner */
+.root[data-reduced-motion="true"] *:not(.spinner) { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }

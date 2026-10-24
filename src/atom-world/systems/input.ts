@@ -15,10 +15,13 @@ export interface InputState {
   lookPitch: number;
   /** Accumulated zoom delta (positive = further), consumed by the camera. */
   zoom: number;
+  /** Held keys for the camera (keyboard-only play): turn −1..1, zoom −1..1. */
+  camTurn: number;
+  camZoom: number;
 }
 
 export function createInput(): InputState {
-  return { moveX: 0, moveY: 0, run: false, jump: false, interact: false, lookYaw: 0, lookPitch: 0, zoom: 0 };
+  return { moveX: 0, moveY: 0, run: false, jump: false, interact: false, lookYaw: 0, lookPitch: 0, zoom: 0, camTurn: 0, camZoom: 0 };
 }
 
 /** Keyboard state → movement axes. */
@@ -28,6 +31,7 @@ export class KeyboardInput {
     private input: InputState,
     private onMenu: () => void,
     private isBlocked: () => boolean,
+    private onMap: () => void = () => {},
   ) {}
 
   attach() {
@@ -57,7 +61,8 @@ export class KeyboardInput {
       e.preventDefault();
     }
     if (code === "KeyE" && !e.repeat) this.input.interact = true;
-    if (/^(Arrow|Key[WASD]|Shift)/.test(code)) e.preventDefault();
+    if (code === "KeyM" && !e.repeat) this.onMap();
+    if (/^(Arrow|Key[WASD]|Shift|Comma|Period|Minus|Equal)/.test(code)) e.preventDefault();
     this.keys.add(code);
     this.sync();
   };
@@ -81,5 +86,8 @@ export class KeyboardInput {
     this.input.moveY = f - b;
     this.input.moveX = r - l;
     this.input.run = k.has("ShiftLeft") || k.has("ShiftRight");
+    // camera without a mouse: , . turn — - = zoom
+    this.input.camTurn = (k.has("Period") ? 1 : 0) - (k.has("Comma") ? 1 : 0);
+    this.input.camZoom = (k.has("Minus") ? 1 : 0) - (k.has("Equal") ? 1 : 0);
   }
 }

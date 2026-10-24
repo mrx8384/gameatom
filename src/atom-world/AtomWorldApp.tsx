@@ -20,6 +20,18 @@ const GameSession = lazy(loadSession);
 /** ATOM World: character selection → game session. */
 export function AtomWorldApp() {
   const phase = useWorld((s) => s.phase);
+  const reducedMotion = useWorld((s) => s.reducedMotion);
+  const textScale = useWorld((s) => s.textScale);
+
+  // «اندازهٔ متن»: the overlay is sized in rem, so scale the page's root font while the world is open
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.fontSize;
+    html.style.fontSize = textScale === 1 ? prev : `${textScale * 100}%`;
+    return () => {
+      html.style.fontSize = prev;
+    };
+  }, [textScale]);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [session, setSession] = useState(0);
 
@@ -28,8 +40,13 @@ export function AtomWorldApp() {
     const q = loadPref("quality");
     const snd = loadPref("sound");
     const vol = Number(loadPref("volume"));
+    const motion = loadPref("motion");
+    const text = Number(loadPref("text"));
     worldStore.set({
       sound: snd !== "0",
+      // follows the phone's «reduce motion» setting unless changed in the menu
+      reducedMotion: motion === null ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : motion === "1",
+      textScale: [1, 1.15, 1.3].includes(text) ? text : 1,
       volume: Number.isFinite(vol) && vol > 0 && vol <= 1 ? vol : 0.7,
       phase: "select",
       character: isCharacterId(c) ? c : "boy",
@@ -80,7 +97,7 @@ export function AtomWorldApp() {
   };
 
   return (
-    <div className={styles.root} onClickCapture={onUiClick}>
+    <div className={styles.root} onClickCapture={onUiClick} data-reduced-motion={reducedMotion ? "true" : undefined}>
       {phase === "select" ? (
         <CharacterSelector onStart={start} />
       ) : (

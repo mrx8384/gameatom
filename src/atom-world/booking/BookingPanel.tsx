@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useDialogFocus } from "../components/useDialogFocus";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { SITE_URL } from "../config";
 import { useMachines } from "../data/machines";
 import { clubStore } from "../data/remoteMachines";
@@ -19,6 +20,8 @@ export function BookingPanel() {
 }
 
 function Body({ machineId }: { machineId: string | null }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const club = useSyncExternalStore(clubStore.subscribe, clubStore.get, clubStore.get);
   const machines = useMachines();
   const games = Object.values(machines).filter((m) => m.listed !== false && !m.noPrice && !m.travel);
@@ -50,7 +53,7 @@ function Body({ machineId }: { machineId: string | null }) {
 
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-booking-title" style={{ maxWidth: 560 }}>
+      <section className={styles.panel} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-booking-title" style={{ maxWidth: 560 }}>
         <div className={styles.panelHead}>
           <h2 id="aw-booking-title" className={styles.panelTitle}>
             📅 ساعت کاری و رزرو

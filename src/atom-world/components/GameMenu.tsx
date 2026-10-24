@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { useDialogFocus } from "./useDialogFocus";
 import Link from "next/link";
 import { SITE_URL } from "../config";
 import { savePref, useWorld, worldStore } from "../store";
@@ -11,16 +13,20 @@ import { OfflineSection } from "./OfflineSection";
 /** Pause menu (Esc / ☰): resume, graphics quality, controls, change character, back to site. */
 export function GameMenu() {
   const open = useWorld((s) => s.menuOpen);
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialogFocus(dialogRef, open);
   const quality = useWorld((s) => s.quality);
   const area = useWorld((s) => s.area);
   const sound = useWorld((s) => s.sound);
   const volume = useWorld((s) => s.volume);
+  const reducedMotion = useWorld((s) => s.reducedMotion);
+  const textScale = useWorld((s) => s.textScale);
   if (!open) return null;
   const close = () => worldStore.set({ menuOpen: false });
 
   return (
     <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <section className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="aw-menu-title" style={{ maxWidth: 420 }}>
+      <section className={styles.panel} ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="aw-menu-title" style={{ maxWidth: 420 }}>
         <div className={styles.panelHead}>
           <h2 id="aw-menu-title" className={styles.panelTitle}>
             منو
@@ -103,6 +109,42 @@ export function GameMenu() {
               worldStore.set({ volume: v });
             }}
           />
+          <div className={styles.sectionLabel}>دسترس‌پذیری</div>
+          <div className={styles.seg} role="group" aria-label="کاهش حرکت" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
+            {[false, true].map((on) => (
+              <button
+                key={String(on)}
+                type="button"
+                aria-pressed={reducedMotion === on}
+                onClick={() => {
+                  savePref("motion", on ? "1" : "0");
+                  worldStore.set({ reducedMotion: on });
+                }}
+              >
+                {on ? "🧘 کاهش حرکت" : "🎥 حرکت عادی"}
+              </button>
+            ))}
+          </div>
+          <p className={styles.offlineNote}>«کاهش حرکت» چرخش و لرزش دوربین و نشانه‌های متحرک را خاموش می‌کند (برای کسانی که حالت تهوع می‌گیرند).</p>
+          <div className={styles.seg} role="group" aria-label="اندازهٔ متن">
+            {[
+              [1, "متن معمولی"],
+              [1.15, "متن بزرگ"],
+              [1.3, "متن خیلی بزرگ"],
+            ].map(([v, label]) => (
+              <button
+                key={String(v)}
+                type="button"
+                aria-pressed={textScale === v}
+                onClick={() => {
+                  savePref("text", String(v));
+                  worldStore.set({ textScale: v as number });
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <OfflineSection />
           <div className={styles.sectionLabel}>راهنمای کنترل</div>
           <div style={{ fontSize: "0.85rem", lineHeight: 1.9 }}>

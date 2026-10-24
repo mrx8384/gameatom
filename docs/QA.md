@@ -75,6 +75,9 @@ What changed:
 - Phase 11: 79 unit tests (events parsing, board order, Tehran-time dates); `tests/e2e/online.mjs` adds 7 events checks
   (notice, board interaction, list, cancelled hidden, sign-up link, news, panel stays open).
 
+- Phase 12: 84 unit tests (adds security guards); `tests/e2e/a11y.mjs` (30 checks: reduced motion from the device
+  and the menu, keyboard camera / map, focus trap and return, screen-reader text, text size at 360 px, axe on 9 panels).
+
 Fixes found by these tests: mini-map / jump button accessible names, info panel unreachable button on short screens
 (now two columns in landscape), prompt position in landscape, PCFSoft shadow warning, GLB textures blocked by CSP.
 
