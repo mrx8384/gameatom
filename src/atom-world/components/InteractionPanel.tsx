@@ -83,7 +83,7 @@ function PanelBody({ machineId }: { machineId: string }) {
             </button>
           )}
           {m.miniGame && (
-            <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ panel: null, miniGame: m.miniGame })}>
+            <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ panel: null, miniGame: m.miniGame, miniGameFrom: worldStore.get().panel?.id ?? null })}>
               🎮 مینی‌گیم {MINI_GAMES[m.miniGame].title}
             </button>
           )}

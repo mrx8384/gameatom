@@ -62,10 +62,24 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameMeta> = {
     },
     note: "این یک چالش تک‌نفره است (قوانین رسمی مسابقهٔ مجموعه فرض نشده). رنگ و شمارهٔ توپ‌ها نمایشی است.",
   },
+  "gc-controller": {
+    id: "gc-controller",
+    title: "چالش دستهٔ گیم‌نت",
+    emoji: "🎮",
+    intro:
+      "پشت یکی از سیستم‌های گیم‌نت اتم (زیرزمین مجموعه) نشسته‌اید. روی تلویزیون یک نشانه می‌آید؛ قبل از تمام شدن وقتش، همان دکمه را روی دسته بزنید. هرچه سریع‌تر و پشت‌سرهم درست بزنید امتیاز بیشتری می‌گیرید. ۴۵ ثانیه وقت دارید.",
+    howTo: {
+      touch: ["دکمه‌های △ ○ ✕ □ سمت راست دسته و جهت‌ها سمت چپ آن است.", "دکمهٔ اشتباه یا دیر زدن یک ❤️ کم می‌کند و زنجیرهٔ ضربه‌ها را صفر می‌کند."],
+      desktop: ["△ = I ، ○ = L ، ✕ = K ، □ = J — جهت‌ها: کلیدهای جهت‌نما یا W A S D.", "دکمهٔ اشتباه یا دیر زدن یک ❤️ کم می‌کند. Esc = توقف."],
+    },
+    difficulty: true,
+    note: "دسته و بازی نمایشی است؛ بازی‌های واقعی روی کنسول‌های گیم‌نت اجرا می‌شوند. در پایان، معرفی سیستم‌های گیم‌نت را می‌بینید.",
+  },
 };
 
 export const GAME_COMPONENTS: Record<MiniGameId, React.LazyExoticComponent<React.ComponentType<MiniGameProps>>> = {
   "air-hockey": lazy(() => import("./airHockey/AirHockeyGame")),
   "construction-excavator": lazy(() => import("./excavator/ExcavatorGame")),
   "foot-pool": lazy(() => import("./footPool/FootPoolGame")),
+  "gc-controller": lazy(() => import("./controller/ControllerGame")),
 };

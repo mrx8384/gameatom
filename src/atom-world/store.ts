@@ -41,6 +41,8 @@ export interface WorldState {
   contextLost: boolean;
   /** Mini-game being played (the 3D world is paused meanwhile). */
   miniGame: MiniGameId | null;
+  /** Interactable the mini-game was started from (e.g. which gaming-center station). */
+  miniGameFrom: string | null;
   /** Score tables & achievements panel. */
   scoresOpen: boolean;
   /** Invite link (?room=12345&game=…): open that game's online lobby once in the world. */
@@ -105,6 +107,7 @@ export const worldStore = createStore<WorldState>({
   loadProgress: 0,
   contextLost: false,
   miniGame: null,
+  miniGameFrom: null,
   scoresOpen: false,
   pendingRoom: null,
   booking: null,

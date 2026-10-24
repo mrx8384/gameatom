@@ -174,3 +174,12 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   (`world/slots.ts`). The game applies the published config before building the world, offline copy included.
 - Server: file store (`ATOM_WORLD_DATA_DIR`), signed cookie login with rate limit, hashed image uploads.
   After the merge: the site's admin login and database replace both.
+
+## Phase 15 — mini-game of the gaming center ✅
+- Owner: there is no London room — the arch is a closed decoration; stations 5 and 6 stand opposite the counter.
+- «چالش دستهٔ گیم‌نت» (`minigames/controller/`): at any station's info panel. A symbol appears on the station's TV
+  (△ ○ ✕ □, then the D-pad); press the same button on the on-screen controller — white DualSense at the PS5
+  station, black DualShock at the PS4 ones — before its time runs out. 45 s, lives, streak multiplier, 3 levels,
+  keys I/L/K/J + arrows, 2 achievements («استاد دسته», «انگشت برق‌آسا»).
+- The result card introduces the gaming center from live data (layout + machine info, so editor changes show):
+  this station, all PS5 / PS4 stations, the tariff (never invented), and the way down from the street.

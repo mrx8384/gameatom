@@ -117,7 +117,31 @@ await page.getByRole("dialog", { name: /پلی‌استیشن ۵/ }).waitFor({ t
 check(true, "station 1 info panel opens");
 await page.screenshot({ path: `${SHOTS}/gc-08-ps5-panel.png` });
 check(await hud("تعرفهٔ این بازی هنوز در سایت ثبت نشده است"), "no invented price: tariff not registered yet");
-await page.getByRole("button", { name: "بازگشت به بازی" }).click();
+
+// ── phase 15: the controller challenge at station 1 (PS5) introduces the gaming center
+await page.getByRole("button", { name: /مینی‌گیم چالش دستهٔ گیم‌نت/ }).click();
+await page.getByRole("dialog", { name: /چالش دستهٔ گیم‌نت/ }).waitFor({ timeout: 15000 });
+await page.getByRole("button", { name: "شروع بازی" }).click();
+await page.waitForFunction(() => window.__atomMiniGame?.prompt, null, { timeout: 20000 });
+check(await page.locator('[role="group"][aria-label="دستهٔ بازی"]').getByText("PS5").isVisible(), "a white PS5 controller at station 1");
+const KEY = { triangle: "i", circle: "l", cross: "k", square: "j", up: "ArrowUp", right: "ArrowRight", down: "ArrowDown", left: "ArrowLeft" };
+for (let i = 0; i < 6; i++) {
+  const p = await page.waitForFunction(() => window.__atomMiniGame?.prompt, null, { timeout: 10000 }).then((h) => h.jsonValue());
+  await page.keyboard.press(KEY[p]);
+}
+const mid = await page.evaluate(() => ({ hits: window.__atomMiniGame.hits, score: window.__atomMiniGame.score }));
+check(mid.hits === 6 && mid.score > 60, `right buttons score (${mid.hits} hits, ${mid.score} points)`);
+await page.screenshot({ path: `${SHOTS}/gc-10-controller-game.png` });
+// a wrong button on the on-screen controller costs a life (until none are left)
+for (let i = 0; i < 3; i++) {
+  const p = await page.waitForFunction(() => window.__atomMiniGame?.prompt, null, { timeout: 10000 }).then((h) => h.jsonValue());
+  await page.getByRole("button", { name: p === "circle" ? "ضربدر" : "دایره", exact: true }).dispatchEvent("pointerdown");
+}
+await page.getByText("جان‌ها تمام شد!").waitFor({ timeout: 10000 });
+check(await page.getByText("این سیستم: سیستم ۱ — پلی‌استیشن ۵").isVisible(), "the result introduces this station (1, PS5)");
+check(await page.getByText(/پلی‌استیشن ۴: سیستم‌های ۲، ۳، ۴، ۵، ۶، ۸/).isVisible(), "…and the gaming center's PS4 stations");
+await page.screenshot({ path: `${SHOTS}/gc-11-controller-result.png` });
+await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
 await place({ x: 82.6, z: 5.55, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.25, distance: 3 });
 check(await hud("سیستم پلی‌استیشن ۴"), "prompt for station 5 (PS4) opposite the counter");
 

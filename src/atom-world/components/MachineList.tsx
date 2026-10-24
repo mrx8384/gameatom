@@ -57,7 +57,7 @@ export function MachineList() {
               </div>
               <div className={styles.listActions}>
                 {m.miniGame && (
-                  <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ listOpen: false, miniGame: m.miniGame })}>
+                  <button type="button" className={`${styles.btn} ${styles.btnPink}`} onClick={() => worldStore.set({ listOpen: false, miniGame: m.miniGame, miniGameFrom: first?.id ?? null })}>
                     🎮 مینی‌گیم
                   </button>
                 )}

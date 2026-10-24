@@ -20,5 +20,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "pool-clear", emoji: "⚽", title: "میز پاک", hint: "همهٔ توپ‌های فوت‌پول را داخل جیب بیندازید.", game: "foot-pool", test: (g, s) => g === "foot-pool" && s.cleared === true },
   { id: "pool-efficient", emoji: "🎯", title: "ضربه‌های دقیق", hint: "میز فوت‌پول را با ۱۵ ضربه یا کمتر پاک کنید.", game: "foot-pool", test: (g, s) => g === "foot-pool" && s.cleared === true && Number(s.kicks) <= 15 },
   { id: "pool-no-scratch", emoji: "🤍", title: "توپ سفید سالم", hint: "میز فوت‌پول را بدون افتادن توپ سفید پاک کنید.", game: "foot-pool", test: (g, s) => g === "foot-pool" && s.cleared === true && s.scratches === 0 },
-  { id: "explorer", emoji: "🧭", title: "گشت کامل اتم", hint: "هر سه مینی‌گیم را بازی کنید.", game: null, test: (_g, _s, played) => played.size >= 3 },
+  { id: "pad-combo", emoji: "🎮", title: "استاد دسته", hint: "در چالش دستهٔ گیم‌نت ۲۰ ضربهٔ پیاپی درست بزنید.", game: "gc-controller", test: (g, s) => g === "gc-controller" && Number(s.bestCombo) >= 20 },
+  { id: "pad-fast", emoji: "⚡", title: "انگشت برق‌آسا", hint: "در چالش دستهٔ گیم‌نت ۵۰۰ امتیاز بگیرید.", game: "gc-controller", test: (g, s) => g === "gc-controller" && Number(s.score) >= 500 },
+  { id: "explorer", emoji: "🧭", title: "گشت کامل اتم", hint: "دست‌کم سه مینی‌گیم مختلف را بازی کنید.", game: null, test: (_g, _s, played) => played.size >= 3 },
 ];

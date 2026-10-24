@@ -200,6 +200,16 @@ class AudioManager {
     this.tone(392, { gain: 0.07, decay: 0.35, type: "square", at: 0.38 });
   }
 
+  /** Controller challenge: right button (pitch climbs with the streak). */
+  padHit(combo: number) {
+    this.tone(660 * 2 ** (Math.min(combo, 24) / 24), { gain: 0.07, decay: 0.09, type: "triangle" });
+  }
+
+  /** Controller challenge: wrong button / too late. */
+  padMiss() {
+    this.tone(180, { gain: 0.07, decay: 0.18, type: "sawtooth", slideTo: 120 });
+  }
+
   countdown(last: boolean) {
     this.tone(last ? 1175 : 784, { gain: 0.08, decay: last ? 0.35 : 0.15 });
   }
