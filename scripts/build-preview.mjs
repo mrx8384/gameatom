@@ -100,7 +100,7 @@ ${["boy", "girl"].map((c) => `<script type="application/octet-stream" id="glb-${
 writeFileSync(`${out}/index.html`, html);
 
 const pub = `${root}public/atom-world`;
-for (const dir of ["textures", "photos"]) cpSync(`${pub}/${dir}`, `${out}/atom-world/${dir}`, { recursive: true });
+for (const dir of ["textures", "photos", "envs"]) cpSync(`${pub}/${dir}`, `${out}/atom-world/${dir}`, { recursive: true });
 for (const c of ["boy", "girl"]) {
   mkdirSync(`${out}/atom-world/references/characters/${c}`, { recursive: true });
   cpSync(`${pub}/references/characters/${c}/${c}-thumb.webp`, `${out}/atom-world/references/characters/${c}/${c}-thumb.webp`);

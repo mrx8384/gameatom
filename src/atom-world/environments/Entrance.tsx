@@ -10,11 +10,13 @@ import {
   ROAD,
   SIDEWALK,
   SIGN,
+  STAIR_DOOR,
   STEP,
   STEPS,
   STREET_Y,
 } from "../data/exterior";
-import { useOwnedTexture, useRepeatedTexture } from "../systems/AssetLoader";
+import { InteractiveMachine } from "../interactions/InteractiveMachine";
+import { useOwnedTexture, usePhotoTextures, useRepeatedTexture } from "../systems/AssetLoader";
 import { claddingTexture, floorTilesTexture, netTexture, persianTextTexture, shutterTexture } from "../systems/textures";
 
 const STEEL = { color: "#d9dce0", metalness: 1, roughness: 0.22 } as const;
@@ -30,6 +32,7 @@ const WINDOW_TOP = 4.3;
  * Sizes are estimated from the single exterior photo.
  */
 export function Entrance() {
+  const [stairView] = usePhotoTextures(["/atom-world/envs/gaming-center/street-door-view.webp"]);
   const z = HALL.halfLength;
   const hw = HALL.halfWidth;
   const winW = ENTRANCE_DOOR.xMin + hw;
@@ -175,6 +178,23 @@ export function Entrance() {
           </mesh>
         ))}
       </group>
+      {/* ── open door to the gaming-center stairs (photo of the stairs seen from the street) */}
+      <InteractiveMachine id="gc-street-door" markerHeight={STREET_Y + STAIR_DOOR.height + 0.35} markerAt={[(STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2, FACADE_Z + 0.3]}>
+        <mesh position={[(STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2, STREET_Y + STAIR_DOOR.height / 2, FACADE_Z + 0.025]}>
+          <planeGeometry args={[STAIR_DOOR.xMax - STAIR_DOOR.xMin, STAIR_DOOR.height]} />
+          <meshBasicMaterial map={stairView} toneMapped={false} />
+        </mesh>
+        {[STAIR_DOOR.xMin, STAIR_DOOR.xMax].map((x) => (
+          <mesh key={x} position={[x, STREET_Y + STAIR_DOOR.height / 2, FACADE_Z + 0.04]}>
+            <boxGeometry args={[0.08, STAIR_DOOR.height, 0.06]} />
+            <meshStandardMaterial color="#f4f2ec" roughness={0.5} />
+          </mesh>
+        ))}
+        <mesh position={[(STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2, STREET_Y + STAIR_DOOR.height, FACADE_Z + 0.04]}>
+          <boxGeometry args={[STAIR_DOOR.xMax - STAIR_DOOR.xMin + 0.08, 0.08, 0.06]} />
+          <meshStandardMaterial color="#f4f2ec" roughness={0.5} />
+        </mesh>
+      </InteractiveMachine>
       <mesh position={[(SIGN.xMin + SIGN.xMax) / 2, (SIGN.yMin + SIGN.yMax) / 2, FACADE_Z + 0.07]} castShadow>
         <boxGeometry args={[SIGN.xMax - SIGN.xMin, SIGN.yMax - SIGN.yMin, 0.12]} />
         <meshStandardMaterial color="#f3f1ec" roughness={0.6} />

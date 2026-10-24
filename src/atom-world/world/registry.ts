@@ -1,16 +1,17 @@
 import type { Box } from "../data/environment";
 import { amusement } from "../environments/amusement";
 import { constructionZone } from "../environments/construction-zone";
+import { gamingCenter } from "../environments/gaming-center";
 import type { Surface } from "../systems/AudioManager";
 import type { EnvironmentDef, Interactable, PortalDef, Spawn, TravelTarget } from "./types";
 
 /**
- * All environments of ATOM World. To add one (e.g. the gaming center, once its real photos and
- * measurements are in): create `environments/<id>/index.ts` + `Scene.tsx` and add it to this list.
+ * All environments of ATOM World. To add one: create `environments/<id>/index.ts` + `Scene.tsx`
+ * and add it to this list (docs/ENVIRONMENTS.md).
  * The character, camera, collisions, interactions, menus and mini-games need no change.
  * The first entry is where a session starts.
  */
-export const ENVIRONMENTS: EnvironmentDef[] = [amusement, constructionZone];
+export const ENVIRONMENTS: EnvironmentDef[] = [amusement, constructionZone, gamingCenter];
 
 export const START_ENV = ENVIRONMENTS[0].id;
 
@@ -32,6 +33,25 @@ export function distanceToEnv(e: EnvironmentDef, x: number, z: number) {
   return Math.hypot(dx, dz);
 }
 
+/**
+ * How far a point is from an environment for preloading: the nearer of its own rectangle and any
+ * doorway of another environment that leads into it (a basement reached by a street door is far
+ * away in world space, but its scene should start loading as the player walks up to that door).
+ */
+export function preloadDistanceTo(e: EnvironmentDef, x: number, z: number, list = ENVIRONMENTS) {
+  let d = distanceToEnv(e, x, z);
+  for (const other of list) {
+    if (other.id === e.id) continue;
+    for (const p of other.portals) if (p.to.env === e.id) d = Math.min(d, Math.hypot(x - p.at[0], z - p.at[2]));
+  }
+  return d;
+}
+
+/** The environment an area id belongs to. */
+export function envOfArea(area: string, list = ENVIRONMENTS): EnvironmentDef | undefined {
+  return list.find((e) => area in e.areaLabels);
+}
+
 export function buildWorldColliders(list = ENVIRONMENTS): Box[] {
   return list.flatMap((e) => e.colliders());
 }
@@ -49,7 +69,7 @@ export function allPortals(list = ENVIRONMENTS): PortalDef[] {
 
 /** Every interactable: machines of all environments plus their doorways. */
 export function worldInteractables(list = ENVIRONMENTS): Interactable[] {
-  return [...list.flatMap((e) => e.interactables), ...allPortals(list).map((p) => ({ id: p.id, machineId: portalMachineId(p), position: p.at, radius: p.radius }))];
+  return [...list.flatMap((e) => e.interactables), ...allPortals(list).map((p) => ({ id: p.id, machineId: portalMachineId(p), position: p.at, radius: p.promptRadius ?? p.radius }))];
 }
 
 /** Area id is "<env>" or a finer one inside it ("ground", "upper"…); unique across environments. */

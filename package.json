@@ -10,7 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/model.mjs && node tests/e2e/devices.mjs && node tests/e2e/minigames.mjs && node tests/e2e/offline.mjs && node tests/e2e/online.mjs && node tests/e2e/a11y.mjs",
+    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/model.mjs && node tests/e2e/devices.mjs && node tests/e2e/minigames.mjs && node tests/e2e/offline.mjs && node tests/e2e/online.mjs && node tests/e2e/a11y.mjs && node tests/e2e/gaming-center.mjs",
     "test:preview": "node scripts/build-preview.mjs && node tests/e2e/preview.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },

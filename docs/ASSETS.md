@@ -35,6 +35,13 @@ the real artwork, position and colours, but have photo noise, reflections and li
 | `mural-upper-dice.jpg`, `mural-upper-cards.jpg` | footballs-tables-gray-sofa.jpg (also reused on side walls that have no photo) |
 | `mural-excavator.jpg` | construction-zone.jpg |
 
+Gaming center (`scripts/make-gaming-center-textures.sh` → `public/atom-world/envs/gaming-center/`, from
+`references/gaming-center/`): `mural-castle` (04), `mural-london` (06), `mural-paris` (07), `wall-portraits` (08),
+`mural-train` (02), `counter-shelves` and `controllers-wall` (03), `stone-wall` (11), `painting-paris` (06),
+`poster-deer` (07), `street-door-view` (14, the view through the street door). Murals are cropped above the
+furniture, which is modelled. Drawn in code (`environments/gaming-center/textures.ts`): station number signs,
+the «برگزاری تورنومنت» chalkboard, the coffee-cup logo, the WELCOME paddle, white wall panels.
+
 Drawn in code (`src/atom-world/systems/textures.ts`): floor tiles, ceiling panels, marble-look
 cladding, wood panelling, **ATOM GAME CLUB branding strip (re-drawing — replace with the print file)**,
 counter "ATOM" lettering, clock, kids' carpet (generic pattern — the real one has licensed cartoon
@@ -51,6 +58,7 @@ characters, which we do not copy), safety net. The round badge uses the official
 | Staircase | Built after the photo with real step colliders; open since phase 2. |
 | Upper floor | Built from 2 photos. Field, FOOTBALLS tables, sofa, column are primitive models; side-wall graffiti placement is approximate (reuses the photographed sections). |
 | Construction zone | Primitive models of the toys and the pit; room size estimated; separate module (location unknown). |
+| Gaming center | Built from 15 photos: grey tufted sofas, metal armchairs, TVs on cabinets, counter, fridge, column are primitive models; **layout and sizes estimated** (`environments/gaming-center/layout.ts`), map marked «طرح موقت». |
 | Hall dimensions & layout | **Estimated from photos** (`src/atom-world/data/environment.ts`), mini-map marked «طرح موقت». |
 
 ## 4. 3D files still needed (full spec for the artist: [`CHARACTER_MODEL_BRIEF.md`](CHARACTER_MODEL_BRIEF.md))
@@ -86,3 +94,5 @@ model: { url: "/atom-world/models/atom-boy.glb", height: 1.55, clips: { idle: "I
 6. The **number of air-hockey tables** (3 are visible across the photos) and their exact spots.
 7. Original **artwork files**: murals, ATOM branding strip, air-hockey graphics.
 8. **Tariffs / descriptions** of each game as registered on the site (none are shown until then).
+9. **Gaming center**: the number of the train room's station (probably 7), and where the stair door opens into
+   the hall. A few measurements (hall length/width) would make it exact.

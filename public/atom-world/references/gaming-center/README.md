@@ -1,7 +1,8 @@
 # Gaming center (گیم‌نت) — reference photos
 
-Received from the owner. **Not modelled yet** (owner's instruction). Design references only: not part
-of the offline copy, never shown in the game as-is.
+Received from the owner. Modelled in phase 13 as `src/atom-world/environments/gaming-center/` (approximate
+layout, see its `layout.ts`). These originals are design references: not part of the offline copy; the game uses
+the rectified / resized copies in `public/atom-world/envs/gaming-center/`.
 
 | File | What it shows |
 |---|---|
@@ -23,10 +24,12 @@ of the offline copy, never shown in the game as-is.
 Every play station = a TV on a low cabinet + grey tufted sofas / armchairs, numbered with a
 controller-shaped sign (1–12 seen). Floor: large light tiles; ceiling: perforated white panels.
 
-## Still needed before modelling (no guessing)
+## Owner's answers (phase 13)
 
-1. A rough floor plan with measurements (room lengths/widths, where the stairs arrive, where the
-   arch and the train-mural room are, ceiling height).
-2. Which station numbers are in which room, and what is played there (PS5 / PS4 / …).
-3. Whether the train-mural room is part of the gaming center or another room.
-4. Tariffs and descriptions — only from the site's admin panel (as for the hall).
+1. Floor plan: none — the layout is estimated from these photos.
+2. Station positions: as seen in the photos.
+3. Consoles: station 1 is a PS5, stations 2–12 are PS4.
+4. The train-mural room is part of the gaming center.
+
+Still open (not guessed): the number of the train room's station (probably 7), a sign for station 1, where the
+stair door opens into the hall, tariffs (only from the site's admin panel).

@@ -16,6 +16,11 @@ export const STEPS = { xMin: ENTRANCE_DOOR.xMin - 0.15, xMax: ENTRANCE_DOOR.xMax
 /** Residential door of the building (white slatted) and the lit «اتم گیم کلاب» sign above it. */
 export const BUILDING_DOOR = { xMin: 5.6, xMax: 8.2, height: 3.3 } as const;
 export const SIGN = { xMin: 4.75, xMax: 12, yMin: 3.6, yMax: 5.2 } as const;
+/**
+ * Open doorway right of the slatted door, also under the sign: stairs down to the gaming center
+ * (gaming-center/15-street-facade-sign.jpg, 14-entrance-door-stairs-from-street.jpg).
+ */
+export const STAIR_DOOR = { xMin: 8.6, xMax: 9.9, height: 2.5 } as const;
 
 /** Wire cage (outdoor AC unit) under the shop window, and the street lamp. */
 export const CAGE = { xMin: -4.3, xMax: -0.3, depth: 0.5 } as const;

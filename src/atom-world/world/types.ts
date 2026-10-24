@@ -47,7 +47,18 @@ export interface EnvironmentDef {
   menuTravel?: { label: string; spawn?: string };
   /** Files under /public this environment downloads (offline copy, documentation). */
   assets?: string[];
+  /** Its mini-map, drawn from data (world coordinates). Without one the map says it is not mapped. */
+  mapPlan?: MapPlan;
 }
+
+/** A data-driven floor plan for the mini-map: shapes in world x / z, in metres. */
+export interface MapPlan {
+  viewBox: { x: number; y: number; w: number; h: number };
+  shapes: MapShape[];
+}
+export type MapShape =
+  | { kind: "rect"; x0: number; z0: number; x1: number; z1: number; fill: string; opacity?: number; rx?: number; /** interactable id to highlight */ hot?: string }
+  | { kind: "text"; x: number; z: number; text: string; size?: number; fill?: string };
 
 export interface Interactable {
   id: string;
@@ -81,6 +92,8 @@ export interface PortalDef {
   prompt: string;
   /** Walking into the doorway travels (no key press). */
   walkThrough?: boolean;
+  /** Distance at which the prompt shows (and E travels); default `radius`. Lets a walk-through door announce itself before you reach it. */
+  promptRadius?: number;
 }
 
 export interface EnvSceneProps {

@@ -145,13 +145,20 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - «کاهش حرکت» (follows the device setting), «اندازهٔ متن» (3 sizes), full keyboard play (focus kept in dialogs,
   focus returned on close, camera and map keys), screen-reader announcements; axe on every panel.
 
-## Phase 13 — modular environments, ready for the gaming center ✅ (no gaming center built yet)
+## Phase 13 — modular environments and the gaming center ✅
 - Environments are modules on one shared core (character, camera, input, collisions, interactions, menus,
   mini-games): `world/types.ts`, `world/registry.ts`, `environments/amusement/`, `environments/construction-zone/`.
 - Each environment: own world rectangle, colliders, spawns, doorways (door / stairs / corridor / path / menu,
   optional walk-through), areas and a lazily loaded scene (separate download). Travel keeps the character.
 - The menu, the games list, the HUD labels and the map read places from the registry; registry checks in tests,
   including a test-only third environment that plugs in without core changes.
-- Gaming-center photos saved as references; the real connection (street door under the orange sign → stairs down)
-  is documented. Modelling waits for a floor plan — `docs/ENVIRONMENTS.md`.
+- 🎮 Gaming center (گیم‌نت) built from the owner's 15 photos once they arrived: `environments/gaming-center/`.
+  Reached by its real path — the street door under the orange sign, 14 steps down (walk in, walk out). Main hall
+  with the counter (purple shelves, prize wheel, fridge, controllers wall), the tournament chalkboard (opens the
+  events panel), castle / Paris / portrait-café murals, the London room behind the arch and the train-mural room;
+  stations 1 (PS5) and 2–12 (PS4) with their wall signs. Wall art is rectified from the photos.
+  **Approximate layout**: the owner has no floor plan; sizes are estimated from the photos (`layout.ts`).
+- Loads on demand (only when walking up to its door), own map plan as data, offline copy included.
+- Core additions, all generic: preload near a doorway that leads into an environment, a wider prompt radius for
+  walk-through doors, data-driven map plans (`EnvironmentDef.mapPlan`).
 - Also: air-hockey friendly-tournament bracket logic (4 / 8 players), UI not wired yet.

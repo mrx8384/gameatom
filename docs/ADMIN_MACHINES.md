@@ -33,7 +33,8 @@ The same JSON may also carry `rewards` (prize text per achievement, ≤ 120 char
 }
 ```
 
-- Machine ids: `air-hockey`, `construction-machines`, `foot-pool`, `footballs-table`, `shop-counter`
+- Machine ids: `air-hockey`, `construction-machines`, `foot-pool`, `footballs-table`, `shop-counter`;
+  gaming center: `gc-ps5` (station 1), `gc-ps4` (stations 2–12), `gc-counter`
   (see `src/atom-world/data/machines.ts`). Unknown ids and fields are ignored.
 - Everything is validated again in the browser (`src/atom-world/data/remoteMachines.ts`, tests in
   `tests/unit/remoteMachines.test.ts`): wrong version, junk, unsafe photo URLs (`javascript:`,

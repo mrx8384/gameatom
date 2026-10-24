@@ -23,6 +23,8 @@ import { type Area, areaAt, WORLD_INTERACTABLES } from "../data/world";
 import { playerPose, useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
 import { AREA_LABEL } from "./GameHUD";
+import { envOfArea } from "../world/registry";
+import type { MapPlan } from "../world/types";
 
 const PAD = 0.6;
 const hw = HALL.halfWidth;
@@ -128,9 +130,10 @@ function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area;
   const focusSpot = focusId ? WORLD_INTERACTABLES.find((i) => i.id === focusId) : undefined;
 
   const plan = area === "street" ? "ground" : area;
-  // a new environment brings its own plan once it is measured; until then say so instead of a wrong map
-  if (!KNOWN_PLANS.includes(plan)) return <p className={styles.noPlan}>نقشهٔ این بخش هنوز ثبت نشده است.</p>;
-  let vb = plan === "zone" ? ZONE_VB : plan === "upper" ? UPPER_VB : HALL_VB;
+  // other environments bring their own plan as data (EnvironmentDef.mapPlan); without one, say so
+  const envPlan = KNOWN_PLANS.includes(plan) ? undefined : envOfArea(area)?.mapPlan;
+  if (!KNOWN_PLANS.includes(plan) && !envPlan) return <p className={styles.noPlan}>نقشهٔ این بخش هنوز ثبت نشده است.</p>;
+  let vb = envPlan ? envPlan.viewBox : plan === "zone" ? ZONE_VB : plan === "upper" ? UPPER_VB : HALL_VB;
   if (win && plan === "ground") {
     const top = Math.min(Math.max(pose.z - win / 2, -hl - PAD), SIDEWALK.zMax - win);
     vb = { ...HALL_VB, y: top, h: win };
@@ -141,6 +144,7 @@ function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area;
       {plan === "ground" && <GroundPlan labels={labels} hot={hot} />}
       {plan === "upper" && <UpperPlan labels={labels} hot={hot} />}
       {plan === "zone" && <ZonePlan labels={labels} hot={hot} />}
+      {envPlan && <DataPlan plan={envPlan} labels={labels} hot={hot} />}
       {focusSpot && (
         <circle
           className={styles.pulse}
@@ -264,6 +268,23 @@ function UpperPlan({ labels, hot }: PlanProps) {
             لبهٔ نیم‌طبقه (تور)
           </text>
         </g>
+      )}
+    </>
+  );
+}
+
+/** A plan described as data by its environment module. */
+function DataPlan({ plan, labels, hot }: PlanProps & { plan: MapPlan }) {
+  return (
+    <>
+      {plan.shapes.map((sh, i) =>
+        sh.kind === "rect" ? (
+          <rect key={i} {...rect(sh.x0, sh.z0, sh.x1, sh.z1)} fill={sh.fill} opacity={sh.opacity} rx={sh.rx} stroke={sh.hot ? hot(sh.hot) : undefined} strokeWidth={sh.hot ? 0.18 : undefined} />
+        ) : labels || /^[\d۰-۹]+$/.test(sh.text) ? (
+          <text key={i} {...LABEL_PROPS} x={sh.x} y={sh.z} fontSize={sh.size ?? LABEL_PROPS.fontSize} fill={sh.fill ?? LABEL_PROPS.fill}>
+            {sh.text}
+          </text>
+        ) : null,
       )}
     </>
   );

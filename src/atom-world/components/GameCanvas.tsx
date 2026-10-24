@@ -12,7 +12,7 @@ import { audio } from "../systems/AudioManager";
 import { releasePhotoTextures } from "../systems/AssetLoader";
 import { CameraController } from "../systems/CameraController";
 import { QUALITY_PRESETS, type QualityLevel, type QualityPreset } from "../systems/QualityManager";
-import { distanceToEnv, ENVIRONMENTS } from "../world/registry";
+import { ENVIRONMENTS, preloadDistanceTo } from "../world/registry";
 import type { EnvironmentDef, EnvSceneProps } from "../world/types";
 import { RuntimeContext, type RuntimeRef, useRuntimeRef } from "../systems/runtime";
 
@@ -103,7 +103,7 @@ function EnvSlot({ env, quality, preset }: { env: EnvironmentDef; quality: Quali
 
 /**
  * Loads an "after-initial" environment right away, an "on-demand" one when the player travels there
- * or comes within its preload distance. Once loaded it stays (hidden when not active).
+ * or comes within its preload distance (of its area, or of a doorway leading into it). Once loaded it stays (hidden when not active).
  */
 function LazyEnv({ env, quality, preset }: { env: EnvironmentDef; quality: QualityLevel; preset: QualityPreset }) {
   const rtRef = useRuntimeRef();
@@ -113,7 +113,7 @@ function LazyEnv({ env, quality, preset }: { env: EnvironmentDef; quality: Quali
   useFrame(() => {
     if (want) return;
     const p = rtRef.current.player;
-    if (distanceToEnv(env, p.x, p.z) < (env.preloadDistance ?? 12)) setWanted(true);
+    if (preloadDistanceTo(env, p.x, p.z) < (env.preloadDistance ?? 12)) setWanted(true);
   });
   if (!want) return null;
   return (

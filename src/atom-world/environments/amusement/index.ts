@@ -1,5 +1,5 @@
 import { buildGroundFloorColliders, HALL, INTERACTABLES, KIDS_CARPET, type Box, box } from "../../data/environment";
-import { baseFloorAt, buildExteriorColliders, FACADE_Z, STREET_SPAWN, STREET_Y } from "../../data/exterior";
+import { baseFloorAt, buildExteriorColliders, FACADE_Z, STAIR_DOOR, STREET_SPAWN, STREET_Y } from "../../data/exterior";
 import { CAGE_STOOL, EDGE, FOOT_POOL, FOOTBALLS_SIZE, FOOTBALLS_TABLES, GRAY_SOFA, SCORE_STOOL, UPPER_INTERACTABLES, UPPER_Y, WOOD_PILLAR } from "../../data/upperFloor";
 import type { EnvironmentDef } from "../../world/types";
 
@@ -39,8 +39,22 @@ export const amusement: EnvironmentDef = {
     default: { x: STREET_SPAWN.x, y: STREET_Y, z: STREET_SPAWN.z, heading: STREET_SPAWN.heading },
     // inside, next to the counter (where you arrive from places that have no confirmed doorway yet)
     counter: { x: 1.6, y: 0, z: 3.0, heading: Math.PI },
+    // on the sidewalk in front of the gaming-center door, looking along the street towards the hall
+    "gaming-door": { x: (STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2, y: STREET_Y, z: FACADE_Z + 1.5, heading: -Math.PI / 2 },
   },
-  portals: [],
+  portals: [
+    // the street door under the orange sign: stairs down to the gaming center (walk in)
+    {
+      id: "gc-street-door",
+      kind: "stairs",
+      at: [(STAIR_DOOR.xMin + STAIR_DOOR.xMax) / 2, STREET_Y + 1, FACADE_Z + 0.35],
+      radius: 0.6,
+      promptRadius: 1.9,
+      to: { env: "gaming-center", spawn: "from-street" },
+      prompt: "🎮 پایین رفتن به گیم‌نت",
+      walkThrough: true,
+    },
+  ],
   areaAt: (_x, y, z) => (z > FACADE_Z - 0.05 ? "street" : y > UPPER_Y - 0.4 ? "upper" : "ground"),
   areaLabels: { street: "ورودی مجموعه", ground: "طبقهٔ همکف", upper: "طبقهٔ دوم" },
   surfaceAt: (x, y, z, onStairs) => {
