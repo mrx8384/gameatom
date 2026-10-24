@@ -1,8 +1,10 @@
 import type { Box } from "../data/environment";
 import { amusement } from "../environments/amusement";
+import { slotText } from "./slots";
 import { constructionZone } from "../environments/construction-zone";
 import { gamingCenter } from "../environments/gaming-center";
 import type { Surface } from "../systems/AudioManager";
+import { type ItemChanges, itemColliders, itemInteractable, NO_CHANGES, resolveItems, type WorldItem } from "./items";
 import type { EnvironmentDef, Interactable, PortalDef, Spawn, TravelTarget } from "./types";
 
 /**
@@ -52,8 +54,38 @@ export function envOfArea(area: string, list = ENVIRONMENTS): EnvironmentDef | u
   return list.find((e) => area in e.areaLabels);
 }
 
+/** Floor height of an item's level. */
+export function itemY(item: WorldItem, list = ENVIRONMENTS) {
+  return envById(item.env, list)?.levels.find((l) => l.id === item.level)?.y ?? 0;
+}
+
+// the manager's changes (admin editor), applied before a session starts
+let changes: ItemChanges = NO_CHANGES;
+const resolvedCache = new WeakMap<EnvironmentDef[], { changes: ItemChanges; items: WorldItem[] }>();
+
+/** Applies the manager's item changes (move / turn / hide / add) for the next session. */
+export function setItemChanges(c: ItemChanges) {
+  changes = c;
+}
+
+export function currentItemChanges() {
+  return changes;
+}
+
+/** Every item of the world: built-in ones with the manager's changes, and the added ones. */
+export function worldItems(list = ENVIRONMENTS): WorldItem[] {
+  const hit = resolvedCache.get(list);
+  if (hit && hit.changes === changes) return hit.items;
+  const items = resolveItems(
+    list.flatMap((e) => e.items),
+    { items: changes.items, added: changes.added.filter((a) => list.some((e) => e.id === a.env)) },
+  );
+  resolvedCache.set(list, { changes, items });
+  return items;
+}
+
 export function buildWorldColliders(list = ENVIRONMENTS): Box[] {
-  return list.flatMap((e) => e.colliders());
+  return [...list.flatMap((e) => e.colliders()), ...worldItems(list).flatMap((i) => itemColliders(i, itemY(i, list)))];
 }
 
 export function worldBaseFloor(x: number, z: number, list = ENVIRONMENTS) {
@@ -69,7 +101,10 @@ export function allPortals(list = ENVIRONMENTS): PortalDef[] {
 
 /** Every interactable: machines of all environments plus their doorways. */
 export function worldInteractables(list = ENVIRONMENTS): Interactable[] {
-  return [...list.flatMap((e) => e.interactables), ...allPortals(list).map((p) => ({ id: p.id, machineId: portalMachineId(p), position: p.at, radius: p.promptRadius ?? p.radius }))];
+  const items = worldItems(list)
+    .map((i) => itemInteractable(i, itemY(i, list)))
+    .filter((i): i is Interactable => i !== null);
+  return [...list.flatMap((e) => e.interactables), ...items, ...allPortals(list).map((p) => ({ id: p.id, machineId: portalMachineId(p), position: p.at, radius: p.promptRadius ?? p.radius }))];
 }
 
 /** Area id is "<env>" or a finer one inside it ("ground", "upper"…); unique across environments. */
@@ -78,7 +113,7 @@ export function areaAt(x: number, y: number, z = 0, list = ENVIRONMENTS): string
 }
 
 export function areaLabel(area: string, list = ENVIRONMENTS): string {
-  for (const e of list) if (area in e.areaLabels) return e.areaLabels[area];
+  for (const e of list) if (area in e.areaLabels) return slotText(`area:${area}`, e.areaLabels[area]);
   return "";
 }
 
@@ -116,6 +151,12 @@ export function validateEnvironments(list: EnvironmentDef[]): string[] {
     if (!e.spawns.default) errors.push(`${e.id}: no default spawn`);
     for (const [name, s] of Object.entries(e.spawns)) if (!inside(e, s.x, s.z)) errors.push(`${e.id}: spawn "${name}" outside its bounds`);
     for (const i of e.interactables) if (!inside(e, i.position[0], i.position[2])) errors.push(`${e.id}: interactable "${i.id}" outside its bounds`);
+    for (const i of e.items) {
+      if (!inside(e, i.x, i.z)) errors.push(`${e.id}: item "${i.id}" outside its bounds`);
+      if (i.env !== e.id) errors.push(`${e.id}: item "${i.id}" belongs to "${i.env}"`);
+      if (!e.levels.some((l) => l.id === i.level)) errors.push(`${e.id}: item "${i.id}" on unknown level "${i.level}"`);
+    }
+    if (e.levels.length === 0) errors.push(`${e.id}: no floor level`);
     for (const b of e.colliders()) if (!inside(e, b.min[0], b.min[2]) || !inside(e, b.max[0], b.max[2])) errors.push(`${e.id}: a collider is outside its bounds`);
     for (const p of e.portals) {
       if (!inside(e, p.at[0], p.at[2])) errors.push(`${e.id}: portal "${p.id}" outside its bounds`);
@@ -128,6 +169,11 @@ export function validateEnvironments(list: EnvironmentDef[]): string[] {
       const area = e.areaAt(s.x, s.y, s.z);
       if (!(area in e.areaLabels)) errors.push(`${e.id}: area "${area}" has no label`);
     }
+  }
+  const itemIds = new Set<string>();
+  for (const it of list.flatMap((e) => e.items)) {
+    if (itemIds.has(it.id)) errors.push(`item id "${it.id}" is used twice`);
+    itemIds.add(it.id);
   }
   for (let i = 0; i < list.length; i++)
     for (let j = i + 1; j < list.length; j++) {

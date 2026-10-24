@@ -6,8 +6,6 @@ import {
   CAGE_STOOL,
   FOOT_POOL,
   FOOTBALLS_SIZE,
-  FOOTBALLS_TABLES,
-  GRAY_SOFA,
   SCORE_STOOL,
   UPPER_MURALS,
   UPPER_Y,
@@ -15,7 +13,8 @@ import {
 } from "../data/upperFloor";
 import { InteractiveMachine } from "../interactions/InteractiveMachine";
 import { useOwnedTexture, usePhotoTextures, useRepeatedTexture } from "../systems/AssetLoader";
-import { ceilingTilesTexture, footballsLabelTexture, netTexture, scoreboardTexture, woodTexture } from "../systems/textures";
+import { ceilingTilesTexture, scoreboardTexture, woodTexture } from "../systems/textures";
+import { ItemsLayer } from "../world/ItemsLayer";
 
 const UPPER_PHOTOS = [...new Set(UPPER_MURALS.map((m) => m.texture)), "/atom-world/textures/atom-logo.webp"];
 const GRAFFITI_BASE = "#b4b5b7";
@@ -36,8 +35,6 @@ export function UpperFloor({ castShadow }: { castShadow: boolean }) {
   const wallH = HALL.height - UPPER_Y;
   const ceiling = useRepeatedTexture(ceilingTilesTexture, HALL.width / 1.2, depth / 1.2);
   const wood = useRepeatedTexture(woodTexture, 1, 2);
-  const net = useRepeatedTexture(netTexture, 10, 8);
-  const label = useOwnedTexture(footballsLabelTexture);
   const score = useOwnedTexture(scoreboardTexture);
 
   return (
@@ -91,13 +88,8 @@ export function UpperFloor({ castShadow }: { castShadow: boolean }) {
         <FootPoolField logo={logo} castShadow={castShadow} />
       </InteractiveMachine>
 
-      {FOOTBALLS_TABLES.map((t) => (
-        <group key={t.id} position={[t.x, UPPER_Y, t.z]}>
-          <InteractiveMachine id={t.id} markerHeight={1.75}>
-            <FootballsTable label={label} net={net} castShadow={castShadow} />
-          </InteractiveMachine>
-        </group>
-      ))}
+      {/* FOOTBALLS tables, grey sofa and anything the manager placed up here */}
+      <ItemsLayer level="upper" envId="amusement" castShadow={castShadow} />
 
       {/* wooden stool with the flip scoreboard */}
       <group position={[SCORE_STOOL.x, UPPER_Y, SCORE_STOOL.z]}>
@@ -119,7 +111,6 @@ export function UpperFloor({ castShadow }: { castShadow: boolean }) {
         </mesh>
       </group>
 
-      <GraySofa castShadow={castShadow} />
     </group>
   );
 }
@@ -182,7 +173,7 @@ function FootPoolField({ logo, castShadow }: { logo: THREE.Texture; castShadow: 
 }
 
 /** "FOOTBALLS" cage table: black steel frame, white net sides, red inner panels, top grid. */
-function FootballsTable({ label, net, castShadow }: { label: THREE.Texture; net: THREE.Texture; castShadow: boolean }) {
+export function FootballsTable({ label, net, castShadow }: { label: THREE.Texture; net: THREE.Texture; castShadow: boolean }) {
   const { x: W, z: D, height: H } = FOOTBALLS_SIZE;
   const bar = { color: "#111214", roughness: 0.4, metalness: 0.5 } as const;
   const posts: [number, number][] = [
@@ -260,11 +251,11 @@ function FootballsTable({ label, net, castShadow }: { label: THREE.Texture; net:
 }
 
 /** Grey-blue patterned two-seat sofa with dark carved legs (against the right wall, facing -x). */
-function GraySofa({ castShadow }: { castShadow: boolean }) {
-  const s = GRAY_SOFA;
+export function GraySofa({ length, depth = 0.85, castShadow }: { length: number; depth?: number; castShadow: boolean }) {
+  const s = { length, depth };
   const fabric = { color: "#566273", roughness: 0.95 } as const;
   return (
-    <group position={[s.x, UPPER_Y, s.z]} rotation-y={-Math.PI / 2}>
+    <group>
       <mesh position={[0, 0.3, 0.02]} castShadow={castShadow}>
         <boxGeometry args={[s.length, 0.26, s.depth - 0.1]} />
         <meshStandardMaterial {...fabric} />

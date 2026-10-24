@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { Box, Vec3 } from "../data/environment";
 import type { Surface } from "../systems/AudioManager";
 import type { QualityLevel, QualityPreset } from "../systems/QualityManager";
+import type { WorldItem } from "./items";
 
 /**
  * One 3D environment of ATOM World (the amusement hall, the RC club, later the gaming center…).
@@ -22,8 +23,12 @@ export interface EnvironmentDef {
   colliders: () => Box[];
   /** Ground height without colliders (e.g. a lower sidewalk). Default 0. */
   baseFloor?: (x: number, z: number) => number;
-  /** Machines and services the player can walk up to. */
+  /** Fixed machines and services the player can walk up to (movable ones are `items`). */
   interactables: Interactable[];
+  /** Floor levels (id, floor height, Persian name); items stand on one of them. */
+  levels: { id: string; y: number; label: string }[];
+  /** Built-in movable furniture and machines (the admin editor can move, turn, hide and add). */
+  items: WorldItem[];
   /** Named entry points; `default` is required. */
   spawns: Record<string, Spawn> & { default: Spawn };
   /** Doors, corridors, stairs or paths to other environments (see PortalDef). */

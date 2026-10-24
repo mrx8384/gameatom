@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AIR_HOCKEY_SIZE, AIR_HOCKEY_TABLES } from "../data/environment";
+import { AIR_HOCKEY_SIZE } from "../data/environment";
+import { toWorldXZ } from "../world/items";
+import { worldItems } from "../world/registry";
 import { FOOT_POOL, UPPER_Y } from "../data/upperFloor";
 
 /**
@@ -22,11 +24,14 @@ interface Halo {
 function halos(): Halo[] {
   const out: Halo[] = [];
   const { x: W, z: D, height: H } = AIR_HOCKEY_SIZE;
-  for (const t of AIR_HOCKEY_TABLES) {
+  for (const t of worldItems().filter((i) => i.kind === "air-hockey" && i.env === "amusement")) {
+    const y = t.level === "upper" ? UPPER_Y : 0;
     for (const s of [1, -1]) {
       // vertical halo just outside each long rail, plus a faint one lying on the rim
-      out.push({ pos: [t.x, H + 0.04, t.z + (D / 2 + 0.01) * s], rot: [0, s === 1 ? 0 : Math.PI], size: [W + 0.25, 0.32], color: "#3d8bff", strength: 0.55 });
-      out.push({ pos: [t.x, H + 0.035, t.z + (D / 2 - 0.05) * s], rot: [-Math.PI / 2, 0], size: [W, 0.3], color: "#3d8bff", strength: 0.35 });
+      const [ox, oz] = toWorldXZ(t, 0, (D / 2 + 0.01) * s);
+      const [rx, rz] = toWorldXZ(t, 0, (D / 2 - 0.05) * s);
+      out.push({ pos: [ox, y + H + 0.04, oz], rot: [0, (s === 1 ? 0 : Math.PI) + t.rotY], size: [W + 0.25, 0.32], color: "#3d8bff", strength: 0.55 });
+      out.push({ pos: [rx, y + H + 0.035, rz], rot: [-Math.PI / 2, t.rotY], size: [W, 0.3], color: "#3d8bff", strength: 0.35 });
     }
   }
   const f = FOOT_POOL;
@@ -71,7 +76,7 @@ export function Glows() {
     const col = new THREE.Color();
     list.forEach((h, i) => {
       o.position.set(...h.pos);
-      o.rotation.set(h.rot[0], h.rot[1], 0);
+      o.rotation.set(h.rot[0], h.rot[1], 0, "YXZ"); // turn about y after tilting
       o.scale.set(h.size[0], h.size[1], 1);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);

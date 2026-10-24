@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { boardTournaments, eventsStore, formatStart, STATUS_LABEL, type TournamentItem } from "../data/events";
 import { EVENTS_BOARD } from "../data/environment";
-import { InteractiveMachine } from "../interactions/InteractiveMachine";
 import { worldStore } from "../store";
 
 const W = 1024;
@@ -13,7 +12,8 @@ const H = 648;
 
 /**
  * Virtual tournaments & events board: a floating hologram (not a real object of the club). It shows
- * up to three tournaments from the site; walking up to it opens the full list.
+ * up to three tournaments from the site; walking up to it opens the full list. Drawn at its item's
+ * place (the «events-board» item, movable in the admin editor).
  */
 export function EventBoard() {
   const { canvas, tex } = useMemo(() => {
@@ -54,8 +54,8 @@ export function EventBoard() {
 
   const { width: bw, height: bh } = EVENTS_BOARD;
   return (
-    <InteractiveMachine id="events-board" markerHeight={EVENTS_BOARD.y + bh / 2 + 0.35} markerAt={[EVENTS_BOARD.x, EVENTS_BOARD.z]}>
-      <group position={[EVENTS_BOARD.x, EVENTS_BOARD.y, EVENTS_BOARD.z]} rotation-y={EVENTS_BOARD.heading} ref={group}>
+    <group>
+      <group position={[0, EVENTS_BOARD.y, 0]} ref={group}>
         {/* glow behind the panel */}
         <mesh position={[0, 0, -0.01]} userData={{ noBatch: true }}>
           <planeGeometry args={[bw + 0.14, bh + 0.14]} />
@@ -71,7 +71,7 @@ export function EventBoard() {
           <meshBasicMaterial color="#39ff88" transparent opacity={0.08} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
         </mesh>
       </group>
-    </InteractiveMachine>
+    </group>
   );
 }
 

@@ -4,6 +4,7 @@ import { useLoader } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useState } from "react";
 import * as THREE from "three";
 import { useWorld } from "../store";
+import { resolveArt } from "../world/slots";
 
 /** Wall-art textures that have a half-size copy in textures/sm/ (scripts/make-small-textures.py). */
 const SMALL = new Set([
@@ -50,7 +51,8 @@ const loaded = new Map<string, THREE.Texture>();
 /** Loads image textures (suspends until ready). sRGB, mip-mapped. */
 export function usePhotoTextures(wanted: string[]): THREE.Texture[] {
   const low = useWorld((s) => s.quality === "low");
-  const [urls] = useState(() => wanted.map((u) => textureVariant(u, low)));
+  // the manager's replacement wall art (admin editor) is used wherever the built-in texture would be
+  const [urls] = useState(() => wanted.map((u) => textureVariant(resolveArt(u), low)));
   const textures = useLoader(THREE.TextureLoader, urls) as THREE.Texture[];
   // runs before the first frame renders, so the GPU upload already uses sRGB
   useLayoutEffect(() => {
@@ -78,5 +80,5 @@ export function releasePhotoTextures() {
 }
 
 export function preloadPhotoTextures(urls: string[]) {
-  useLoader.preload(THREE.TextureLoader, urls);
+  useLoader.preload(THREE.TextureLoader, urls.map(resolveArt));
 }

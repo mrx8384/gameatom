@@ -1,13 +1,13 @@
 "use client";
 
+import { areaLabel, worldInteractables } from "../world/registry";
 import { useRef } from "react";
 import { useDialogFocus } from "./useDialogFocus";
 import { useMachines } from "../data/machines";
-import { areaAt, WORLD_INTERACTABLES } from "../data/world";
+import { areaAt } from "../data/world";
 import { envAt, START_ENV } from "../world/registry";
 import { useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
-import { AREA_LABEL } from "./GameHUD";
 
 /** Every game / service of the club with where it is, its info and «نمایش روی نقشه». */
 export function MachineList() {
@@ -21,7 +21,7 @@ export function MachineList() {
   const entries = Object.values(machines)
     .filter((m) => m.listed !== false)
     .map((m) => {
-      const spots = WORLD_INTERACTABLES.filter((i) => i.machineId === m.id);
+      const spots = worldInteractables().filter((i) => i.machineId === m.id);
       const first = spots[0];
       const area = first ? areaAt(first.position[0], first.position[1] - 0.9, first.position[2]) : null;
       const spotEnv = first ? envAt(first.position[0], first.position[2]) : null;
@@ -50,7 +50,7 @@ export function MachineList() {
                   <strong>{m.name}</strong>
                   <br />
                   <span className={styles.panelSub}>
-                    {area ? AREA_LABEL[area] : ""}
+                    {area ? areaLabel(area) : ""}
                     {spots.length > 1 ? ` · ${spots.length.toLocaleString("fa-IR")} دستگاه` : ""}
                   </span>
                 </span>

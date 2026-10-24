@@ -54,7 +54,7 @@ describe("environment registry", () => {
 
   it("gaming center: the 12 stations seen in the photos (1 = PS5; 2–6, 8–13 PS4; 7 not placed), counter and chalkboard, all with machine info", () => {
     const gc = envById("gaming-center")!;
-    const stations = gc.interactables.filter((i) => i.id.startsWith("gc-station"));
+    const stations = worldInteractables().filter((i) => i.id.startsWith("gc-station"));
     expect(stations).toHaveLength(12);
     expect(stations.filter((i) => i.machineId === "gc-ps5").map((i) => i.id)).toEqual(["gc-station-1"]);
     expect(stations.filter((i) => i.machineId === "gc-ps4")).toHaveLength(11);
@@ -115,6 +115,8 @@ function testEnv(over: Partial<EnvironmentDef> = {}): EnvironmentDef {
     bounds: { xMin: 190, xMax: 210, zMin: -10, zMax: 10 },
     colliders: () => [box([195, 0, -5], [205, 3, -4.8], "wall")],
     interactables: [],
+    levels: [{ id: "main", y: 0, label: "اتاق" }],
+    items: [],
     spawns: { default: { x: 200, y: 0, z: 0, heading: 0 } },
     portals: [{ id: "test-door", kind: "door", at: [200, 1, 4], radius: 1, to: { env: "amusement", spawn: "counter" }, prompt: "🚪 بازگشت", walkThrough: true }],
     areaAt: () => "test-room",

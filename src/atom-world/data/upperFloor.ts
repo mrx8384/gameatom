@@ -63,12 +63,7 @@ export const UPPER_INTERACTABLES = [
     position: [(FOOT_POOL.xMin + FOOT_POOL.xMax) / 2, UPPER_Y + 0.9, FOOT_POOL.zMax] as [number, number, number],
     radius: 2.4,
   },
-  ...FOOTBALLS_TABLES.map((t) => ({
-    id: t.id,
-    machineId: "footballs-table",
-    position: [t.x, UPPER_Y + 0.9, t.z] as [number, number, number],
-    radius: 1.7,
-  })),
+  // the FOOTBALLS tables are movable items (amusement/items.ts)
 ];
 
 /** Net + railing along the mezzanine edge, leaving the stair opening free. */

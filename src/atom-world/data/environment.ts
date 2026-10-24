@@ -160,10 +160,9 @@ export const SPAWN = { x: 0.6, z: 8.4, heading: Math.PI } as const;
  */
 export const EVENTS_BOARD = { x: 1.95, z: 6.3, y: 1.6, width: 1.5, height: 0.95, heading: Math.PI * 0.12 } as const;
 
+/** Fixed interactables (air-hockey tables and the events board are movable items: amusement/items.ts). */
 export const INTERACTABLES: { id: string; machineId: string; position: Vec3; radius: number }[] = [
-  ...AIR_HOCKEY_TABLES.map((t) => ({ id: t.id, machineId: "air-hockey", position: [t.x, 0.9, t.z] as Vec3, radius: 2.1 })),
   { id: "shop-counter", machineId: "shop-counter", position: [COUNTER.xMin - 0.1, 1.0, (COUNTER.zMin + COUNTER.zMax) / 2], radius: 1.7 },
-  { id: "events-board", machineId: "events-board", position: [EVENTS_BOARD.x, 1.0, EVENTS_BOARD.z], radius: 1.6 },
 ];
 
 export function box(min: Vec3, max: Vec3, tag: Box["tag"], camera = true): Box {
@@ -192,33 +191,13 @@ export function buildGroundFloorColliders({ stairsOpen = true }: { stairsOpen?: 
     out.push(box([x0, 0, p.z - PILASTER_SIZE.width / 2], [x0 + PILASTER_SIZE.depth, h, p.z + PILASTER_SIZE.width / 2], "wall"));
   }
 
-  for (const tb of AIR_HOCKEY_TABLES) {
-    const sx = AIR_HOCKEY_SIZE.x / 2;
-    const sz = AIR_HOCKEY_SIZE.z / 2;
-    out.push(box([tb.x - sx, 0, tb.z - sz], [tb.x + sx, AIR_HOCKEY_SIZE.height, tb.z + sz], "machine", false));
-  }
-
-  const { sofa, armchair, table } = LOUNGE;
+  // movable furniture and machines (air hockey, sofas, tables, plants) are items: amusement/items.ts
   out.push(
-    box([sofa.x - sofa.depth / 2, 0, sofa.z - sofa.length / 2], [sofa.x + sofa.depth / 2, 0.95, sofa.z + sofa.length / 2], "furniture", false),
-    box([armchair.x - armchair.depth / 2, 0, armchair.z - armchair.width / 2], [armchair.x + armchair.depth / 2, 0.95, armchair.z + armchair.width / 2], "furniture", false),
-    box([table.x - table.radius, 0, table.z - table.radius], [table.x + table.radius, 0.45, table.z + table.radius], "furniture", false),
     box([COUNTER.xMin, 0, COUNTER.zMin], [COUNTER.xMax, COUNTER.height, COUNTER.zMax], "furniture", false),
     box([SHELF.xMin, 0, SHELF.zMin], [SHELF.xMax, SHELF.height, SHELF.zMax], "furniture", false),
     box([FRIDGE.xMin, 0, FRIDGE.zMin], [FRIDGE.xMax, FRIDGE.height, FRIDGE.zMax], "furniture", false),
     box([UNDER_STAIR_DESK.xMin, 0, UNDER_STAIR_DESK.zMin], [UNDER_STAIR_DESK.xMax, UNDER_STAIR_DESK.height, UNDER_STAIR_DESK.zMax], "furniture", false),
-    box(
-      [FOLDING_TABLE.x - FOLDING_TABLE.size / 2, 0, FOLDING_TABLE.z - FOLDING_TABLE.size / 2],
-      [FOLDING_TABLE.x + FOLDING_TABLE.size / 2, 0.75, FOLDING_TABLE.z + FOLDING_TABLE.size / 2],
-      "furniture",
-      false,
-    ),
   );
-
-  out.push(
-    box([RIGHT_SOFA.x - RIGHT_SOFA.depth / 2, 0, RIGHT_SOFA.z - RIGHT_SOFA.length / 2], [RIGHT_SOFA.x + RIGHT_SOFA.depth / 2, 0.95, RIGHT_SOFA.z + RIGHT_SOFA.length / 2], "furniture", false),
-  );
-  for (const pl of PLANTS) out.push(box([pl.x - 0.3, 0, pl.z - 0.3], [pl.x + 0.3, 1.2, pl.z + 0.3], "furniture", false));
 
   out.push(...buildStairColliders());
   if (!stairsOpen) out.push(box([STAIRS.xMin - 0.05, 0, STAIRS.zStart], [STAIRS.xMax, 1.1, STAIRS.zStart + 0.35], "barrier", false));

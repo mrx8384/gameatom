@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { loadWorldConfig } from "./world/applyConfig";
 import { CharacterSelector } from "./components/CharacterSelector";
 import { audio } from "./systems/AudioManager";
 import { type CharacterId, isCharacterId } from "./data/characters";
@@ -13,7 +14,8 @@ import { SITE_URL } from "./config";
 import styles from "./styles/atomWorld.module.css";
 
 /** The 3D world (three.js, scene, overlays) is a separate download, fetched while the player picks a character. */
-const loadSession = () => import("./GameSession");
+// the manager's world configuration (admin editor) is applied before the session builds the world
+const loadSession = () => Promise.all([import("./GameSession"), loadWorldConfig()]).then(([m]) => m);
 const GameSession = lazy(loadSession);
 
 

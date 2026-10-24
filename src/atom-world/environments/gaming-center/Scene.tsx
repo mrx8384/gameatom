@@ -10,7 +10,6 @@ import type { EnvSceneProps } from "../../world/types";
 import { WALLS, wallPieces } from "./index";
 import {
   ARCH,
-  ARMCHAIRS,
   COUNTER,
   EAST_WALL,
   FRIDGE,
@@ -20,21 +19,18 @@ import {
   PILLAR,
   ROOMS,
   SHELVES,
-  SOFA_DEPTH,
-  SOFAS,
   STAIR_CEILING,
   STAIR_DOOR,
   STAIR_STEPS,
   STAIR_TOP_Y,
   STATIONS,
-  stationId,
   STREET_EXIT,
   TRAIN_DOOR,
   TRAIN_MURAL,
   WALL_T,
   WEST_WALL,
 } from "./layout";
-import { GreySofa, MetalArmchair, TvStation } from "./props";
+import { ItemsLayer } from "../../world/ItemsLayer";
 import { archTopTexture, chalkboardTexture, coffeeLogoTexture, fridgeTexture, stationSignTexture, welcomeTexture, whitePanelTexture } from "./textures";
 
 const ART = "/atom-world/envs/gaming-center";
@@ -332,17 +328,8 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           <meshStandardMaterial color="#2a4fd6" roughness={0.5} />
         </mesh>
 
-        {/* ── seats */}
-        {SOFAS.map((s) => (
-          <group key={`${s.x}${s.z}`} position={[s.x, 0, s.z]} rotation-y={s.rotY}>
-            <GreySofa length={s.length} depth={SOFA_DEPTH} castShadow={cast} />
-          </group>
-        ))}
-        {ARMCHAIRS.map((s) => (
-          <group key={`${s.x}${s.z}`} position={[s.x, 0, s.z]} rotation-y={s.rotY}>
-            <MetalArmchair castShadow={cast} />
-          </group>
-        ))}
+        {/* ── stations, sofas, armchairs (movable items; their places can be changed in the admin editor) */}
+        <ItemsLayer envId="gaming-center" level="main" castShadow={cast} />
 
         {/* ── station number signs that are not already in the mural photos */}
         {STATIONS.filter((s) => s.sign && s.number !== null).map((s) => (
@@ -405,22 +392,9 @@ export default function GamingCenterScene({ quality, preset }: EnvSceneProps) {
           </mesh>
         </group>
 
-        {/* ── TV stations (the markers are added below, outside the batch) */}
-        {STATIONS.map((s, i) => (
-          <group key={stationId(s, i)} position={[s.x, 0, s.z]} rotation-y={s.rotY}>
-            <TvStation console={s.console} white={s.room === "train"} castShadow={cast} />
-          </group>
-        ))}
       </StaticBatch>
 
       {/* interaction markers (not batched: they bob) */}
-      {STATIONS.map((s, i) => (
-        <group key={stationId(s, i)} position={[s.x, 0, s.z]}>
-          <InteractiveMachine id={stationId(s, i)} markerHeight={1.65}>
-            {null}
-          </InteractiveMachine>
-        </group>
-      ))}
       <group position={[-1.3, 0, COUNTER.zMax]}>
         <InteractiveMachine id="gc-counter" markerHeight={1.55}>
           {null}

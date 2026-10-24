@@ -3,7 +3,6 @@
 import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import {
-  AIR_HOCKEY_TABLES,
   CLOCK,
   COUNTER,
   HALL,
@@ -27,8 +26,8 @@ import {
   woodTexture,
 } from "../systems/textures";
 import { Entrance } from "./Entrance";
-import { AirHockeyTable } from "./props/AirHockeyTable";
-import { FoldingTableSet, KidsCorner, Lounge, Plants, ShopArea } from "./props/Furniture";
+import { KidsCorner, ShopArea } from "./props/Furniture";
+import { ItemsLayer } from "../world/ItemsLayer";
 import { Staircase } from "./Staircase";
 
 const DARK_WALL = { color: "#1d1e21", roughness: 0.92 } as const;
@@ -49,7 +48,6 @@ export function GroundFloor({ castShadow, floorTexSize }: { castShadow: boolean;
   const { halfWidth: hw, halfLength: hl, height: h, length: L, width: W, wainscot, stripHeight } = HALL;
   const photos = usePhotoTextures(GROUND_FLOOR_PHOTOS);
   const muralTex = photos.slice(0, MURALS.length);
-  const sidePanel = photos[MURALS.length];
   const logo = photos[MURALS.length + 1];
 
   const floorTex = useRepeatedTexture(() => floorTilesTexture(floorTexSize), W / 1.6, L / 1.6);
@@ -176,20 +174,12 @@ export function GroundFloor({ castShadow, floorTexSize }: { castShadow: boolean;
       <Entrance />
 
       {/* furniture and machines */}
-      <Lounge castShadow={castShadow} />
       <InteractiveMachine id="shop-counter" markerHeight={1.9} markerAt={[COUNTER.xMin - 0.1, (COUNTER.zMin + COUNTER.zMax) / 2]}>
         <ShopArea logo={logo} castShadow={castShadow} />
       </InteractiveMachine>
       <KidsCorner carpet={carpet} castShadow={castShadow} />
-      <FoldingTableSet castShadow={castShadow} />
-      <Plants castShadow={castShadow} />
-      {AIR_HOCKEY_TABLES.map((t) => (
-        <group key={t.id} position={[t.x, 0, t.z]} rotation-y={t.rotY ?? 0}>
-          <InteractiveMachine id={t.id}>
-            <AirHockeyTable sidePanel={sidePanel} castShadow={castShadow} />
-          </InteractiveMachine>
-        </group>
-      ))}
+      {/* air-hockey tables, lounge, plants, events board… at their (admin-editable) places */}
+      <ItemsLayer envId="amusement" level="ground" castShadow={castShadow} />
     </StaticBatch>
   );
 }

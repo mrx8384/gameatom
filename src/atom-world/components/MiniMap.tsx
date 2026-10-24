@@ -1,28 +1,26 @@
 "use client";
 
+import { areaLabel, worldInteractables } from "../world/registry";
 import { useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "./useDialogFocus";
 import { PIT, PIT_COUNTERS, ZONE_EXIT, ZONE_ORIGIN, ZONE_ROOM } from "../data/constructionZone";
 import {
-  AIR_HOCKEY_SIZE,
-  AIR_HOCKEY_TABLES,
   COUNTER,
   ENTRANCE_DOOR,
   FRIDGE,
   HALL,
   KIDS_CARPET,
-  LOUNGE,
   MEZZANINE,
   MURALS,
   SHELF,
   STAIRS,
 } from "../data/environment";
 import { FACADE_Z, SIDEWALK, STEP, STEPS } from "../data/exterior";
-import { CAGE_STOOL, FOOT_POOL, FOOTBALLS_SIZE, FOOTBALLS_TABLES, GRAY_SOFA, WOOD_PILLAR } from "../data/upperFloor";
-import { type Area, areaAt, WORLD_INTERACTABLES } from "../data/world";
+import { FOOT_POOL, WOOD_PILLAR } from "../data/upperFloor";
+import { ItemShapes } from "../world/ItemShapes";
+import { type Area, areaAt } from "../data/world";
 import { playerPose, useWorld, worldStore } from "../store";
 import styles from "../styles/atomWorld.module.css";
-import { AREA_LABEL } from "./GameHUD";
 import { envOfArea } from "../world/registry";
 import type { MapPlan } from "../world/types";
 
@@ -46,7 +44,7 @@ export function MiniMap() {
     <>
       <button type="button" className={styles.minimap} onClick={() => worldStore.set({ mapOpen: true })}>
         <div className={styles.mapLabel}>
-          <span>{AREA_LABEL[area]}</span>
+          <span>{areaLabel(area)}</span>
           <span className={styles.mapTemp}>طرح موقت</span>
           <span className={styles.srOnly}>باز کردن نقشهٔ بزرگ</span>
         </div>
@@ -61,7 +59,7 @@ function BigMap({ area: playerArea }: { area: Area }) {
   const dialogRef = useRef<HTMLElement>(null);
   useDialogFocus(dialogRef);
   const focus = useWorld((s) => s.mapFocus);
-  const focusSpot = focus ? WORLD_INTERACTABLES.find((i) => i.id === focus) : undefined;
+  const focusSpot = focus ? worldInteractables().find((i) => i.id === focus) : undefined;
   // «نمایش روی نقشه»: show the floor the machine is on
   const area = focusSpot ? areaAt(focusSpot.position[0], focusSpot.position[1] - 0.9, focusSpot.position[2]) : playerArea;
   const close = () => worldStore.set({ mapOpen: false, mapFocus: null });
@@ -71,7 +69,7 @@ function BigMap({ area: playerArea }: { area: Area }) {
         <div className={styles.panelHead}>
           <div>
             <h2 id="aw-map-title" className={styles.panelTitle}>
-              نقشهٔ مجموعه — {AREA_LABEL[area]}
+              نقشهٔ مجموعه — {areaLabel(area)}
             </h2>
             <div className={styles.panelSub}>
               <span className={styles.tempBadge}>طرح موقت</span>{" "}
@@ -122,12 +120,12 @@ function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area;
   const pose = usePose();
   const nearbyId = useWorld((s) => s.nearby?.id);
   const deg = ((Math.PI - pose.heading) * 180) / Math.PI;
-  const focusMachine = focusId ? WORLD_INTERACTABLES.find((i) => i.id === focusId)?.machineId : undefined;
+  const focusMachine = focusId ? worldInteractables().find((i) => i.id === focusId)?.machineId : undefined;
   const hot = (id: string) => {
-    if (focusMachine && WORLD_INTERACTABLES.some((i) => i.id === id && i.machineId === focusMachine)) return "#ffdf00";
+    if (focusMachine && worldInteractables().some((i) => i.id === id && i.machineId === focusMachine)) return "#ffdf00";
     return nearbyId === id ? "#39ff88" : "none";
   };
-  const focusSpot = focusId ? WORLD_INTERACTABLES.find((i) => i.id === focusId) : undefined;
+  const focusSpot = focusId ? worldInteractables().find((i) => i.id === focusId) : undefined;
 
   const plan = area === "street" ? "ground" : area;
   // other environments bring their own plan as data (EnvironmentDef.mapPlan); without one, say so
@@ -140,11 +138,12 @@ function FloorPlan({ area, labels = false, window: win, focusId }: { area: Area;
   }
 
   return (
-    <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label={`نقشهٔ ${AREA_LABEL[area]} و موقعیت شما`}>
+    <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label={`نقشهٔ ${areaLabel(area)} و موقعیت شما`}>
       {plan === "ground" && <GroundPlan labels={labels} hot={hot} />}
       {plan === "upper" && <UpperPlan labels={labels} hot={hot} />}
       {plan === "zone" && <ZonePlan labels={labels} hot={hot} />}
       {envPlan && <DataPlan plan={envPlan} labels={labels} hot={hot} />}
+      {envPlan && <ItemShapes envId={envOfArea(area)!.id} level={envOfArea(area)!.levels[0].id} hot={hot} />}
       {focusSpot && (
         <circle
           className={styles.pulse}
@@ -195,25 +194,7 @@ function GroundPlan({ labels, hot }: PlanProps) {
       <rect {...rect(SHELF.xMin, SHELF.zMin, SHELF.xMax, SHELF.zMax)} fill="#9a9a9a" />
       <rect {...rect(FRIDGE.xMin, FRIDGE.zMin, FRIDGE.xMax, FRIDGE.zMax)} fill="#bdbdbd" />
       <rect {...rect(KIDS_CARPET.xMin, KIDS_CARPET.zMin, KIDS_CARPET.xMax, KIDS_CARPET.zMax)} fill="#3f7fcf" opacity={0.6} />
-      <rect
-        {...rect(LOUNGE.sofa.x - LOUNGE.sofa.depth / 2, LOUNGE.sofa.z - LOUNGE.sofa.length / 2, LOUNGE.sofa.x + LOUNGE.sofa.depth / 2, LOUNGE.sofa.z + LOUNGE.sofa.length / 2)}
-        fill="#cfc8b8"
-        rx={0.15}
-      />
-      <circle cx={LOUNGE.table.x} cy={LOUNGE.table.z} r={LOUNGE.table.radius} fill="#6b5d52" />
-      {AIR_HOCKEY_TABLES.map((t) => (
-        <rect
-          key={t.id}
-          x={t.x - AIR_HOCKEY_SIZE.x / 2}
-          y={t.z - AIR_HOCKEY_SIZE.z / 2}
-          width={AIR_HOCKEY_SIZE.x}
-          height={AIR_HOCKEY_SIZE.z}
-          fill="#2f80ff"
-          stroke={hot(t.id)}
-          strokeWidth={0.2}
-          rx={0.1}
-        />
-      ))}
+      <ItemShapes envId="amusement" level="ground" hot={hot} />
       {labels && (
         <g {...LABEL_PROPS}>
           <text x={-1.5} y={FACADE_Z + 2}>پیاده‌رو</text>
@@ -223,8 +204,6 @@ function GroundPlan({ labels, hot }: PlanProps) {
           </text>
           <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2}>راه‌پله</text>
           <text x={(COUNTER.xMin + COUNTER.xMax) / 2 - 1.2} y={(COUNTER.zMin + COUNTER.zMax) / 2}>پیشخوان</text>
-          <text x={AIR_HOCKEY_TABLES[0].x} y={AIR_HOCKEY_TABLES[0].z - 0.9}>ایرهاکی</text>
-          <text x={LOUNGE.sofa.x + 1.6} y={LOUNGE.sofa.z + 0.2}>استراحت</text>
         </g>
       )}
     </>
@@ -241,26 +220,10 @@ function UpperPlan({ labels, hot }: PlanProps) {
       <rect {...rect(f.xMin, f.zMin, f.xMax, f.zMax)} fill="#1b2541" stroke={hot("foot-pool")} strokeWidth={0.2} />
       <rect {...rect(f.xMin + f.border, f.zMin + f.border, f.xMax - f.border, f.zMax - f.border)} fill="#2f80ff" opacity={0.7} />
       <rect {...rect(WOOD_PILLAR.xMin, WOOD_PILLAR.zMin, WOOD_PILLAR.xMax, WOOD_PILLAR.zMax)} fill="#b98b56" />
-      {FOOTBALLS_TABLES.map((t) => (
-        <g key={t.id}>
-          <rect
-            {...rect(t.x - FOOTBALLS_SIZE.x / 2, t.z - FOOTBALLS_SIZE.z / 2, t.x + FOOTBALLS_SIZE.x / 2, t.z + FOOTBALLS_SIZE.z / 2)}
-            fill="#2f80ff"
-            stroke={hot(t.id)}
-            strokeWidth={0.2}
-          />
-          <rect {...rect(t.x - CAGE_STOOL.x / 2, t.z + FOOTBALLS_SIZE.z / 2 + 0.05, t.x + CAGE_STOOL.x / 2, t.z + FOOTBALLS_SIZE.z / 2 + 0.05 + CAGE_STOOL.z)} fill="#d32626" />
-        </g>
-      ))}
-      <rect
-        {...rect(GRAY_SOFA.x - GRAY_SOFA.depth / 2, GRAY_SOFA.z - GRAY_SOFA.length / 2, GRAY_SOFA.x + GRAY_SOFA.depth / 2, GRAY_SOFA.z + GRAY_SOFA.length / 2)}
-        fill="#566273"
-        rx={0.15}
-      />
+      <ItemShapes envId="amusement" level="upper" hot={hot} />
       {labels && (
         <g {...LABEL_PROPS}>
           <text x={(f.xMin + f.xMax) / 2} y={f.zMax + 0.8}>فوت‌پول</text>
-          <text x={FOOTBALLS_TABLES[0].x + 0.6} y={FOOTBALLS_TABLES[0].z + 2.3}>FOOTBALLS</text>
           <text x={STAIRS.xMin - 0.9} y={STAIRS.zStart - 2.2} fill="#cfd3cf">
             راه‌پله
           </text>

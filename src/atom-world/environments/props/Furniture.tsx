@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { COUNTER, FOLDING_TABLE, FRIDGE, KIDS_CARPET, LOUNGE, PLANTS, RIGHT_SOFA, SHELF, UNDER_STAIR_DESK } from "../../data/environment";
+import { COUNTER, FRIDGE, KIDS_CARPET, SHELF, UNDER_STAIR_DESK } from "../../data/environment";
 
 const GOLD = { color: "#c9a13b", metalness: 0.85, roughness: 0.32 } as const;
 const CREAM = { color: "#efebe3", roughness: 0.85 } as const;
@@ -11,7 +11,7 @@ const CREAM = { color: "#efebe3", roughness: 0.85 } as const;
  * White tufted sofa with gold baroque ornaments (entrance/entrance-glass-white-sofas.jpg).
  * Built facing +z; `seats` controls the length.
  */
-function BaroqueSofa({ length, depth, castShadow }: { length: number; depth: number; castShadow: boolean }) {
+export function BaroqueSofa({ length, depth, castShadow }: { length: number; depth: number; castShadow: boolean }) {
   const seatCount = Math.max(1, Math.round(length / 0.7));
   return (
     <group>
@@ -84,32 +84,18 @@ function BaroqueSofa({ length, depth, castShadow }: { length: number; depth: num
   );
 }
 
-export function Lounge({ castShadow }: { castShadow: boolean }) {
-  const { sofa, armchair, table } = LOUNGE;
+/** Round coffee table of the lounge: cream drum base, dark top. */
+export function RoundTable({ radius = 0.4, castShadow }: { radius?: number; castShadow: boolean }) {
   return (
     <group>
-      {/* second sofa inside on the right of the doorway, facing into the hall (-x) */}
-      <group position={[RIGHT_SOFA.x, 0, RIGHT_SOFA.z]} rotation-y={-Math.PI / 2}>
-        <BaroqueSofa length={RIGHT_SOFA.length} depth={RIGHT_SOFA.depth} castShadow={castShadow} />
-      </group>
-      {/* sofas stand against the left wall, facing into the hall (+x) */}
-      <group position={[sofa.x, 0, sofa.z]} rotation-y={Math.PI / 2}>
-        <BaroqueSofa length={sofa.length} depth={sofa.depth} castShadow={castShadow} />
-      </group>
-      <group position={[armchair.x, 0, armchair.z]} rotation-y={Math.PI / 2 + 0.25}>
-        <BaroqueSofa length={armchair.width} depth={armchair.depth} castShadow={castShadow} />
-      </group>
-      {/* round coffee table: cream drum base, dark top */}
-      <group position={[table.x, 0, table.z]}>
-        <mesh position={[0, 0.2, 0]} castShadow={castShadow} receiveShadow>
-          <cylinderGeometry args={[table.radius * 0.85, table.radius * 0.85, 0.4, 28]} />
-          <meshStandardMaterial {...CREAM} />
-        </mesh>
-        <mesh position={[0, 0.43, 0]} castShadow={castShadow}>
-          <cylinderGeometry args={[table.radius, table.radius, 0.05, 28]} />
-          <meshStandardMaterial color="#4b3f37" roughness={0.25} metalness={0.2} />
-        </mesh>
-      </group>
+      <mesh position={[0, 0.2, 0]} castShadow={castShadow} receiveShadow>
+        <cylinderGeometry args={[radius * 0.85, radius * 0.85, 0.4, 28]} />
+        <meshStandardMaterial {...CREAM} />
+      </mesh>
+      <mesh position={[0, 0.43, 0]} castShadow={castShadow}>
+        <cylinderGeometry args={[radius, radius, 0.05, 28]} />
+        <meshStandardMaterial color="#4b3f37" roughness={0.25} metalness={0.2} />
+      </mesh>
     </group>
   );
 }
@@ -270,9 +256,9 @@ export function KidsCorner({ carpet, castShadow }: { carpet: THREE.Texture; cast
 
 /** Wooden folding table and chair near the front right (hall-overview.jpg). */
 export function FoldingTableSet({ castShadow }: { castShadow: boolean }) {
-  const { x, z, size } = FOLDING_TABLE;
+  const size = 0.8;
   return (
-    <group position={[x, 0, z]}>
+    <group>
       {Array.from({ length: 6 }, (_, i) => (
         <mesh key={i} position={[0, 0.74, -size / 2 + 0.07 + i * (size / 6)]} castShadow={castShadow}>
           <boxGeometry args={[size, 0.025, size / 6 - 0.02]} />
@@ -310,26 +296,23 @@ export function FoldingTableSet({ castShadow }: { castShadow: boolean }) {
   );
 }
 
-export function Plants({ castShadow }: { castShadow: boolean }) {
+/** Potted plant inside the glass façade. */
+export function Plant({ castShadow }: { castShadow: boolean }) {
   return (
     <group>
-      {PLANTS.map((p) => (
-        <group key={`${p.x}${p.z}`} position={[p.x, 0, p.z]}>
-          <mesh position={[0, 0.25, 0]} castShadow={castShadow}>
-            <cylinderGeometry args={[0.22, 0.17, 0.5, 18]} />
-            <meshStandardMaterial color="#e8e4dc" roughness={0.6} />
+      <mesh position={[0, 0.25, 0]} castShadow={castShadow}>
+        <cylinderGeometry args={[0.22, 0.17, 0.5, 18]} />
+        <meshStandardMaterial color="#e8e4dc" roughness={0.6} />
+      </mesh>
+      {Array.from({ length: 7 }, (_, i) => {
+        const a = (i / 7) * Math.PI * 2;
+        return (
+          <mesh key={i} position={[Math.cos(a) * 0.12, 0.85, Math.sin(a) * 0.12]} rotation={[Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4]} castShadow={castShadow}>
+            <coneGeometry args={[0.08, 0.8, 6]} />
+            <meshStandardMaterial color="#3f7d3a" roughness={0.8} />
           </mesh>
-          {Array.from({ length: 7 }, (_, i) => {
-            const a = (i / 7) * Math.PI * 2;
-            return (
-              <mesh key={i} position={[Math.cos(a) * 0.12, 0.85, Math.sin(a) * 0.12]} rotation={[Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4]} castShadow={castShadow}>
-                <coneGeometry args={[0.08, 0.8, 6]} />
-                <meshStandardMaterial color="#3f7d3a" roughness={0.8} />
-              </mesh>
-            );
-          })}
-        </group>
-      ))}
+        );
+      })}
     </group>
   );
 }

@@ -10,6 +10,7 @@ import styles from "../styles/atomWorld.module.css";
 import { ControlsGuide } from "./GameHUD";
 import { ENVIRONMENTS, START_ENV } from "../world/registry";
 import { OfflineSection } from "./OfflineSection";
+import { slotText } from "../world/slots";
 
 /** Pause menu (Esc / ☰): resume, graphics quality, controls, change character, back to site. */
 export function GameMenu() {
@@ -60,7 +61,7 @@ export function GameMenu() {
           )}
           {ENVIRONMENTS.filter((e) => e.menuTravel && e.id !== env).map((e) => (
             <button key={e.id} type="button" className={styles.btn} onClick={() => worldStore.set({ menuOpen: false, travel: { env: e.id, spawn: e.menuTravel!.spawn } })}>
-              {e.menuTravel!.label}
+              {slotText(`menu:${e.id}`, e.menuTravel!.label)}
             </button>
           ))}
           <div className={styles.sectionLabel}>کیفیت گرافیک</div>

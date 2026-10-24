@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { slotText } from "../../world/slots";
 
 /**
  * Drawn textures of the gaming center: re-drawings of the small printed items in the photos
@@ -73,11 +74,11 @@ export function chalkboardTexture() {
   ctx.textAlign = "center";
   ctx.fillStyle = "#e7c6e8";
   ctx.font = `700 54px ${font()}`;
-  ctx.fillText("برگزاری تورنومنت", 256, 110);
+  ctx.fillText(slotText("gc-chalkboard-title"), 256, 110);
   ctx.direction = "ltr";
   ctx.fillStyle = "#e9e9e2";
   ctx.font = `500 30px ${font()}`;
-  ctx.fillText("@ATOMgclub", 256, 270);
+  ctx.fillText(slotText("gc-chalkboard-handle"), 256, 270);
   ctx.strokeStyle = "#d9d9d0";
   ctx.lineWidth = 3;
   ctx.strokeRect(150, 236, 26, 26);
@@ -129,7 +130,7 @@ export function welcomeTexture() {
   ctx.font = `800 52px ${font()}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("WELCOME", 308, 50);
+  ctx.fillText(slotText("gc-welcome"), 308, 50);
   return toTexture(c);
 }
 

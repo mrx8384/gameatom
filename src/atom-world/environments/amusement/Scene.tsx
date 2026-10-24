@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { useWorld } from "../../store";
 import { StaticBatch } from "../../systems/StaticBatch";
 import type { EnvSceneProps } from "../../world/types";
-import { EventBoard } from "../EventBoard";
 import { Glows } from "../Glows";
 import { GroundFloor } from "../GroundFloor";
 import { UpperFloor } from "../UpperFloor";
@@ -18,7 +17,6 @@ export default function AmusementScene({ quality, preset }: EnvSceneProps) {
       <GroundFloor castShadow={preset.shadows} floorTexSize={preset.maxTexture >= 1024 ? 1024 : 512} />
       <Visitors quality={quality} castShadow={quality === "high"} />
       <Glows />
-      <EventBoard />
       {/* the upper floor's wall art loads just after the hall (the player starts on the street) */}
       {ready && (
         <Suspense fallback={null}>

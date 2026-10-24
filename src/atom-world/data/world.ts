@@ -6,9 +6,8 @@ import { areaAt, buildWorldColliders, surfaceAt, worldInteractables } from "../w
 
 export { buildUpperFloorColliders } from "../environments/amusement";
 export { buildConstructionZoneColliders } from "../environments/construction-zone";
-export { areaAt, buildWorldColliders, surfaceAt };
-
-export const WORLD_INTERACTABLES = worldInteractables();
+/** Interactables are read when needed (the admin layout is applied before a session starts). */
+export { areaAt, buildWorldColliders, surfaceAt, worldInteractables };
 
 /** Area id (amusement: "street" | "ground" | "upper"; RC club: "zone"; new environments add their own). */
 export type Area = string;

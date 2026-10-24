@@ -1,8 +1,8 @@
 import { box, type Box } from "../../data/environment";
 import type { EnvironmentDef, Interactable, MapShape } from "../../world/types";
+import { GC_ITEMS } from "./items";
 import {
   ARCH,
-  ARMCHAIRS,
   COUNTER,
   EAST_WALL,
   FRIDGE,
@@ -10,21 +10,16 @@ import {
   GC_ORIGIN,
   PILLAR,
   ROOMS,
-  SOFA_DEPTH,
-  SOFAS,
   SPAWN_HALL,
   SPAWN_TOP,
   STAIR_CEILING,
   STAIR_DOOR,
   STAIR_STEPS,
   STAIR_TOP_Y,
-  STATIONS,
-  stationId,
   STREET_EXIT,
   TRAIN_DOOR,
   WALL_T,
   WEST_WALL,
-  type Seat,
 } from "./layout";
 
 /**
@@ -109,11 +104,6 @@ export function wallPieces(w: WallDef): [number, number, number, number, number,
   return out;
 }
 
-function seatBox(s: Seat, depth: number, height: number) {
-  const f = footprint(s.x, s.z, s.rotY, s.length, depth);
-  return lbox(f.xMin, 0, f.zMin, f.xMax, height, f.zMax, "furniture", false);
-}
-
 export function buildGamingCenterColliders(): Box[] {
   const out: Box[] = WALLS.flatMap(wallPieces).map(([x0, y0, z0, x1, y1, z1]) => lbox(x0, y0, z0, x1, y1, z1, "wall"));
   // ceilings (the camera stays inside)
@@ -128,23 +118,13 @@ export function buildGamingCenterColliders(): Box[] {
   out.push(lbox(FRIDGE.xMin, 0, FRIDGE.zMin, FRIDGE.xMax, FRIDGE.height, FRIDGE.zMax, "furniture", false));
   out.push(lbox(PILLAR.x - PILLAR.size / 2, 0, PILLAR.z - PILLAR.size / 2, PILLAR.x + PILLAR.size / 2, H, PILLAR.z + PILLAR.size / 2, "wall"));
   out.push(lbox(hall.xMin, 0, WEST_WALL.pilaster.zMin, hall.xMin + WALL_T / 2 + WEST_WALL.pilaster.depth, H, WEST_WALL.pilaster.zMax, "wall"));
-  for (const s of STATIONS) {
-    const f = footprint(s.x, s.z, s.rotY, TV_CABINET.width, TV_CABINET.depth);
-    out.push(lbox(f.xMin, 0, f.zMin, f.xMax, 1.25, f.zMax, "furniture", false));
-  }
-  for (const s of SOFAS) out.push(seatBox(s, SOFA_DEPTH, 0.9));
-  for (const s of ARMCHAIRS) out.push(seatBox(s, 0.7, 0.85));
+  // stations, sofas and armchairs are movable items (./items.ts)
   return out;
 }
 
 /** Each station is walked up to from its screen side. */
+/** Fixed interactables (the stations are movable items: ./items.ts). */
 export const GC_INTERACTABLES: Interactable[] = [
-  ...STATIONS.map((s, i) => ({
-    id: stationId(s, i),
-    machineId: s.console === "ps5" ? "gc-ps5" : "gc-ps4",
-    position: [ox + s.x + Math.sin(s.rotY) * 1.0, 0.9, oz + s.z + Math.cos(s.rotY) * 1.0] as [number, number, number],
-    radius: 1.1,
-  })),
   { id: "gc-counter", machineId: "gc-counter", position: [ox - 1.3, 1.0, oz + COUNTER.zMax + 0.35], radius: 1.4 },
   { id: "gc-chalkboard", machineId: "gc-tournament-board", position: [ox + hall.xMax - 0.9, 1.0, oz + (EAST_WALL.chalkboard.zMin - 0.1)], radius: 1.0 },
 ];
@@ -186,15 +166,7 @@ function mapShapes(): MapShape[] {
     const z = STAIR_STEPS.zStart - k * STAIR_STEPS.run;
     shapes.push(r(stairs.xMin, z - 0.04, stairs.xMax, z, "#9a907f"));
   }
-  for (const s of [...SOFAS, ...ARMCHAIRS]) {
-    const f = footprint(s.x, s.z, s.rotY, s.length, s.length < 1 ? 0.7 : SOFA_DEPTH);
-    shapes.push(r(f.xMin, f.zMin, f.xMax, f.zMax, "#7c8792", { rx: 0.12 }));
-  }
-  STATIONS.forEach((s, i) => {
-    const f = footprint(s.x, s.z, s.rotY, TV_CABINET.width, TV_CABINET.depth);
-    shapes.push(r(f.xMin, f.zMin, f.xMax, f.zMax, s.console === "ps5" ? "#2f80ff" : "#151515", { hot: stationId(s, i) }));
-    if (s.number !== null) shapes.push(text(s.x + Math.sin(s.rotY) * 0.75, s.z + Math.cos(s.rotY) * 0.75 + 0.18, s.number.toLocaleString("fa-IR"), 0.5, "#0f6b3a"));
-  });
+  // stations and seats are items: the map draws them from the live item list
   shapes.push(
     text(-0.7, COUNTER.zMax + 0.6, "پیشخوان", 0.45, "#5a3b2e"),
     text((london.xMin + london.xMax) / 2, london.zMax - 0.5, "اتاق لندن", 0.45),
@@ -210,6 +182,8 @@ export const gamingCenter: EnvironmentDef = {
   bounds: { xMin: ox - 8, xMax: ox + 14, zMin: oz - 18, zMax: oz + 9 },
   colliders: buildGamingCenterColliders,
   interactables: GC_INTERACTABLES,
+  levels: [{ id: "main", y: 0, label: "گیم‌نت" }],
+  items: GC_ITEMS,
   spawns: {
     // inside the stair door (menu / list travel)
     default: { x: ox + SPAWN_HALL.x, y: 0, z: oz + SPAWN_HALL.z, heading: SPAWN_HALL.heading },

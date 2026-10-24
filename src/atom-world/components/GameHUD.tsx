@@ -1,6 +1,6 @@
 "use client";
 
-import { ENVIRONMENTS } from "../world/registry";
+import { areaLabel } from "../world/registry";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { SITE_URL } from "../config";
@@ -36,7 +36,7 @@ export function GameHUD() {
   const c = characters[character];
 
   // screen readers: say what is nearby and where the player is
-  const announce = machine ? `${machine.name} نزدیک شماست؛ برای باز کردن کلید E یا دکمهٔ پایین صفحه را بزنید.` : `اکنون در ${AREA_LABEL[area]}`;
+  const announce = machine ? `${machine.name} نزدیک شماست؛ برای باز کردن کلید E یا دکمهٔ پایین صفحه را بزنید.` : `اکنون در ${areaLabel(area)}`;
 
   return (
     <div className={styles.hud}>
@@ -51,7 +51,7 @@ export function GameHUD() {
             <div className={styles.hudName} style={{ color: c.accent }}>
               {c.name}
             </div>
-            <div className={styles.hudFloor}>{AREA_LABEL[area]}</div>
+            <div className={styles.hudFloor}>{areaLabel(area)}</div>
           </div>
         </div>
         <div className={styles.hudButtons}>
@@ -89,7 +89,6 @@ export function GameHUD() {
 }
 
 /** Area id → Persian label, from every registered environment (world/registry.ts). */
-export const AREA_LABEL: Record<string, string> = Object.assign({}, ...ENVIRONMENTS.map((e) => e.areaLabels));
 
 export function ControlsGuide() {
   const rows: [string, string][] = [

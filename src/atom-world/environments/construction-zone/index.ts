@@ -32,6 +32,8 @@ export const constructionZone: EnvironmentDef = {
   bounds: { xMin: ZONE_ORIGIN.x - 10, xMax: ZONE_ORIGIN.x + 10, zMin: ZONE_ORIGIN.z - 10, zMax: ZONE_ORIGIN.z + 10 },
   colliders: buildConstructionZoneColliders,
   interactables: ZONE_INTERACTABLES,
+  levels: [{ id: "main", y: 0, label: "ماشین‌آلات راه‌سازی" }],
+  items: [],
   spawns: { default: { x: ZONE_ORIGIN.x + ZONE_SPAWN.x, y: 0, z: ZONE_ORIGIN.z + ZONE_SPAWN.z, heading: ZONE_SPAWN.heading } },
   portals: [
     // no confirmed doorway yet: the exit marker in the room takes you back next to the hall's counter

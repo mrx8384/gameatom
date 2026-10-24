@@ -7,7 +7,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { applyPose, buildToonCharacter } from "../characters/buildToonCharacter";
 import { type AnimInput, blendPose, neutralPose, type Pose, targetPose } from "../characters/CharacterAnimations";
 import type { CharacterLook } from "../data/characters";
-import { AIR_HOCKEY_SIZE, AIR_HOCKEY_TABLES } from "../data/environment";
+import { AIR_HOCKEY_SIZE } from "../data/environment";
+import { toWorldXZ } from "../world/items";
+import { worldItems } from "../world/registry";
 import { FOOT_POOL, UPPER_Y } from "../data/upperFloor";
 import type { QualityLevel } from "../systems/QualityManager";
 import { useRuntimeRef } from "../systems/runtime";
@@ -42,19 +44,31 @@ interface Spec {
 }
 
 const RANK: Record<QualityLevel, number> = { low: 0, medium: 1, high: 2 };
-const table = AIR_HOCKEY_TABLES[1];
 const reach = AIR_HOCKEY_SIZE.x / 2 + 0.32;
 
-export const VISITORS: Spec[] = [
-  { id: "hockey-a", look: LOOKS[0], x: table.x - reach, y: 0, z: table.z, heading: Math.PI / 2, scale: 1.0, mode: { kind: "hockey", side: -1 }, minQuality: "low" },
-  { id: "hockey-b", look: LOOKS[1], x: table.x + reach, y: 0, z: table.z, heading: -Math.PI / 2, scale: 0.95, mode: { kind: "hockey", side: 1 }, minQuality: "low" },
+/** Two players at the middle air-hockey table (wherever the manager put it; none if it is hidden). */
+function hockeyPlayers(): Spec[] {
+  const tables = worldItems().filter((i) => i.kind === "air-hockey" && i.env === "amusement" && i.level === "ground");
+  const t = tables.find((i) => i.id === "air-hockey-2") ?? tables[0];
+  if (!t) return [];
+  const [ax, az] = toWorldXZ(t, -reach, 0);
+  const [bx, bz] = toWorldXZ(t, reach, 0);
+  return [
+    { id: "hockey-a", look: LOOKS[0], x: ax, y: 0, z: az, heading: Math.PI / 2 + t.rotY, scale: 1.0, mode: { kind: "hockey", side: -1 }, minQuality: "low" },
+    { id: "hockey-b", look: LOOKS[1], x: bx, y: 0, z: bz, heading: -Math.PI / 2 + t.rotY, scale: 0.95, mode: { kind: "hockey", side: 1 }, minQuality: "low" },
+  ];
+}
+
+export const visitorSpecs = (): Spec[] => [...hockeyPlayers(), ...OTHERS];
+
+const OTHERS: Spec[] = [
   { id: "walker", look: LOOKS[2], x: 0.85, y: 0, z: 6.5, heading: Math.PI, scale: 1.03, mode: { kind: "walk", from: [0.85, 6.8], to: [0.85, -2.2] }, minQuality: "medium" },
   { id: "watch-a", look: LOOKS[3], x: -2.6, y: UPPER_Y, z: FOOT_POOL.zMax + 0.85, heading: Math.PI, scale: 0.94, mode: { kind: "watch" }, minQuality: "medium" },
   { id: "watch-b", look: LOOKS[4], x: -1.6, y: UPPER_Y, z: FOOT_POOL.zMax + 0.95, heading: Math.PI + 0.25, scale: 1.0, mode: { kind: "watch" }, minQuality: "high" },
 ];
 
 export function Visitors({ quality, castShadow }: { quality: QualityLevel; castShadow: boolean }) {
-  const list = VISITORS.filter((v) => RANK[quality] >= RANK[v.minQuality]);
+  const list = visitorSpecs().filter((v) => RANK[quality] >= RANK[v.minQuality]);
   return (
     <>
       {list.map((v, i) => (
@@ -219,5 +233,5 @@ function place(o: THREE.Object3D, x: number, y: number, z: number, heading: numb
 
 /** For tests: where the visitors stand (static ones). */
 export function visitorSpots() {
-  return VISITORS.map((v) => new THREE.Vector3(v.x, v.y, v.z));
+  return visitorSpecs().map((v) => new THREE.Vector3(v.x, v.y, v.z));
 }

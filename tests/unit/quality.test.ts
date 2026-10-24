@@ -30,13 +30,13 @@ describe("animation", () => {
 });
 
 import { existsSync } from "node:fs";
-import { WORLD_INTERACTABLES, surfaceAt } from "@/atom-world/data/world";
+import { surfaceAt, worldInteractables } from "@/atom-world/data/world";
 import { getMachine } from "@/atom-world/data/machines";
 import { KIDS_CARPET, STAIRS } from "@/atom-world/data/environment";
 
 describe("world data", () => {
   it("every interactable points at a machine, and every photo exists", () => {
-    for (const it of WORLD_INTERACTABLES) {
+    for (const it of worldInteractables()) {
       const m = getMachine(it.machineId);
       expect(m, it.id).toBeTruthy();
       for (const p of m!.photos) expect(existsSync(`public${p.src}`), p.src).toBe(true);

@@ -9,6 +9,17 @@ export const SITE_URL = process.env.NEXT_PUBLIC_ATOM_SITE_URL || "/";
 export const MACHINES_URL = process.env.NEXT_PUBLIC_ATOM_MACHINES_URL || "";
 
 /**
+ * The world layout / art / texts / machine info edited in this project's admin editor
+ * (/atom-world/admin, docs/ADMIN_WORLD.md). "" = no server: in "local" admin mode (the stand-alone
+ * preview) the editor saves on this device only and the game reads it from there.
+ */
+export const WORLD_URL = process.env.NEXT_PUBLIC_ATOM_WORLD_URL ?? "/api/atom-world/world";
+export const ADMIN_MODE: "server" | "local" | "off" =
+  process.env.NEXT_PUBLIC_ATOM_WORLD_ADMIN === "local" ? "local" : process.env.NEXT_PUBLIC_ATOM_WORLD_ADMIN === "off" ? "off" : "server";
+/** Where the editor keeps its draft, and (local mode) the saved config. */
+export const LOCAL_CONFIG_KEY = "atom-world:admin-local-config";
+
+/**
  * Shared score table on the site (GET top scores, POST a new score). Unset = scores are kept on
  * this device only. After the merge: "/api/atom-world/scores". Contract: docs/SCORES.md.
  */

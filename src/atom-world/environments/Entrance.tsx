@@ -16,6 +16,7 @@ import {
   STREET_Y,
 } from "../data/exterior";
 import { InteractiveMachine } from "../interactions/InteractiveMachine";
+import { slotText } from "../world/slots";
 import { useOwnedTexture, usePhotoTextures, useRepeatedTexture } from "../systems/AssetLoader";
 import { claddingTexture, floorTilesTexture, netTexture, persianTextTexture, shutterTexture } from "../systems/textures";
 
@@ -45,9 +46,9 @@ export function Entrance() {
   const shutterDoor = useRepeatedTexture(shutterTexture, 1, 7);
   const sidewalk = useRepeatedTexture(() => floorTilesTexture(512), (SIDEWALK.xMax - SIDEWALK.xMin) / 1.2, (SIDEWALK.zMax - FACADE_Z) / 1.2);
   const cageNet = useRepeatedTexture(netTexture, 12, 3);
-  const sticker = useOwnedTexture(() => persianTextTexture("شهربازی اتم", { fill: "#2f9e3a", stroke: "#f08a24", width: 1024, height: 256 }));
+  const sticker = useOwnedTexture(() => persianTextTexture(slotText("hall-window"), { fill: "#2f9e3a", stroke: "#f08a24", width: 1024, height: 256 }));
   const signText = useOwnedTexture(() =>
-    persianTextTexture("اتم گیم کلاب", { fill: "#ffd45a", stroke: "#e07a00", glow: "#ffb22e", width: 2048, height: 320, size: 210 }),
+    persianTextTexture(slotText("building-sign"), { fill: "#ffd45a", stroke: "#e07a00", glow: "#ffb22e", width: 2048, height: 320, size: 210 }),
   );
 
   return (
