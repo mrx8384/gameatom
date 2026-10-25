@@ -27,7 +27,7 @@ applied** (the owner asked not to merge yet).
 { "version": 1, "game": "foot-pool", "name": "علی", "score": 680, "detail": "۱۲ ضربه", "stats": { "cleared": true, "kicks": 12, "scratches": 0, "seconds": 140 } }
 ```
 
-Games: `air-hockey`, `construction-excavator`, `foot-pool`, `gc-controller`, `gc-city`. The browser cleans names and validates
+Games: `air-hockey`, `construction-excavator`, `foot-pool`, `gc-controller`, `gc-city`, `gc-football`. The browser cleans names and validates
 the reply again (`src/atom-world/minigames/scores.ts`).
 
 **Scores come from the browser and can be faked.** The site must:

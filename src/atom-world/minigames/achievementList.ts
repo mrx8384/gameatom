@@ -24,5 +24,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "pad-fast", emoji: "⚡", title: "انگشت برق‌آسا", hint: "در چالش دستهٔ گیم‌نت ۵۰۰ امتیاز بگیرید.", game: "gc-controller", test: (g, s) => g === "gc-controller" && Number(s.score) >= 500 },
   { id: "city-taxi", emoji: "🚕", title: "رانندهٔ تاکسی اتم", hint: "در شهر اتم ۵ مسافر را در یک دور برسانید.", game: "gc-city", test: (g, s) => g === "gc-city" && Number(s.deliveries) >= 5 },
   { id: "city-safe", emoji: "🛡️", title: "رانندهٔ بی‌نقص", hint: "در شهر اتم ۳ مسافر را بدون هیچ تصادفی برسانید.", game: "gc-city", test: (g, s) => g === "gc-city" && Number(s.deliveries) >= 3 && s.crashes === 0 },
+  { id: "ball-win", emoji: "🏆", title: "قهرمان زمین اتم", hint: "در فوتبال اتم یک بازی را ببرید.", game: "gc-football", test: (g, s) => g === "gc-football" && s.won === true },
+  { id: "ball-hat", emoji: "🎩", title: "هت‌تریک", hint: "در فوتبال اتم در یک بازی ۳ گل بزنید.", game: "gc-football", test: (g, s) => g === "gc-football" && Number(s.goalsFor) >= 3 },
   { id: "explorer", emoji: "🧭", title: "گشت کامل اتم", hint: "دست‌کم سه مینی‌گیم مختلف را بازی کنید.", game: null, test: (_g, _s, played) => played.size >= 3 },
 ];

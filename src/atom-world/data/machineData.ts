@@ -7,7 +7,7 @@ import type { TravelTarget } from "../world/types";
  * machine by `id`. `price` stays null until the club records a real tariff on the site — the UI
  * then says the tariff is not registered yet (never show invented prices).
  */
-export type MiniGameId = "air-hockey" | "construction-excavator" | "foot-pool" | "gc-controller" | "gc-city" | "gc-console";
+export type MiniGameId = "air-hockey" | "construction-excavator" | "foot-pool" | "gc-controller" | "gc-city" | "gc-football" | "gc-console";
 
 export interface MachineInfo {
   id: string;

@@ -185,6 +185,35 @@ await page.screenshot({ path: `${SHOTS}/gc-13-city-fare.png` });
 await page.getByRole("button", { name: "صفحهٔ اصلی کنسول" }).click();
 await page.getByRole("listbox", { name: "بازی‌های این کنسول" }).waitFor({ timeout: 15000 });
 check(true, "🏠 in the title bar goes back to the console home");
+
+// ── third console game: «فوتبال اتم» (3-on-3 futsal)
+const ballTile = page.getByRole("option", { name: /فوتبال اتم/ });
+if ((await ballTile.getAttribute("aria-selected")) !== "true") await ballTile.click();
+await ballTile.click();
+await page.getByRole("dialog", { name: /فوتبال اتم/ }).waitFor({ timeout: 15000 });
+await page.getByRole("button", { name: "شروع بازی" }).click();
+await page.waitForFunction(() => window.__atomMiniGame?.players && window.__atomMiniGame.pause <= 0, null, { timeout: 20000 });
+const bx0 = await page.evaluate(() => window.__atomMiniGame.ball.x);
+await page.keyboard.down("KeyD");
+await page.waitForTimeout(900);
+await page.keyboard.up("KeyD");
+const ball1 = await page.evaluate(() => ({ x: window.__atomMiniGame.ball.x, mine: window.__atomMiniGame.ball.owner === window.__atomMiniGame.controlled }));
+check(ball1.x > bx0 + 2, `D dribbles the ball towards the right goal (${(ball1.x - bx0).toFixed(1)} m)`);
+await page.screenshot({ path: `${SHOTS}/gc-14-football.png` });
+// a shot from in front of the goal (the test puts the striker there and moves the keeper)
+await page.evaluate(() => {
+  const s = window.__atomMiniGame;
+  const me = s.players[s.controlled];
+  Object.assign(me, { x: 52, y: 18, face: 0, vx: 0, vy: 0 });
+  Object.assign(s.ball, { owner: me.id, x: 53.4, y: 18 });
+  for (const p of s.players) if (p.team === 1) Object.assign(p, { y: p.role === "gk" ? 30 : 4, x: 40 });
+});
+await page.keyboard.press("Space");
+check(await page.waitForFunction(() => window.__atomMiniGame.score[0] === 1, null, { timeout: 5000 }).then(() => true, () => false), "Space shoots: goal for ATOM (1 – 0)");
+check(await page.getByText("۱ – ۰").first().isVisible(), "the score shows in the title bar");
+await page.getByRole("button", { name: "صفحهٔ اصلی کنسول" }).click();
+await page.getByRole("listbox", { name: "بازی‌های این کنسول" }).waitFor({ timeout: 15000 });
+check((await page.getByRole("option").count()) === 3, "the console has three games");
 await page.getByRole("button", { name: "خروج از مینی‌گیم" }).click();
 await place({ x: 82.6, z: 5.55, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.25, distance: 3 });
 check(await hud("سیستم پلی‌استیشن ۴"), "prompt for station 5 (PS4) opposite the counter");

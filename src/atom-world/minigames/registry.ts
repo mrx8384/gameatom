@@ -90,6 +90,20 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameMeta> = {
     console: true,
     note: "بازی نمایشی است؛ در شهر اتم کسی آسیب نمی‌بیند: عابرها کنار می‌پرند و فقط ماشین‌های پارک‌شده و تاکسی سوار می‌شوند.",
   },
+  "gc-football": {
+    id: "gc-football",
+    title: "فوتبال اتم",
+    emoji: "⚽",
+    intro:
+      "یک بازی فوتسال سه‌نفره از بالا، به سبک بازی‌های فوتبالی که روی کنسول‌های گیم‌نت بازی می‌شود. تیم سبز اتم شمایید و به دروازهٔ راست حمله می‌کنید؛ دو دقیقه وقت دارید تا از تیم صورتی بیشتر گل بزنید. دور زمین دیواره است و توپ اوت نمی‌شود.",
+    howTo: {
+      touch: ["دستهٔ چپ: حرکت بازیکنی که حلقهٔ سفید دارد (بازیکنِ نزدیک به توپ خودکار انتخاب می‌شود).", "با توپ: «شوت» و «پاس» — بدون توپ: «تکل» (دویدن تند به سمت توپ) و «تعویض» بازیکن."],
+      desktop: ["کلیدهای جهت‌نما یا W A S D: حرکت.", "Space یا K: شوت / تکل — E یا J: پاس / تعویض بازیکن — Esc: توقف."],
+    },
+    difficulty: true,
+    console: true,
+    note: "بازی نمایشی است و تیم‌ها و بازیکن‌ها خیالی‌اند؛ بازی‌های فوتبال واقعی روی PS4 و PS5 گیم‌نت اجرا می‌شوند.",
+  },
   "gc-console": {
     id: "gc-console",
     title: "کنسول گیم‌نت",
@@ -107,5 +121,6 @@ export const GAME_COMPONENTS: Record<MiniGameId, React.LazyExoticComponent<React
   "foot-pool": lazy(() => import("./footPool/FootPoolGame")),
   "gc-controller": lazy(() => import("./controller/ControllerGame")),
   "gc-city": lazy(() => import("./city/CityGame")),
+  "gc-football": lazy(() => import("./football/FootballGame")),
   "gc-console": lazy(() => import("./console/ConsoleHome")),
 };

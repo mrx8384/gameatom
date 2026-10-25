@@ -13,6 +13,7 @@ import { fa } from "../types";
 /** Games installed on the gaming center's consoles (the station's home screen). */
 export const CONSOLE_GAMES: { id: MiniGameId; art: string; tag: string; blurb: string }[] = [
   { id: "gc-city", art: "🏙️", tag: "جهان باز", blurb: "شهر اتم را با پای پیاده یا با تاکسی سبز بگردید، مسافر برسانید و سکه جمع کنید." },
+  { id: "gc-football", art: "⚽", tag: "ورزشی", blurb: "فوتسال سه‌نفره در برابر کامپیوتر: پاس بدهید، تکل بزنید و در دو دقیقه بیشتر از حریف گل بزنید." },
   { id: "gc-controller", art: "🎮", tag: "سرعت عمل", blurb: "نشانه‌های روی تلویزیون را با دکمه‌های دسته بزنید؛ هرچه سریع‌تر، بهتر." },
 ];
 

@@ -193,3 +193,8 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   walk, get into parked cars or the green ATOM taxi, deliver passengers (every third trip goes to the club),
   collect coins, avoid crashes. Traffic and pedestrians, minimap, 3 levels, touch stick + buttons or
   WASD / arrows, E, Space. Achievements «راننده تاکسی» and «رانندهٔ بی‌خطر».
+- «فوتبال اتم» (`minigames/football/`, id `gc-football`): the third console game — a top-down 3-on-3 futsal
+  match (keeper + two field players a side, boards, no throw-ins) against the computer, 2 minutes. The user
+  steers the field player nearest the ball (white ring); with the ball «شوت» / «پاس», without it «تکل» (dash)
+  / «تعویض». Keys: arrows / WASD, Space or K, E or J. 3 levels (computer speed, saves, tackles, aim);
+  achievements «قهرمان زمین اتم» (win) and «هت‌تریک» (3 goals). Teams are fictional.
