@@ -1,41 +1,61 @@
-# Merging ATOM World into the main site (mrx8384/gamenetsite)
+# ATOM World on the main site (mrx8384/gamenetsite)
 
-The module was built in this repo (`mrx8384/gameatom`) with the **same stack** as the main site
-(Next.js 16.4 App Router, React 19.3, TypeScript strict, Vazirmatn, RTL, same CSP rules) so it can be
-copied without changing existing pages. Nothing in the main site was modified.
+**Status: merged on 2026-10-26** (site `main`, commit `cf0a0f2`). Owner request: «ادغام کن با سایت اصلی فقط یه دکمه
+بزار بنویس ورود به دنیای سه بعدی اتم گیم». The only visible change to the existing site is one outline button in the
+homepage hero, «ورود به دنیای سه‌بعدی اتم گیم» → `/atom-world`. The site's own record: `docs/ATOM_WORLD.md` there.
 
-## Steps
+This repo stays the place where the world is developed; the site gets a copy.
 
-1. Copy into the site:
-   - `src/atom-world/` → `src/atom-world/` (self-contained module; CSS modules only, no Tailwind dependency)
-   - `src/app/atom-world/page.tsx` → `src/app/(public)/atom-world/page.tsx` **or** `src/app/atom-world/page.tsx`
-     (outside `(public)` is recommended: full-screen page without the site header/footer)
-   - `public/atom-world/` → `public/atom-world/`
-2. Add dependencies (reason: 3D rendering):
-   `pnpm add three@0.186.1 @react-three/fiber@9.8.2 && pnpm add -D @types/three@0.186`
-3. Add the entry button on the homepage hero: `integration/gamenetsite-hero-button.patch`
-   (`git apply` in the site repo) — adds «🎮 ورود به دنیای سه‌بعدی اتم» next to the two existing buttons,
-   using the site's own `<Button variant="outline">`.
-4. CSP: add `'wasm-unsafe-eval'` to `script-src` (lets the self-hosted Draco/Meshopt decoders compile WebAssembly; it
-   does not allow JS `eval`), and `blob:` to `connect-src` (textures embedded in the character GLBs are decoded from
-   in-page blob URLs). `worker-src 'self' blob:` is already allowed. Nothing loads from other origins.
-5. `NEXT_PUBLIC_ATOM_SITE_URL` is optional (defaults to `/`).
-   `NEXT_PUBLIC_ATOM_MACHINES_URL=/api/atom-world/machines` turns on machine info edited in the admin panel
-   (site-side route, action and admin page: `docs/ADMIN_MACHINES.md`).
-   `NEXT_PUBLIC_ATOM_SCORES_URL=/api/atom-world/scores` turns on the shared score table (`docs/SCORES.md`).
-6. Offline / install (phase 8):
-   - run `node scripts/build-offline.mjs` before `next build` (regenerates `public/atom-world/sw.js` and
-     `offline-manifest.json`; copy `scripts/build-offline.mjs` and `scripts/sw-template.js`);
-   - headers for `/atom-world/sw.js`: `Service-Worker-Allowed: /atom-world` and `Cache-Control: no-cache`
-     (and `no-cache` for `/atom-world/offline-manifest.json`) — see `next.config.ts` here;
-   - the site's CSP already has `worker-src 'self' blob:` and `manifest-src 'self'`; the site has no worker of its own,
-     so nothing conflicts. The worker only answers requests from `/atom-world` pages.
-7. Online play (phase 10): copy `src/atom-world/server/` and `src/app/api/atom-world/rooms/` (`docs/ONLINE.md`);
-   add `server-only` (the site already has it). Booking: `NEXT_PUBLIC_ATOM_BOOKING_URL` + the site route in
-   `docs/BOOKING.md`; the club's contact settings go into the machines JSON as `club`.
-8. Events (phase 11): `NEXT_PUBLIC_ATOM_EVENTS_URL=/api/atom-world/events` + the small site route in `docs/EVENTS.md`
-   (it reuses the site's existing `getPublicTournaments()`).
-9. Optional: copy `tests/unit/*.test.ts` and `tests/e2e/*.mjs`.
+## Updating the site
 
-`cacheComponents` (site) is compatible: the page is a static server component that loads the game
-on the client only (`next/dynamic` with `ssr: false`).
+```bash
+./scripts/sync-to-site.sh /path/to/gamenetsite     # copies everything except the site's login file
+cd /path/to/gamenetsite && pnpm check && pnpm build
+```
+
+What it copies: `src/atom-world/` (keeping the site's `server/adminAuth.ts`), `src/app/atom-world/{page,admin/page}.tsx`,
+`src/app/api/atom-world/`, `public/atom-world/`, `scripts/build-offline.mjs`, `scripts/sw-template.js`, and
+`tests/unit/*.ts` → `tests/unit/atom-world/` (imports one folder deeper; the password-login tests are dropped). Not
+copied: the stand-alone preview (`src/preview`), the model lab page, the e2e suites (run them from here with
+`BASE_URL=<site>`), asset scripts.
+
+## What was set up on the site (once)
+
+| Where (site) | What | Why |
+|---|---|---|
+| `src/atom-world/server/adminAuth.ts` | `isAdmin` = the site session's role is `ADMIN`; session GET adds `loginUrl` (`/login?next=/atom-world/admin`); no password POST | the editor uses the site's admin accounts, every editor route checks it on the server |
+| `src/components/home/hero.tsx` | the button, a plain `<a href="/atom-world">` | a client-side `<Link>` keeps the homepage's CSP and the WebAssembly decoders are refused |
+| `next.config.ts` | CSP for `/atom-world` and `/atom-world/*` only: `'wasm-unsafe-eval'` in script-src, `blob:` in connect-src | self-hosted Draco/Meshopt decoders; textures in the character GLBs (blob URLs). The rest of the site keeps its policy |
+| `next.config.ts` | `Cache-Control: no-cache` for `/atom-world/sw.js` and `offline-manifest.json`; `Service-Worker-Allowed: /atom-world` | offline play; the worker controls only the world's page |
+| `next.config.ts` turbopack rule | `*.css` Tailwind rule excludes `*.module.css` | with `as: "*.css"` the CSS modules became global CSS and all class names were `undefined` |
+| `package.json` | `three@0.186.1`, `@react-three/fiber@9.8.2`, dev `@types/three`; build runs `scripts/build-offline.mjs` before `next build` | 3D rendering; offline file list |
+| `eslint.config.mjs` | ignore `public/atom-world/**` | minified third-party decoders, generated worker |
+| `vitest.config.mts` | `server-only` → `tests/unit/atom-world/server-only-stub.ts` | unit tests of the world's server modules |
+| `scripts/backup.sh` | also archives the editor folder (`atom-world-<stamp>.tar.gz`) | the manager's edits are not in the database |
+
+The editor's data folder on the site: `ATOM_WORLD_DATA_DIR`, else `atom-world` beside `UPLOAD_DIR` (on the server
+`/srv/atom/atom-world`) — outside the app folder, so updates keep it. Nothing new is needed in the site's `.env`.
+
+Compatibility notes: the site builds with Cache Components; every world API route is request-time (they read files
+or the request; `world` also calls `connection()`), and `/atom-world` is a static shell that loads the game on the
+client only. Online rooms live in the app's memory (one process); their event stream sets `X-Accel-Buffering: no`
+and pings every 20 s (nginx default read timeout is 60 s).
+
+## Optional site routes (not built yet; off by default)
+
+Each is switched on with an env variable at build time; the world works without them.
+
+- `NEXT_PUBLIC_ATOM_MACHINES_URL=/api/atom-world/machines` — machine info (tariff, description, photos) from the
+  site's admin panel (`docs/ADMIN_MACHINES.md`). Without it no price is shown (never invented).
+- `NEXT_PUBLIC_ATOM_SCORES_URL=/api/atom-world/scores` — shared score table (`docs/SCORES.md`).
+- `NEXT_PUBLIC_ATOM_BOOKING_URL` — booking requests (`docs/BOOKING.md`).
+- `NEXT_PUBLIC_ATOM_EVENTS_URL=/api/atom-world/events` — tournaments and news on the in-game board
+  (`docs/EVENTS.md`; can reuse the site's `getPublicTournaments()`).
+- `NEXT_PUBLIC_ATOM_SITE_URL` — where «بازگشت به سایت» goes (default `/`).
+
+## Verified on the merged site (local production build, 2026-10-26)
+
+Site `pnpm check` (typecheck, lint, 354 unit tests) ✓ · `pnpm build` ✓ · site smoke 84/84 ✓ · this repo's suites
+with `BASE_URL` = the site: gaming center 39/39, mini-games 46/46, accessibility 30/30 ✓ · homepage button on desktop
+and phone → world with no console errors / CSP violations ✓ · editor: logged out → site login → back in the editor →
+save → public config updated; save without login → 401 ✓ · clean-build cost about +6 % peak memory, +11 s.

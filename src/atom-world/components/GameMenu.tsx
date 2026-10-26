@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { useDialogFocus } from "./useDialogFocus";
-import Link from "next/link";
 import { ADMIN_MODE, SITE_URL } from "../config";
 import { savePref, useWorld, worldStore } from "../store";
 import { QUALITY_LEVELS, QUALITY_PRESETS } from "../systems/QualityManager";
@@ -170,9 +169,9 @@ export function GameMenu() {
               ✏️ ویرایشگر دنیا (مدیر)
             </button>
           )}
-          <Link className={styles.btn} href={SITE_URL}>
+          <a className={styles.btn} href={SITE_URL}>
             ↩ بازگشت به سایت اصلی
-          </Link>
+          </a>
         </div>
       </section>
     </div>

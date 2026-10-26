@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { EMPTY_WORLD_CONFIG, type WorldConfig } from "../world/config";
 import styles from "./admin.module.css";
-import { backend } from "./backend";
+import { type AdminSession, backend } from "./backend";
 import { ArtEditor, ClubEditor, MachinesEditor, TextsEditor, VersionsPanel } from "./ContentEditors";
 import { LayoutEditor } from "./LayoutEditor";
 
@@ -42,7 +42,7 @@ function writeDraft(base: string | null, draft: WorldConfig | null) {
 }
 
 export function AdminApp() {
-  const [session, setSession] = useState<{ enabled: boolean; admin: boolean } | null>(null);
+  const [session, setSession] = useState<AdminSession | null>(null);
   const [saved, setSaved] = useState<WorldConfig | null>(null);
   const [draft, setDraft] = useState<WorldConfig>(EMPTY_WORLD_CONFIG);
   const [tab, setTab] = useState<Tab>("layout");
@@ -101,6 +101,7 @@ export function AdminApp() {
         </div>
       </div>
     );
+  if (!session.admin && session.loginUrl) return <SiteLogin loginUrl={session.loginUrl} />;
   if (!session.admin) return <Login onDone={() => setSession({ ...session, admin: true })} onLoad={load} />;
 
   const save = async () => {
@@ -146,7 +147,7 @@ export function AdminApp() {
         <button type="button" className={styles.btn} onClick={openWorld} disabled={backend.mode === "local" && dirty}>
           👁 دیدن در دنیا
         </button>
-        {backend.mode === "server" && (
+        {backend.mode === "server" && !session.loginUrl && (
           <button
             type="button"
             className={styles.btn}
@@ -167,7 +168,7 @@ export function AdminApp() {
         ))}
       </nav>
       <main className={styles.main}>
-        {backend.mode === "local" && <p className={`${styles.note} ${styles.warnNote}`}>این پیش‌نمایش سرور ندارد: تغییرات فقط روی همین دستگاه ذخیره می‌شود و فقط شما آن را در دنیا می‌بینید. روی سایت، با رمز مدیر وارد می‌شوید و تغییرات برای همه منتشر می‌شود.</p>}
+        {backend.mode === "local" && <p className={`${styles.note} ${styles.warnNote}`}>این پیش‌نمایش سرور ندارد: تغییرات فقط روی همین دستگاه ذخیره می‌شود و فقط شما آن را در دنیا می‌بینید. روی سایت، مدیر وارد می‌شود و تغییرات برای همه منتشر می‌شود.</p>}
         {restoredDraft && dirty && <p className={styles.note}>تغییرات ذخیره‌نشدهٔ دفعهٔ قبل برگردانده شد. برای انتشار «ذخیره و انتشار» را بزنید یا «لغو تغییرات».</p>}
         {saved === null ? (
           <p className={styles.status}>در حال دریافت…</p>
@@ -197,6 +198,23 @@ export function AdminApp() {
           {toast}
         </div>
       )}
+    </div>
+  );
+}
+
+/** On the main site: the editor is for the site's ADMIN accounts; log in on the site's own page. */
+function SiteLogin({ loginUrl }: { loginUrl: string }) {
+  return (
+    <div className={styles.root}>
+      <div className={styles.login}>
+        <h1 className={styles.title} style={{ marginBottom: 12 }}>
+          ویرایش دنیای سه‌بعدی اتم
+        </h1>
+        <p className={styles.note}>فقط مدیر سایت می‌تواند دنیا را ویرایش کند. با حساب مدیر وارد شوید؛ بعد از ورود به همین صفحه برمی‌گردید.</p>
+        <a className={`${styles.btn} ${styles.primary}`} href={loginUrl} style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
+          ورود با حساب مدیر سایت
+        </a>
+      </div>
     </div>
   );
 }

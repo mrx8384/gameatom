@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { loadWorldConfig } from "./world/applyConfig";
 import { CharacterSelector } from "./components/CharacterSelector";
@@ -81,9 +80,9 @@ export function AtomWorldApp() {
         <div className={styles.loading}>
           <div className={styles.error}>
             <p>مرورگر شما از WebGL پشتیبانی نمی‌کند یا شتاب‌دهندهٔ گرافیکی غیرفعال است؛ برای ورود به دنیای سه‌بعدی از یک مرورگر به‌روز استفاده کنید.</p>
-            <Link className={styles.btn} href={SITE_URL}>
+            <a className={styles.btn} href={SITE_URL}>
               بازگشت به سایت
-            </Link>
+            </a>
           </div>
         </div>
       </div>

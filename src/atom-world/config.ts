@@ -1,4 +1,8 @@
-/** Where «بازگشت به سایت» goes. Same origin by default (the game lives at /atom-world of the site). */
+/**
+ * Where «بازگشت به سایت» goes. Same origin by default (the game lives at /atom-world of the site).
+ * Links between the site and the world are plain <a> (a full page load): the world's pages have their
+ * own security policy (WebAssembly decoders) and the 3D page should not stay in memory.
+ */
 export const SITE_URL = process.env.NEXT_PUBLIC_ATOM_SITE_URL || "/";
 
 /**

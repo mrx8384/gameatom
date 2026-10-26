@@ -1,12 +1,14 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { allow, clientIp, json, readJson, sameOrigin } from "./http";
 
 /**
  * Login of the world editor (/atom-world/admin). One manager password, set on the server:
  *   ATOM_WORLD_ADMIN_PASSWORD   at least 10 characters; unset = the editor is switched off
  *   ATOM_WORLD_ADMIN_SECRET     optional key for the login cookie (default: derived from the password,
  *                               so changing the password signs everybody out)
- * After the merge with the site this is replaced by the site's own admin login (docs/ADMIN_WORLD.md).
+ * On the main site this one file is replaced by the site's admin login (docs/INTEGRATION.md): the
+ * routes only use `isAdmin` and the three `session*` handlers below.
  */
 export const COOKIE = "atom_world_admin";
 const TTL_MS = 12 * 60 * 60 * 1000;
@@ -57,7 +59,10 @@ function cookieValue(req: Request, name: string) {
   return null;
 }
 
-export const isAdmin = (req: Request) => verifyToken(cookieValue(req, COOKIE));
+/** Is this request from the logged-in manager? (async: the site's version reads its session store) */
+export async function isAdmin(req: Request) {
+  return verifyToken(cookieValue(req, COOKIE));
+}
 
 function secure(req: Request) {
   return (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "")) === "https";
@@ -69,4 +74,30 @@ export function sessionCookie(req: Request, token: string) {
 
 export function clearCookie(req: Request) {
   return `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure(req) ? "; Secure" : ""}`;
+}
+
+/** GET /api/atom-world/admin/session → { enabled, admin } (the site's version adds `loginUrl`). */
+export async function sessionGET(req: Request) {
+  return json({ enabled: adminEnabled(), admin: await isAdmin(req) });
+}
+
+/** POST { password } → logs in (HttpOnly cookie, 12 hours). */
+export async function sessionPOST(req: Request) {
+  if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
+  if (!adminEnabled()) return json({ error: "disabled" }, 503);
+  // password guessing: a few tries a minute per address
+  if (!allow(`admin-login:${clientIp(req)}`, 5)) return json({ error: "rate" }, 429);
+  const body = await readJson(req, 2048);
+  if (!body || !checkPassword(body.password)) return json({ error: "wrong-password" }, 401);
+  const res = json({ admin: true });
+  res.headers.append("set-cookie", sessionCookie(req, createToken()));
+  return res;
+}
+
+/** DELETE → logs out. */
+export async function sessionDELETE(req: Request) {
+  if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
+  const res = json({ admin: false });
+  res.headers.append("set-cookie", clearCookie(req));
+  return res;
 }

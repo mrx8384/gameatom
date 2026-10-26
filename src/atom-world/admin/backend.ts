@@ -5,12 +5,20 @@ import { EMPTY_WORLD_CONFIG, parseWorldConfig, type WorldConfig } from "../world
 import { prepareImage } from "./image";
 
 /**
- * Where the editor reads and saves. "server": this project's API (password login, saved for every
- * visitor). "local": the stand-alone preview — no server, so changes stay on this device only.
+ * Where the editor reads and saves. "server": the API (saved for every visitor; login with the
+ * manager password, or — on the main site — with the site's admin account, then `loginUrl` is set).
+ * "local": the stand-alone preview — no server, so changes stay on this device only.
  */
+export interface AdminSession {
+  enabled: boolean;
+  admin: boolean;
+  /** The site's own login page (the main site: its ADMIN accounts); unset = manager password. */
+  loginUrl?: string;
+}
+
 export interface AdminBackend {
   mode: "server" | "local";
-  session(): Promise<{ enabled: boolean; admin: boolean }>;
+  session(): Promise<AdminSession>;
   login(password: string): Promise<"ok" | "wrong" | "rate" | "disabled" | "error">;
   logout(): Promise<void>;
   load(): Promise<WorldConfig>;
@@ -31,7 +39,12 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 
 const serverBackend: AdminBackend = {
   mode: "server",
-  session: () => call(`${API}/admin/session`),
+  async session() {
+    const s = await call<AdminSession>(`${API}/admin/session`);
+    // only a page of this site (never another address) may be offered as the login
+    const loginUrl = typeof s.loginUrl === "string" && /^\/(?!\/)/.test(s.loginUrl) ? s.loginUrl : undefined;
+    return { enabled: !!s.enabled, admin: !!s.admin, ...(loginUrl ? { loginUrl } : {}) };
+  },
   async login(password) {
     try {
       await call(`${API}/admin/session`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) });
@@ -74,7 +87,7 @@ function readJson<T>(key: string, fallback: T): T {
 
 const localBackend: AdminBackend = {
   mode: "local",
-  session: async () => ({ enabled: true, admin: true }),
+  session: async (): Promise<AdminSession> => ({ enabled: true, admin: true }),
   login: async () => "ok",
   logout: async () => {},
   load: async () => parseWorldConfig(readJson(LOCAL_CONFIG_KEY, EMPTY_WORLD_CONFIG), { allowDataUrls: true }),

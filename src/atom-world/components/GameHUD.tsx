@@ -1,7 +1,6 @@
 "use client";
 
 import { areaLabel } from "../world/registry";
-import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { SITE_URL } from "../config";
 import { characters } from "../data/characters";
@@ -61,10 +60,10 @@ export function GameHUD() {
           <button type="button" className={`${styles.btn} ${styles.iconBtn}`} aria-label="منو" title="منو (Esc)" onClick={() => worldStore.set({ menuOpen: !menuOpen })}>
             ☰
           </button>
-          <Link className={styles.btn} href={SITE_URL} title="بازگشت به سایت">
+          <a className={styles.btn} href={SITE_URL} title="بازگشت به سایت">
             <span aria-hidden>↩</span>
             <span className={styles.hudBtnLabel}>بازگشت به سایت</span>
-          </Link>
+          </a>
         </div>
       </div>
 

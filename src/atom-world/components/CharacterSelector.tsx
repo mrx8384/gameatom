@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { lazy, Suspense, useRef } from "react";
 import { SITE_URL } from "../config";
 import { type CharacterId, characterIds, characters } from "../data/characters";
@@ -33,9 +32,9 @@ export function CharacterSelector({ onStart }: { onStart: (id: CharacterId) => v
             <small>دنیای سه‌بعدی اتم</small>
           </div>
         </div>
-        <Link className={styles.btn} href={SITE_URL}>
+        <a className={styles.btn} href={SITE_URL}>
           بازگشت به سایت
-        </Link>
+        </a>
       </header>
 
       <div

@@ -6,12 +6,15 @@ import { EMPTY_WORLD_CONFIG, parseWorldConfig, type WorldConfig } from "../world
 
 /**
  * Where the world editor keeps its data: one JSON file with the current config, the last versions
- * (to undo a save) and the uploaded images. Folder: ATOM_WORLD_DATA_DIR (default .data/atom-world
- * in the project; it must survive deploys — e.g. a mounted volume). After the merge with the site
- * this moves to the site's database and media library (docs/ADMIN_WORLD.md).
+ * (to undo a save) and the uploaded images. Folder: ATOM_WORLD_DATA_DIR; else, on the main site,
+ * an «atom-world» folder beside its UPLOAD_DIR; else .data/atom-world in the project. It must survive
+ * deploys (outside the app folder, or a mounted volume).
  */
 export function dataDir(env = process.env) {
-  return env.ATOM_WORLD_DATA_DIR || path.join(process.cwd(), ".data", "atom-world");
+  if (env.ATOM_WORLD_DATA_DIR) return env.ATOM_WORLD_DATA_DIR;
+  // on the main site: beside its upload folder (outside the app, kept by updates), e.g. /srv/atom/atom-world
+  if (env.UPLOAD_DIR) return path.join(path.dirname(path.resolve(env.UPLOAD_DIR)), "atom-world");
+  return path.join(process.cwd(), ".data", "atom-world");
 }
 
 const KEEP_VERSIONS = 20;

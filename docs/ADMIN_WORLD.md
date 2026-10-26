@@ -65,11 +65,13 @@ How it works in the game:
 saved **on that device only** (localStorage, images as small data URLs) and shown in the world on
 that device — enough to try the editor; publishing for everybody needs the server.
 
-## After the merge with the site
+## On the main site (merged 2026-10-26)
 
-Replace the password login with the site's admin login and the file store with the site's database
-and media library (the editor only talks to `admin/backend.ts`, the game only to
-`/api/atom-world/world`). The config format stays the same.
+On gamenetsite the editor uses the site's own ADMIN accounts: its `server/adminAuth.ts` (the only
+file that differs) checks the site session, and the session route returns `loginUrl`, so the editor
+shows «ورود با حساب مدیر سایت» instead of the password form (and no «خروج»). The data folder there is
+`atom-world` beside the site's `UPLOAD_DIR` (backed up by the site's `scripts/backup.sh`). The config
+format is the same in both places. Details: `docs/INTEGRATION.md`.
 
 Tests: `tests/unit/worldConfig.test.ts`, `adminServer.test.ts`, `adminDraft.test.ts`;
 `tests/e2e/admin.mjs` (desktop and `MOBILE=1`).

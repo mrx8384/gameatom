@@ -205,3 +205,12 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   draw calls in all), no real-time shadows (soft blob shadows instead) — light enough for phones. The taxi job
   is a beam of light with the waiting passenger, an arrow over the player points the way, and the round
   mini-map turns with the camera. On foot, up on the stick walks the way the camera looks.
+
+## Phase 17 — merged into the main site ✅
+- Owner (2026-10-26): «ادغام کن با سایت اصلی فقط یه دکمه بزار بنویس ورود به دنیای سه بعدی اتم گیم». The world is
+  on mrx8384/gamenetsite `main` at `/atom-world` (+ editor `/atom-world/admin`); the site's homepage hero has one new
+  button «ورود به دنیای سه‌بعدی اتم گیم». Steps, settings and checks: `docs/INTEGRATION.md`.
+- Shared code changes for it: the editor's login is one swappable file (`server/adminAuth.ts`: `isAdmin` +
+  `session*` handlers; the session may name a `loginUrl`), the data folder follows the site's `UPLOAD_DIR`, the world
+  config route is explicitly request-time, links between site and world are plain `<a>` (full page load).
+- Future updates: `scripts/sync-to-site.sh /path/to/gamenetsite`, then `pnpm check && pnpm build` there.
