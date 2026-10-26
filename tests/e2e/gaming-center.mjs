@@ -159,11 +159,23 @@ await page.getByRole("dialog", { name: /شهر اتم/ }).waitFor({ timeout: 150
 check(await page.getByText("بدون خشونت").first().isVisible(), "Atom City says it is GTA-style without violence");
 await page.getByRole("button", { name: "شروع بازی" }).click();
 await page.waitForFunction(() => window.__atomMiniGame?.mission && window.__atomMiniGame.time > 0.2, null, { timeout: 20000 });
+check(
+  await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] canvas')].some((c) => !!c.getContext("webgl2"))),
+  "Atom City is drawn in 3D (WebGL)",
+);
+// on foot, W walks where the camera looks (north at the start, towards the taxi)
+const foot0 = await page.evaluate(() => window.__atomMiniGame.player.y);
+await page.keyboard.down("KeyW");
+await page.waitForFunction((y) => window.__atomMiniGame.player.y < y - 0.4, foot0, { timeout: 8000 }).catch(() => {});
+await page.keyboard.up("KeyW");
+check((await page.evaluate(() => window.__atomMiniGame.player.y)) < foot0 - 0.4, "W walks forward, the way the camera looks");
+await page.screenshot({ path: `${SHOTS}/gc-12a-city-3d.png` });
 await page.keyboard.press("KeyE");
 check(await page.waitForFunction(() => window.__atomMiniGame.player.car !== null, null, { timeout: 5000 }).then(() => true, () => false), "E gets into the green ATOM taxi");
 const y0 = await page.evaluate(() => window.__atomMiniGame.player.y);
 await page.keyboard.down("KeyW");
-await page.waitForTimeout(1500);
+// the software renderer of the test browser is slow (the game clamps long frames): wait for the distance, not a time
+await page.waitForFunction((y) => window.__atomMiniGame.player.y < y - 3.5, y0, { timeout: 15000 }).catch(() => {});
 await page.keyboard.up("KeyW");
 const y1 = await page.evaluate(() => window.__atomMiniGame.player.y);
 check(y1 < y0 - 3, `W drives the taxi (${(y0 - y1).toFixed(1)} m north)`);

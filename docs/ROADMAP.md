@@ -189,7 +189,7 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   or dark PS5 style, user + station number + clock, game tiles (tap selects, tap again or ✕ / Enter opens, ◀ ▶).
 - Inside a console game, «🏠» in the title bar (and «🏠 بازی دیگر» on the result card) returns to the home
   screen, so players switch between games like on a PS4.
-- «شهر اتم» (`minigames/city/`, id `gc-city`): a top-down open city in the GTA spirit but without violence —
+- «شهر اتم» (`minigames/city/`, id `gc-city`): an open city in the GTA spirit but without violence —
   walk, get into parked cars or the green ATOM taxi, deliver passengers (every third trip goes to the club),
   collect coins, avoid crashes. Traffic and pedestrians, minimap, 3 levels, touch stick + buttons or
   WASD / arrows, E, Space. Achievements «راننده تاکسی» and «رانندهٔ بی‌خطر».
@@ -198,3 +198,10 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   steers the field player nearest the ball (white ring); with the ball «شوت» / «پاس», without it «تکل» (dash)
   / «تعویض». Keys: arrows / WASD, Space or K, E or J. 3 levels (computer speed, saves, tackles, aim);
   achievements «قهرمان زمین اتم» (win) and «هت‌تریک» (3 goals). Teams are fictional.
+- «شهر اتم» is drawn in 3D (`city/CityScene.tsx`, `city/city3d.ts`; the rules in `engine.ts` are unchanged):
+  a chase camera behind the player or the car (pulls in when a building would hide them; lamps and trees in
+  between are hidden), buildings with heights, windows and name signs, the club with glowing «ATOM GAME CLUB»
+  signs, streets with lanes and zebra crossings, trees and lamps. Cars, people and coins are instanced (a few
+  draw calls in all), no real-time shadows (soft blob shadows instead) — light enough for phones. The taxi job
+  is a beam of light with the waiting passenger, an arrow over the player points the way, and the round
+  mini-map turns with the camera. On foot, up on the stick walks the way the camera looks.

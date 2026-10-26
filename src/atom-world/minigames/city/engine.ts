@@ -1,5 +1,5 @@
 /**
- * «شهر اتم»: a small top-down open city in the style of the first GTA games — but without
+ * «شهر اتم»: a small open city in the style of the GTA games (drawn in 3D by CityScene.tsx) — but without
  * violence (players are often children): walk, get into a parked car or the taxi, drive through
  * traffic, do taxi jobs (pick a passenger up, drop them off before time runs out) and collect
  * coins. Pedestrians always jump aside; crashing damages the car until it smokes and you need
