@@ -12,7 +12,7 @@ const vazirmatn = localFont({
 
 export const metadata: Metadata = {
   title: { default: "ATOM GAME CLUB", template: "%s | ATOM GAME CLUB" },
-  description: "باشگاه گیمینگ آتم",
+  description: "باشگاه گیمینگ اتم",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF9F3" };

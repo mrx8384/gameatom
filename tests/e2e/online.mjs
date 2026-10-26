@@ -217,7 +217,7 @@ if (run("events")) {
       body: JSON.stringify({
         version: 1,
         tournaments: [
-          { slug: "fc-cup", name: "جام آزمایشی FC", game: "EA FC", platform: "PS5", format: "SINGLE_ELIMINATION", status: "REGISTRATION", startsAt: soon, participantCount: 6, maxParticipants: 16, organizerName: "آتم گیم کلاب", prize: "جایزهٔ آزمایشی" },
+          { slug: "fc-cup", name: "جام آزمایشی FC", game: "EA FC", platform: "PS5", format: "SINGLE_ELIMINATION", status: "REGISTRATION", startsAt: soon, participantCount: 6, maxParticipants: 16, organizerName: "اتم گیم کلاب", prize: "جایزهٔ آزمایشی" },
           { slug: "old-cup", name: "لغوشده", game: "x", platform: null, format: "ROUND_ROBIN", status: "CANCELLED", startsAt: soon, participantCount: 0, maxParticipants: null, organizerName: "x", prize: null },
         ],
         news: [{ slug: "rc-opening", title: "خبر آزمایشی بخش RC", excerpt: null, publishedAt: soon }],

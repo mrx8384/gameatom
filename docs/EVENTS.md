@@ -21,7 +21,7 @@ Same fields as the site's `getPublicTournaments()` (`TournamentCard`) and publis
   "tournaments": [
     { "slug": "fc-cup", "name": "جام FC", "game": "EA FC 25", "platform": "PS5", "format": "SINGLE_ELIMINATION",
       "status": "REGISTRATION", "startsAt": "2026-11-01T15:00:00.000Z", "participantCount": 6, "maxParticipants": 16,
-      "organizerName": "آتم گیم کلاب", "prize": "…" }
+      "organizerName": "اتم گیم کلاب", "prize": "…" }
   ],
   "news": [{ "slug": "…", "title": "…", "excerpt": "…", "publishedAt": "…" }]
 }
