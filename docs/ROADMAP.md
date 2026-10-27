@@ -239,3 +239,6 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   width, belly, height; the head keeps its size). Visitors in the hall use them, and four passers-by on the sidewalk
   (heavy and slim on every graphics level, tall and short from «متوسط»); heavier people walk a little slower. Each
   visitor is named `visitor-<id>` in the scene (for tests).
+- The «🌐 آنلاین با دوست» button is always shown in two-player games (it used to be hidden when the room server did
+  not answer within 5 s, e.g. in the stand-alone preview or on a slow connection). Without a server it explains why and
+  offers «دوباره امتحان»; the check now waits up to 10 s.
