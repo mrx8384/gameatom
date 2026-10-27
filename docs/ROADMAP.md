@@ -225,3 +225,17 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   (`minigames/rewards.ts`, `RewardsPanel.tsx`). The manager's rules and cards, the counter's code check and the online
   checkout live on the site (gamenetsite `docs/GAME_REWARDS.md`). Without the site (`/api/game-rewards` missing) it all
   stays off.
+
+## Phase 19 — the rival walks in; visitors with different builds ✅
+- Owner (2026-10-27): when you play a mini-game against the computer, an NPC comes to play with you, the opposite
+  ATOM character (boy → girl, girl → boy); and the NPCs should have different body types (heavy, slim, …), also
+  out on the street.
+- `minigames/OpponentIntro.tsx`: after «شروع بازی» against the computer (games with `opponent: true` in the registry:
+  ایرهاکی, فوتبال اتم), the rival walks in from the side, turns to the player and gives a short gesture with
+  «👋 {name} آمد با شما بازی کند!» (about 3 s, real-time clock; «رد کردن» skips; still picture for 1.6 s with reduced
+  motion). Shown once per opening of the game, not in two-player or online mode. New host phase `opponent` before
+  the countdown.
+- `buildToonCharacter(look, castShadow, build)`: body builds `average | heavy | slim | tall | short` (torso and leg
+  width, belly, height; the head keeps its size). Visitors in the hall use them, and four passers-by on the sidewalk
+  (heavy and slim on every graphics level, tall and short from «متوسط»); heavier people walk a little slower. Each
+  visitor is named `visitor-<id>` in the scene (for tests).

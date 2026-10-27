@@ -70,6 +70,15 @@ if (run("hockey")) {
   check(bad.length === 0, `mini-game intro accessibility${bad.length ? " → " + bad.map((v) => v.id).join(", ") : ""}`);
   await page.getByRole("button", { name: "سخت" }).click();
   await page.getByRole("button", { name: "شروع بازی" }).click();
+  // against the computer: the other ATOM character (boy → girl) walks in first
+  const rival = page.locator("[data-rival]");
+  await rival.waitFor();
+  check((await rival.getAttribute("data-rival")) === "girl", "rival is the girl when playing as the boy");
+  check(await page.getByText("دختر اتم آمد با شما بازی کند!").isVisible(), "rival arrival text");
+  await page.waitForTimeout(2300);
+  await page.screenshot({ path: new URL("./shots/opponent-intro.png", import.meta.url).pathname });
+  await rival.waitFor({ state: "detached", timeout: 8000 });
+  check(true, "rival intro ends by itself");
   await page.waitForFunction(() => window.__atomMiniGame && !document.body.innerText.includes("شروع!"), null, { timeout: 30000 });
   await page.waitForTimeout(2600);
   const box = await page.locator("canvas").last().boundingBox();

@@ -52,6 +52,12 @@ await page.waitForTimeout(2500);
 
 // ── on demand: nothing of the gaming center is downloaded at the start
 check(!(await sceneHas("env:gaming-center")), "gaming-center scene is not loaded at the start");
+check(
+  await page
+    .waitForFunction(() => ["visitor-street-heavy", "visitor-street-slim"].every((n) => window.__atomWorldScene?.getObjectByName(n)?.position.y < -0.5), null, { timeout: 15000 })
+    .then(() => true, () => false),
+  "a heavy and a slim passer-by walk on the sidewalk (also on low graphics)",
+);
 check(gcRequests.filter((u) => !u.includes("street-door-view")).length === 0, "no gaming-center wall art downloaded at the start");
 
 // ── walk along the sidewalk to the door under the orange sign
@@ -189,7 +195,9 @@ for (const stage of ["pickup", "dest"]) {
     const p = st === "pickup" ? s.mission.pickup : s.mission.dest;
     Object.assign(car, { x: p.x, y: p.y, speed: 0 });
   }, stage);
-  await page.waitForTimeout(300);
+  // slow software renderer: wait for the game to notice the stop, not for a fixed time
+  if (stage === "pickup") await page.waitForFunction(() => window.__atomMiniGame.mission?.stage !== "pickup", null, { timeout: 10000 }).catch(() => {});
+  else await page.waitForFunction(() => window.__atomMiniGame.deliveries >= 1, null, { timeout: 10000 }).catch(() => {});
 }
 const city = await page.evaluate(() => ({ d: window.__atomMiniGame.deliveries, m: window.__atomMiniGame.money }));
 check(city.d === 1 && city.m >= 40, `a fare is paid (${city.m})`);
@@ -204,6 +212,14 @@ if ((await ballTile.getAttribute("aria-selected")) !== "true") await ballTile.cl
 await ballTile.click();
 await page.getByRole("dialog", { name: /فوتبال اتم/ }).waitFor({ timeout: 15000 });
 await page.getByRole("button", { name: "شروع بازی" }).click();
+// playing as the girl: the boy walks in to play against her («رد کردن» skips the rest)
+const rival = page.locator("[data-rival]");
+await rival.waitFor({ timeout: 10000 });
+check((await rival.getAttribute("data-rival")) === "boy" && (await page.getByText("پسر اتم آمد با شما بازی کند!").isVisible()), "rival is the boy when playing as the girl");
+await page.waitForTimeout(2200);
+await page.screenshot({ path: `${SHOTS}/gc-14a-rival.png` });
+await page.getByRole("button", { name: "رد کردن" }).click();
+await rival.waitFor({ state: "detached", timeout: 5000 });
 await page.waitForFunction(() => window.__atomMiniGame?.players && window.__atomMiniGame.pause <= 0, null, { timeout: 20000 });
 const bx0 = await page.evaluate(() => window.__atomMiniGame.ball.x);
 await page.keyboard.down("KeyD");
