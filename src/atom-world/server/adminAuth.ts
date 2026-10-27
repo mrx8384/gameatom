@@ -1,103 +1,25 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { allow, clientIp, json, readJson, sameOrigin } from "./http";
+import { json } from "./http";
+import { adminEnabled, isPasswordAdmin, passwordLogin, passwordLogout } from "./passwordLogin";
+
+export { adminEnabled, checkPassword, COOKIE, createToken, verifyToken } from "./passwordLogin";
 
 /**
- * Login of the world editor (/atom-world/admin). One manager password, set on the server:
- *   ATOM_WORLD_ADMIN_PASSWORD   at least 10 characters; unset = the editor is switched off
- *   ATOM_WORLD_ADMIN_SECRET     optional key for the login cookie (default: derived from the password,
- *                               so changing the password signs everybody out)
- * On the main site this one file is replaced by the site's admin login (docs/INTEGRATION.md): the
- * routes only use `isAdmin` and the three `session*` handlers below.
+ * Login of the world editor in this repo: the manager password only (server/passwordLogin.ts).
+ * On the main site this one file is replaced by the site's version (site ADMIN accounts, and the same
+ * password when it is set there) — the routes only use `isAdmin` and the three `session*` handlers.
  */
-export const COOKIE = "atom_world_admin";
-const TTL_MS = 12 * 60 * 60 * 1000;
-
-function password(env = process.env) {
-  const p = env.ATOM_WORLD_ADMIN_PASSWORD ?? "";
-  return p.length >= 10 ? p : null;
-}
-
-export const adminEnabled = (env = process.env) => password(env) !== null;
-
-function secret(env = process.env) {
-  return env.ATOM_WORLD_ADMIN_SECRET || createHash("sha256").update(`atom-world-admin:${password(env)}`).digest("hex");
-}
-
-const digest = (s: string) => createHash("sha256").update(s).digest();
-
-/** Constant-time password check (both sides hashed to the same length first). */
-export function checkPassword(input: unknown, env = process.env) {
-  const p = password(env);
-  if (!p || typeof input !== "string" || input.length > 200) return false;
-  return timingSafeEqual(digest(input), digest(p));
-}
-
-const sign = (payload: string, env = process.env) => createHmac("sha256", secret(env)).update(payload).digest("base64url");
-
-export function createToken(now = Date.now(), env = process.env) {
-  const payload = `v1.${now + TTL_MS}`;
-  return `${payload}.${sign(payload, env)}`;
-}
-
-export function verifyToken(token: string | undefined | null, now = Date.now(), env = process.env) {
-  if (!token || !adminEnabled(env)) return false;
-  const m = /^(v1\.(\d{10,16}))\.([\w-]{43})$/.exec(token);
-  if (!m) return false;
-  if (Number(m[2]) < now) return false;
-  const want = Buffer.from(sign(m[1], env));
-  const got = Buffer.from(m[3]);
-  return want.length === got.length && timingSafeEqual(want, got);
-}
-
-function cookieValue(req: Request, name: string) {
-  const h = req.headers.get("cookie") ?? "";
-  for (const part of h.split(";")) {
-    const [k, ...v] = part.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-
-/** Is this request from the logged-in manager? (async: the site's version reads its session store) */
 export async function isAdmin(req: Request) {
-  return verifyToken(cookieValue(req, COOKIE));
+  return isPasswordAdmin(req);
 }
 
-function secure(req: Request) {
-  return (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "")) === "https";
-}
-
-export function sessionCookie(req: Request, token: string) {
-  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${TTL_MS / 1000}${secure(req) ? "; Secure" : ""}`;
-}
-
-export function clearCookie(req: Request) {
-  return `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure(req) ? "; Secure" : ""}`;
-}
-
-/** GET /api/atom-world/admin/session → { enabled, admin } (the site's version adds `loginUrl`). */
+/** GET /api/atom-world/admin/session → { enabled, admin, password } */
 export async function sessionGET(req: Request) {
-  return json({ enabled: adminEnabled(), admin: await isAdmin(req) });
+  return json({ enabled: adminEnabled(), admin: await isAdmin(req), password: adminEnabled() });
 }
 
-/** POST { password } → logs in (HttpOnly cookie, 12 hours). */
-export async function sessionPOST(req: Request) {
-  if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-  if (!adminEnabled()) return json({ error: "disabled" }, 503);
-  // password guessing: a few tries a minute per address
-  if (!allow(`admin-login:${clientIp(req)}`, 5)) return json({ error: "rate" }, 429);
-  const body = await readJson(req, 2048);
-  if (!body || !checkPassword(body.password)) return json({ error: "wrong-password" }, 401);
-  const res = json({ admin: true });
-  res.headers.append("set-cookie", sessionCookie(req, createToken()));
-  return res;
-}
+export const sessionPOST = passwordLogin;
 
-/** DELETE → logs out. */
 export async function sessionDELETE(req: Request) {
-  if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-  const res = json({ admin: false });
-  res.headers.append("set-cookie", clearCookie(req));
-  return res;
+  return passwordLogout(req);
 }
