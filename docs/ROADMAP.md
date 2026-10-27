@@ -214,3 +214,14 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   `session*` handlers; the session may name a `loginUrl`), the data folder follows the site's `UPLOAD_DIR`, the world
   config route is explicitly request-time, links between site and world are plain `<a>` (full page load).
 - Future updates: `scripts/sync-to-site.sh /path/to/gamenetsite`, then `pnpm check && pnpm build` there.
+
+## Phase 18 — achievements, points and discount cards ✅
+- Owner (2026-10-27): several achievements per game, one hidden; points that buy discount cards (e.g. 1000 → 10 %);
+  the manager edits everything. 26 achievements (`minigames/achievementList.ts`): at least three per game plus one
+  hidden («دستاورد مخفی» until earned), two for the whole world; each has default `points`. The tests stay pure: the
+  main site checks them again on the server against the round's stats.
+- On the main site (logged-in accounts): points per finished round (capped per day) and once per achievement, the
+  «⭐ امتیاز و جایزه» tab (balance, the club's cards, «کارت‌های من» with codes), points on the result card
+  (`minigames/rewards.ts`, `RewardsPanel.tsx`). The manager's rules and cards, the counter's code check and the online
+  checkout live on the site (gamenetsite `docs/GAME_REWARDS.md`). Without the site (`/api/game-rewards` missing) it all
+  stays off.

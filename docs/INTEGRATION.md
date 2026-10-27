@@ -41,6 +41,12 @@ or the request; `world` also calls `connection()`), and `/atom-world` is a stati
 client only. Online rooms live in the app's memory (one process); their event stream sets `X-Accel-Buffering: no`
 and pings every 20 s (nginx default read timeout is 60 s).
 
+## Site-only parts the world talks to
+
+- `/api/game-rewards` (status), `/round`, `/redeem` — points and discount cards on site accounts (gamenetsite
+  `src/features/game-rewards`, `docs/GAME_REWARDS.md`). Not in this repo: the world sees a 404 here and hides points.
+  The sync script does not touch them (`src/app/api/game-rewards` is outside `api/atom-world`).
+
 ## Optional site routes (not built yet; off by default)
 
 Each is switched on with an env variable at build time; the world works without them.
