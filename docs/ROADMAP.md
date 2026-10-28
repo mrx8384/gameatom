@@ -242,3 +242,19 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - The «🌐 آنلاین با دوست» button is always shown in two-player games (it used to be hidden when the room server did
   not answer within 5 s, e.g. in the stand-alone preview or on a slow connection). Without a server it explains why and
   offers «دوباره امتحان»; the check now waits up to 10 s.
+
+## Phase 20 — owner's bug report (2026-10-28) ✅
+- **Online rooms and editor saves were refused on the live site** («اتصال برقرار نشد» / «ذخیره انجام نشد»): behind
+  ArvanCloud → nginx the app sees `http://127.0.0.1` and `X-Forwarded-Proto: http`, so the same-site check
+  (`server/http.ts` `sameOrigin`) rejected the browser's `https://www…` Origin with 403. It now compares host names
+  only, against the Host / X-Forwarded-Host headers, the request URL and `APP_URL` (other sites are still refused).
+- **Thrown out of the building on the foot-pool field**: a jump there puts the head into the ceiling slab, and the
+  collision step "left the box through the nearest face" — out of the hall (reproduced: z −33). Ceilings and floors
+  (`slab`) no longer push sideways; a jump stops at the ceiling (`CollisionWorld.ceilingAbove`). Same for the low
+  machines room.
+- **Safety net**: environments may declare `walkable(x, z)` (hall + sidewalk/road; the machines room). A move that
+  would leave it is undone, and a player found outside goes back to the start — no more walking around the
+  building and looking inside from the side.
+- **Machines room door**: the wooden door at the back of the ground floor (🚜 sign) is a walk-through doorway to the
+  machines room; the room's door brings you back in front of it (still also in the menu).
+- Tests: `tests/e2e/bounds.mjs` (fails on the old code), unit tests for `sameOrigin`, ceilings, `walkable`, doors.
