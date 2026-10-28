@@ -258,3 +258,17 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - **Machines room door**: the wooden door at the back of the ground floor (🚜 sign) is a walk-through doorway to the
   machines room; the room's door brings you back in front of it (still also in the menu).
 - Tests: `tests/e2e/bounds.mjs` (fails on the old code), unit tests for `sameOrigin`, ceilings, `walkable`, doors.
+
+## Phase 21 — «گریم صورت» (face painting) ✅
+- Owner (2026-10-28, screenshot of the kids' carpet): add a face-painting mini-game there. New item `face-paint`
+  (white vanity, round mirror with bulbs, paint palette, brush cup, pink stool) on the kids' carpet; the manager can
+  move / hide it or add more in the editor. Prompt «🎨 گریم صورت» → info panel → mini-game `face-paint`.
+- Game (`minigames/facePaint/`): three children in a row ask for a design on a card (ستاره، قلب، پروانه، گربه،
+  رنگین‌کمان، ببر، گل — generic motifs). Paint it on the face with 9 colours, 3 brush sizes, eraser and «از نو»,
+  then «✓ تمام شد». The likeness (0–100 %) is the right colour in the right place on a 48×48 grid of the face
+  (missing paint, extra paint and wrong colours count against it); points = likeness × 10 + a time bonus from 60 %.
+  Easy: faint picture + outline on the face; normal: outline only; hard: nothing. The child reacts (😍 / 😊 / 🙂 / 😕).
+- Achievements: «اولین گریم» (40 %), «هنرمند گریم» (85 %), «بچه‌های خوشحال» (all three ≥ 65 %), hidden «استاد
+  گریم» (hard, all three ≥ 85 %). The game counts for «جهانگرد اتم» and earns points on the site like the others.
+- Tests: `tests/unit/facePaint.test.ts` (designs, likeness, round, achievements), mini-games e2e `ONLY=face`
+  (table, brush, «از نو», three faces, result). No rival walks in (the children are customers, not opponents).

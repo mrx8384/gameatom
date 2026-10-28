@@ -33,7 +33,6 @@ const place = (p, cam = {}) =>
     Object.assign(r.camera, { snap: true }, cam);
   }, [p, cam]);
 const player = () => page.evaluate(() => ({ ...window.__atomWorld.player }));
-const env = () => page.evaluate(() => window.__atomWorld.env ?? null);
 
 // ── jumping on the foot-pool field (head reaches the ceiling) keeps you on the field
 await place({ x: -2, y: 3.35, z: -11, heading: Math.PI }, { yaw: 0, pitch: 0.3, distance: 4 });

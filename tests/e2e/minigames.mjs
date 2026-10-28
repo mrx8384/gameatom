@@ -115,6 +115,56 @@ if (run("hockey")) {
   await ctx.close();
 }
 
+// ── desktop: face painting at the kids' carpet (owner request 2026-10-28)
+if (run("face")) {
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
+  await page.evaluate(() => {
+    const r = window.__atomWorld;
+    Object.assign(r.player, { x: 2.1, z: -2.2, y: 0, heading: Math.PI });
+    Object.assign(r.camera, { snap: true, yaw: 0, pitch: 0.25, distance: 3.2 });
+  });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SHOTS}/mg-face-table.png` });
+  await page.getByRole("button", { name: /گریم صورت/ }).first().click();
+  await page.getByRole("dialog", { name: /گریم صورت/ }).waitFor();
+  await page.getByRole("button", { name: /مینی‌گیم گریم صورت/ }).click();
+  const dlg = page.getByRole("dialog", { name: "گریم صورت" });
+  await dlg.waitFor();
+  check(!(await page.locator("[data-rival]").count()), "no rival walks in for face painting");
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  // after the 3-2-1: the first child's clock is running
+  await page.waitForFunction(() => window.__atomMiniGame?.customers && window.__atomMiniGame.timeLeft < 54.5, null, { timeout: 30000 });
+  // paint with the mouse: a stroke across the left cheek in yellow
+  await page.getByRole("button", { name: "زرد" }).click();
+  const box = await page.locator("canvas").last().boundingBox();
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.62);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width * (0.4 + i * 0.01), box.y + box.height * 0.62, { steps: 2 });
+  await page.mouse.up();
+  const painted = await page.evaluate(() => window.__atomMiniGame.painted.reduce((a, v) => a + (v === 3 ? 1 : 0), 0));
+  check(painted > 3, `the brush paints the face in the chosen colour (${painted} cells)`);
+  await page.getByRole("button", { name: /از نو/ }).click();
+  check(await page.evaluate(() => window.__atomMiniGame.painted.every((v) => v === 0)), "«از نو» cleans the face");
+  // the three children: an exact copy for each (test helper), then «تمام شد»
+  for (let k = 0; k < 3; k++) {
+    await page.waitForFunction((k) => window.__atomMiniGame.index === k && window.__atomMiniGame.showing <= 0, k, { timeout: 15000 });
+    await page.evaluate(() => window.__atomMiniGame.paintTarget());
+    if (k === 0) await page.screenshot({ path: `${SHOTS}/mg-face-painted.png` });
+    await page.getByRole("button", { name: /تمام شد/ }).click();
+    if (k === 0) {
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${SHOTS}/mg-face-reaction.png` });
+    }
+  }
+  await dlg.getByText("استاد گریم!").waitFor({ timeout: 20000 });
+  check(true, "three perfect faces: «استاد گریم!» result");
+  check(await dlg.getByText("۱۰۰٪ شبیه").first().isVisible(), "the result lists each child's likeness");
+  await page.screenshot({ path: `${SHOTS}/mg-face-result.png` });
+  await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
+  check(errors.length === 0, `face painting: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
 // ── desktop: excavator from the games list, keyboard
 if (run("excavator")) {
   const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
