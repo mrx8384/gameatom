@@ -51,9 +51,11 @@ const inDialog = (page) => page.evaluate(() => !!document.activeElement?.closest
   check((await page.locator("[data-reduced-motion=true]").count()) === 1, "reduced motion follows the device setting");
   const yaw0 = await page.evaluate(() => window.__atomWorld.camera.yaw);
   await page.keyboard.down("Period");
-  await page.waitForTimeout(1500);
+  // the test browser draws only a few frames a second right after loading (software WebGL): wait for the turn
+  await page.waitForFunction((y) => window.__atomWorld.camera.yaw !== y, yaw0, { timeout: 8000 }).catch(() => {});
   await page.keyboard.up("Period");
-  check((await page.evaluate(() => window.__atomWorld.camera.yaw)) !== yaw0, "keyboard turns the camera ( . )");
+  const yaw1 = await page.evaluate(() => window.__atomWorld.camera.yaw);
+  check(yaw1 !== yaw0, `keyboard turns the camera ( . ) (${yaw0.toFixed(3)} → ${yaw1.toFixed(3)})`);
 
   // menu with Esc: focus inside, Tab never leaves, Esc closes
   await page.keyboard.press("Escape");
