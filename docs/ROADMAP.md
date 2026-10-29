@@ -272,3 +272,6 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   گریم» (hard, all three ≥ 85 %). The game counts for «جهانگرد اتم» and earns points on the site like the others.
 - Tests: `tests/unit/facePaint.test.ts` (designs, likeness, round, achievements), mini-games e2e `ONLY=face`
   (table, brush, «از نو», three faces, result). No rival walks in (the children are customers, not opponents).
+- 2026-10-29 (owner, with photos): the face-painting table stands **under the stairs**, in place of the small wooden
+  desk (removed, with its collider); mirror against the right wall, the child's stool facing the kids' carpet. The two
+  grey poufs moved onto the carpet in front of it.

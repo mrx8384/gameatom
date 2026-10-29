@@ -115,13 +115,14 @@ if (run("hockey")) {
   await ctx.close();
 }
 
-// ── desktop: face painting at the kids' carpet (owner request 2026-10-28)
+// ── desktop: face painting under the stairs, by the kids' carpet (owner requests 2026-10-28 / 10-29)
 if (run("face")) {
   const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
   await page.evaluate(() => {
     const r = window.__atomWorld;
-    Object.assign(r.player, { x: 2.1, z: -2.2, y: 0, heading: Math.PI });
-    Object.assign(r.camera, { snap: true, yaw: 0, pitch: 0.25, distance: 3.2 });
+    // on the kids' carpet, facing the face-painting table under the stairs
+    Object.assign(r.player, { x: 2.85, z: -2.9, y: 0, heading: Math.PI / 2 });
+    Object.assign(r.camera, { snap: true, yaw: -Math.PI / 2 + 0.5, pitch: 0.25, distance: 3.2 });
   });
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/mg-face-table.png` });
