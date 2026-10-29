@@ -65,7 +65,11 @@ describe("environment registry", () => {
     expect(areaAt(80, 0, 0)).toBe("gc-hall");
     expect(areaAt(84, 0, -2)).toBe("gc-hall"); // no room behind the arch (owner)
     expect(areaAt(77, 0, -9)).toBe("gc-train");
-    expect(areaAt(83.2, 1, -10)).toBe("gc-stairs");
+    expect(areaAt(88, 1, 5.6)).toBe("gc-stairs"); // the stairs leave the hall through the east wall, by station 5
+    // the stair door is next to station 5 (owner's map, 2026-10-29)
+    const s5 = stations.find((i) => i.id === "gc-station-5")!;
+    const door = resolveSpawn({ env: "gaming-center" })!;
+    expect(Math.hypot(door.x - s5.position[0], door.z - s5.position[2])).toBeLessThan(2.5);
     expect(gc.mapPlan?.shapes.length).toBeGreaterThan(10);
   });
 

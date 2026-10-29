@@ -285,3 +285,11 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   other). The hall's bounds end at the outer face of its back wall; `walkable` lets the doorway through, and a move
   is checked against the walkable area of the environment it ends in.
 - Tests: unit (doorway walkable, no zone portals, bounds), `tests/e2e/bounds.mjs` (walk in, HUD, jump, walk out).
+
+## Phase 23 — gaming-center stairs next to station 5 ✅
+- Owner (2026-10-29, on the map): move the stair corridor from the street to the bottom right, next to station 5.
+  The stairs keep their shape (14 steps, WELCOME paddle, street door, open stair door) but are built in their own
+  frame and turned into place (`STAIR_FRAME`, `fromStairFrame` in `gaming-center/layout.ts`): the stair door is now
+  in the east wall by station 5 and the corridor runs east, up to the street door. The north wall by the counter is
+  closed. Spawns, the street-door portal, area «راه‌پلهٔ گیم‌نت», colliders and the map all follow the frame.
+- Tests: unit (area, door next to station 5), gaming-center e2e (down the stairs into the hall by station 5, back out).

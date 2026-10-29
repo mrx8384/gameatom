@@ -78,13 +78,13 @@ check(!(await page.getByRole("button", { name: "شروع ماجراجویی" }).
 await page.waitForTimeout(3000);
 await page.screenshot({ path: `${SHOTS}/gc-02-stairs-top.png` });
 
-// ── walk down the 14 steps and through the stair door
-await page.evaluate(() => Object.assign(window.__atomWorld.camera, { yaw: Math.PI, pitch: 0.2, distance: 3.2, snap: true }));
+// ── walk down the 14 steps (westwards) and through the stair door in the east wall, next to station 5
+await page.evaluate(() => Object.assign(window.__atomWorld.camera, { yaw: Math.PI / 2, pitch: 0.2, distance: 3.2, snap: true }));
 await page.keyboard.down("KeyW");
-const down = await page.waitForFunction(() => window.__atomWorld.player.z > -5.5 && window.__atomWorld.player.y < 0.05, null, { timeout: 120000 }).then(() => true, () => false);
+const down = await page.waitForFunction(() => window.__atomWorld.player.x < 84.4 && window.__atomWorld.player.y < 0.05, null, { timeout: 120000 }).then(() => true, () => false);
 await page.keyboard.up("KeyW");
 const bottom = await player();
-check(down, `walked down the stairs into the hall (y ${bottom.y.toFixed(2)}, z ${bottom.z.toFixed(2)})`);
+check(down && bottom.z > 4.6 && bottom.z < 7, `walked down the stairs into the hall by station 5 (x ${bottom.x.toFixed(2)}, y ${bottom.y.toFixed(2)}, z ${bottom.z.toFixed(2)})`);
 check(await hud("🎮 گیم‌نت"), "HUD shows «🎮 گیم‌نت»");
 // the 3D models of the stations stand where their interaction points are (not only the data)
 const modelAt = await page.evaluate(() => {
@@ -96,7 +96,7 @@ const modelAt = await page.evaluate(() => {
 });
 check(modelAt && Math.abs(modelAt[0] - 82.6) < 0.01 && Math.abs(modelAt[1] - 6.55) < 0.01, `station 5's model stands at its place (${modelAt?.map((v) => v.toFixed(2)).join(", ")})`);
 // just inside the stair door, looking into the hall: the counter is on the right (owner)
-await place({ x: 83.2, z: -6.2, y: 0, heading: 0 }, { yaw: Math.PI, pitch: 0.2, distance: 3.4 });
+await place({ x: 83.6, z: 5.6, y: 0, heading: -Math.PI / 2 }, { yaw: Math.PI / 2, pitch: 0.2, distance: 3.4 });
 await page.waitForTimeout(4000);
 await page.screenshot({ path: `${SHOTS}/gc-02b-enter-hall.png` });
 
@@ -269,7 +269,7 @@ await dialog.getByRole("button", { name: "بستن" }).click();
 await page.waitForTimeout(500);
 
 // ── back up: walk into the street door at the top of the stairs
-await place({ x: 83.2, z: -14.3, y: 2.52, heading: Math.PI }, { yaw: 0, pitch: 0.2, distance: 2.5 });
+await place({ x: 92.3, z: 5.6, y: 2.52, heading: Math.PI / 2 }, { yaw: -Math.PI / 2, pitch: 0.2, distance: 2.5 });
 await page.keyboard.down("KeyW");
 const out = await page.waitForFunction(() => window.__atomWorld.player.x < 20, null, { timeout: 30000 }).then(() => true, () => false);
 await page.keyboard.up("KeyW");
