@@ -59,36 +59,35 @@ await page.keyboard.up("KeyW");
 p = await player();
 check(p.x < 12, `the end of the sidewalk stops the player (x ${p.x.toFixed(2)})`);
 
-// ── the wooden door at the back of the ground floor leads to the machines room
-await place({ x: 1.6, y: 0, z: -11.2, heading: Math.PI }, { yaw: 0, pitch: 0.25, distance: 3.5 });
-await page.waitForTimeout(700);
-await page.screenshot({ path: `${SHOTS}/bounds-2-zone-door.png` });
-check(await page.getByText("ورود به ماشین‌آلات راه‌سازی").first().isVisible(), "prompt «ورود به ماشین‌آلات راه‌سازی» at the back door");
+// ── the machines room is right behind the hall: walk straight through the open doorway in the back wall
+await place({ x: 1.6, y: 0, z: -11.2, heading: Math.PI }, { yaw: 0, pitch: 0.2, distance: 3.5 });
+await page.waitForTimeout(900);
+await page.screenshot({ path: `${SHOTS}/bounds-2-doorway.png` });
 await page.keyboard.down("KeyW");
-const inZone = await page.waitForFunction(() => window.__atomWorld.player.x > 30, null, { timeout: 15000 }).then(() => true, () => false);
+const inZone = await page.waitForFunction(() => window.__atomWorld.player.z < -14.6, null, { timeout: 20000 }).then(() => true, () => false);
 await page.keyboard.up("KeyW");
-check(inZone, "walking into the back door goes to the machines room");
-await page.waitForTimeout(1500);
+p = await player();
+check(inZone && Math.abs(p.x - 1.6) < 0.8 && p.y < 0.1, `walking through the back doorway enters the machines room (x ${p.x.toFixed(2)}, z ${p.z.toFixed(2)})`);
+await page.waitForFunction(() => document.body.innerText.includes("ماشین‌آلات راه‌سازی"), null, { timeout: 5000 }).catch(() => {});
+check(await page.getByText("ماشین‌آلات راه‌سازی").first().isVisible(), "the HUD names the machines room");
+await page.evaluate(() => Object.assign(window.__atomWorld.camera, { snap: true, yaw: Math.PI, pitch: 0.15, distance: 3 }));
+await page.waitForTimeout(900);
 await page.screenshot({ path: `${SHOTS}/bounds-3-zone.png` });
 // jumping in the low room keeps you inside
 await page.keyboard.press("Space");
 await page.waitForTimeout(1300);
 p = await player();
-check(p.x > 37.8 && p.x < 44.2 && p.z > -3 && p.z < 4.2, `a jump in the machines room stays inside (x ${p.x.toFixed(2)}, z ${p.z.toFixed(2)})`);
-// and its door leads back next to the hall's back door
-await page.evaluate(() => {
-  const r = window.__atomWorld;
-  Object.assign(r.player, { x: 43.4, z: 2.6, heading: 0, vy: 0 });
-  Object.assign(r.camera, { snap: true, yaw: Math.PI }); // W walks the way the camera looks: towards the door
-});
-await page.waitForTimeout(400);
+check(p.z < -13.3 && p.z > -20.5 && p.x > -4 && p.x < 2.4, `a jump in the machines room stays inside (x ${p.x.toFixed(2)}, z ${p.z.toFixed(2)})`);
+// and back out the same way (W walks the way the camera looks)
 await page.keyboard.down("KeyW");
-const back = await page.waitForFunction(() => window.__atomWorld.player.x < 10, null, { timeout: 15000 }).then(() => true, () => false);
+const back = await page.waitForFunction(() => window.__atomWorld.player.z > -11.5, null, { timeout: 20000 }).then(() => true, () => false);
 await page.keyboard.up("KeyW");
 p = await player();
-check(back && Math.abs(p.x - 1.6) < 1 && p.z < -10, `the room's door leads back to the hall's back door (x ${p.x.toFixed(2)}, z ${p.z.toFixed(2)})`);
-await page.waitForTimeout(1500);
+check(back && Math.abs(p.x - 1.6) < 1, `walking back through the doorway returns to the hall (x ${p.x.toFixed(2)}, z ${p.z.toFixed(2)})`);
+// outside the machines room's walls (beside it, behind the hall): brought back into the room
+await place({ x: 3.0, y: 0, z: -15, heading: 0 });
+await page.waitForTimeout(800);
 p = await player();
-check(p.x < 10, "no bounce back into the machines room");
+check(p.x < 2.4 && p.z < -13.3 && p.z > -20.5, `a player outside the machines room is brought back into it (x ${p.x.toFixed(2)}, z ${p.z.toFixed(2)})`);
 check(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);
 await browser.close();

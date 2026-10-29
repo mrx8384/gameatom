@@ -275,3 +275,13 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - 2026-10-29 (owner, with photos): the face-painting table stands **under the stairs**, in place of the small wooden
   desk (removed, with its collider); mirror against the right wall, the child's stool facing the kids' carpet. The two
   grey poufs moved onto the carpet in front of it.
+
+## Phase 22 — the machines room behind the hall (no door) ✅
+- Owner (2026-10-29, screenshot of the back door): «این در هم وردار که به صورت مستقیم بشه رفت داخل بخش ماشین آلات».
+  The construction-machines room now stands right behind the hall's back wall (`ZONE_ORIGIN` −1.8 / −17.5: its
+  front wall is the hall's back wall) and the door is an open doorway (`BACK_OPENING`, 1.4 × 2.3 m, sign above on both
+  sides). No portal or travel: you walk in and out; the environment changes by position.
+- `EnvironmentDef.neighbours`: environments joined by an open doorway are drawn together (each is visible from the
+  other). The hall's bounds end at the outer face of its back wall; `walkable` lets the doorway through, and a move
+  is checked against the walkable area of the environment it ends in.
+- Tests: unit (doorway walkable, no zone portals, bounds), `tests/e2e/bounds.mjs` (walk in, HUD, jump, walk out).
