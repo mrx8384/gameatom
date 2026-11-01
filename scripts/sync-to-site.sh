@@ -16,7 +16,8 @@ rm -rf "$SITE/src/atom-world" "$SITE/src/app/api/atom-world" "$SITE/public/atom-
 mkdir -p "$SITE/src/app/atom-world/admin" "$SITE/tests/unit/atom-world"
 cp -a src/atom-world "$SITE/src/"
 cp "$keep" "$SITE/src/atom-world/server/adminAuth.ts" && rm -f "$keep"
-cp src/app/atom-world/page.tsx "$SITE/src/app/atom-world/page.tsx"
+# the site owns its /atom-world page (SEO metadata, show/hide switch): copied only when it does not exist yet
+[[ -f "$SITE/src/app/atom-world/page.tsx" ]] || cp src/app/atom-world/page.tsx "$SITE/src/app/atom-world/page.tsx"
 cp src/app/atom-world/admin/page.tsx "$SITE/src/app/atom-world/admin/page.tsx"
 cp -a src/app/api/atom-world "$SITE/src/app/api/"
 cp -a public/atom-world "$SITE/public/"

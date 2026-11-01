@@ -293,3 +293,13 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
   in the east wall by station 5 and the corridor runs east, up to the street door. The north wall by the counter is
   closed. Spawns, the street-door portal, area «راه‌پلهٔ گیم‌نت», colliders and the map all follow the frame.
 - Tests: unit (area, door next to station 5), gaming-center e2e (down the stairs into the hall by station 5, back out).
+
+## Phase 24 — rewards against cheating ✅
+- Owner (2026-11-01): visitors without an account must not be able to abuse the rewards; play each game once.
+  `minigames/rewards.ts`: `guestRoundsPerGame` from the site (default 1, set by the manager), counted per game on the
+  device; the intro / result card then shows «ورود / ثبت‌نام». Logged-in rounds get a one-time token from the site
+  when play begins (`startRound`) and are reported with it; the site times the round and checks the numbers
+  (gamenetsite `docs/GAME_REWARDS.md`). Without the site (preview) nothing changes.
+- `scripts/sync-to-site.sh` no longer overwrites the site's own `/atom-world` page (it has the site's SEO metadata and
+  show/hide switch).
+- Tests: `tests/unit/guestRounds.test.ts`, `tests/e2e/rewards-anticheat.mjs` (against the site; LOGIN / PASSWORD).
