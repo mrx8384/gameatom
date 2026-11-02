@@ -221,9 +221,14 @@ await page.screenshot({ path: `${SHOTS}/gc-14a-rival.png` });
 await page.getByRole("button", { name: "رد کردن" }).click();
 await rival.waitFor({ state: "detached", timeout: 5000 });
 await page.waitForFunction(() => window.__atomMiniGame?.players && window.__atomMiniGame.pause <= 0, null, { timeout: 20000 });
+check(
+  await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] canvas')].some((c) => !!c.getContext("webgl2"))),
+  "Atom football is drawn in 3D (WebGL)",
+);
 const bx0 = await page.evaluate(() => window.__atomMiniGame.ball.x);
 await page.keyboard.down("KeyD");
-await page.waitForTimeout(900);
+// the test browser's software WebGL is slow (the game clamps long frames): wait for the distance, not a time
+await page.waitForFunction((x0) => window.__atomMiniGame.ball.x > x0 + 2.5, bx0, { timeout: 15000 }).catch(() => {});
 await page.keyboard.up("KeyD");
 const ball1 = await page.evaluate(() => ({ x: window.__atomMiniGame.ball.x, mine: window.__atomMiniGame.ball.owner === window.__atomMiniGame.controlled }));
 check(ball1.x > bx0 + 2, `D dribbles the ball towards the right goal (${(ball1.x - bx0).toFixed(1)} m)`);

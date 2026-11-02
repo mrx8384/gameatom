@@ -303,3 +303,20 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - `scripts/sync-to-site.sh` no longer overwrites the site's own `/atom-world` page (it has the site's SEO metadata and
   show/hide switch).
 - Tests: `tests/unit/guestRounds.test.ts`, `tests/e2e/rewards-anticheat.mjs` (against the site; LOGIN / PASSWORD).
+
+## Phase 25 — «فوتبال اتم» in 3D ✅
+- Owner (2026-11-02): «بازی فوتبال اتم رو کیفیت ببریم بالا تر یعنی بازی از دو بعدی به سه بعدی تبدیل کنیم». The rules
+  (`football/engine.ts`, its tests and the achievements) are unchanged; only the picture is new
+  (`football/FootballScene.tsx`, `football/football3d.ts`), like Atom City.
+- A floodlit futsal court: striped grass with the old lines and «ATOM» in the centre circle, boards with the club's
+  adverts (open in front of the goal mouths, where the rules let the ball through), goals with white posts and nets,
+  a stand with supporters (not on «کم»), a score screen with the time, floodlight towers.
+- The six players are the club's toon figures in football kits (`CharacterLook.kit`: short sleeves, shorts, socks;
+  ATOM green / black, rival pink / white, keepers yellow and blue), shirt numbers on the back, colours baked for few
+  draw calls (`characters/bakeColors.ts`, shared with the visitors). Animated from the rules' state: run / jog /
+  idle, a right-foot kick on every kick, the keeper's stance and the ball held at the chest, arms up after a goal.
+- The ball rolls at the carrier's feet and spins with its speed. The user's player has a ring, a direction wedge
+  and a green marker; an overlay keeps the messages and a small map.
+- Camera: from the side like TV on wide screens (it slides along the touchline and tilts with the ball); on tall
+  phone screens from behind ATOM's attack, and the joystick turns with it (up = towards the rival goal).
+- Tests: `tests/unit/bodyBuilds.test.ts` (kits), gaming-center e2e (drawn in WebGL, dribble, goal).
