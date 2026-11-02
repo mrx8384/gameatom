@@ -320,3 +320,6 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - Camera: from the side like TV on wide screens (it slides along the touchline and tilts with the ball); on tall
   phone screens from behind ATOM's attack, and the joystick turns with it (up = towards the rival goal).
 - Tests: `tests/unit/bodyBuilds.test.ts` (kits), gaming-center e2e (drawn in WebGL, dribble, goal).
+- 2026-11-02 (owner, phone screenshots of the stair doorway): the framed Paris painting hung over the new stair door
+  (its spot from photo 04, on the dark wall). It now hangs on the wood planks right of the counter, where the old
+  stair door was (`PAINTING` in `gaming-center/layout.ts`); the doorway is clear from both sides.
