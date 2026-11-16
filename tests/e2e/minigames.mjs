@@ -132,6 +132,8 @@ if (run("seated")) {
   await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height * 0.8);
   await page.waitForFunction(() => window.__atomMiniGame.me.x > 0.08, null, { timeout: 8000 }).catch(() => {});
   check(await page.evaluate(() => window.__atomMiniGame.me.x > 0.08), "the foot slides after the mouse");
+  // let the foot arrive under the mouse before the kick test
+  await page.waitForFunction(() => Math.abs(window.__atomMiniGame.me.vx) < 0.01 && window.__atomMiniGame.me.x > 0.08, null, { timeout: 8000 }).catch(() => {});
   // a click kicks: put the ball in front of the foot (test), kick it up the lane
   const hits0 = await page.evaluate(() => {
     const s = window.__atomMiniGame;
