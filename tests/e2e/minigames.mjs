@@ -115,6 +115,55 @@ if (run("hockey")) {
   await ctx.close();
 }
 
+// ── desktop: seated football on the FOOTBALLS table, upper floor (owner request 2026-11-15)
+if (run("seated")) {
+  const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });
+  await openFromList(page, "FOOTBALLS");
+  const dlg = page.getByRole("dialog", { name: "فوتبال نشسته" });
+  await dlg.waitFor();
+  await page.getByRole("button", { name: "آسان" }).click();
+  await page.getByRole("button", { name: "شروع بازی" }).click();
+  // against the computer: the rival walks in first
+  await page.locator("[data-rival]").waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: "رد کردن" }).click();
+  await page.waitForFunction(() => window.__atomMiniGame?.me && window.__atomMiniGame.pause <= 0, null, { timeout: 30000 });
+  const box = await page.locator("canvas").last().boundingBox();
+  // the foot follows the mouse across the lane
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height * 0.8);
+  await page.waitForFunction(() => window.__atomMiniGame.me.x > 0.08, null, { timeout: 8000 }).catch(() => {});
+  check(await page.evaluate(() => window.__atomMiniGame.me.x > 0.08), "the foot slides after the mouse");
+  // a click kicks: put the ball in front of the foot (test), kick it up the lane
+  const hits0 = await page.evaluate(() => {
+    const s = window.__atomMiniGame;
+    s.pause = 0; // in case a goal was just scored: no serve pause
+    Object.assign(s.ball, { x: s.me.x, y: s.me.y - 0.16, vx: 0, vy: 0 });
+    return s.events.hits;
+  });
+  await page.mouse.down();
+  await page.mouse.up();
+  // the ball is fast and bounces back within a moment: check the hit itself, not the speed later
+  const kicked = await page.waitForFunction((h) => window.__atomMiniGame.kicks >= 1 && window.__atomMiniGame.events.hits > h, hits0, { timeout: 5000 }).then(() => true, () => false);
+  check(kicked, "a click kicks the ball up the lane");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${SHOTS}/mg-seated-play.png` });
+  // win the match (test: score 4, ball rolling into the far goal)
+  await page.evaluate(() => {
+    const s = window.__atomMiniGame;
+    s.score.player = 4;
+    s.pause = 0;
+    s.ai.x = s.aiTarget = 0.38;
+    s.aiThink = 99;
+    Object.assign(s.ball, { x: -0.05, y: -0.72, vx: 0, vy: -1.5 });
+  });
+  await dlg.getByText("بردید! قهرمان میز FOOTBALLS 🏆").waitFor({ timeout: 20000 });
+  check(true, "five goals win the match");
+  check(await dlg.getByText("اولین برد فوتبال نشسته").isVisible(), "the first-win achievement shows on the result card");
+  await page.screenshot({ path: `${SHOTS}/mg-seated-result.png` });
+  await page.getByRole("button", { name: "بازگشت به دنیای اتم" }).click();
+  check(errors.length === 0, `seated football: no page errors${errors.length ? " → " + errors[0] : ""}`);
+  await ctx.close();
+}
+
 // ── desktop: face painting under the stairs, by the kids' carpet (owner requests 2026-10-28 / 10-29)
 if (run("face")) {
   const { ctx, page, errors } = await open({ viewport: { width: 1280, height: 720 } });

@@ -323,3 +323,15 @@ Optional later: a sculpted artist model following `docs/CHARACTER_MODEL_BRIEF.md
 - 2026-11-02 (owner, phone screenshots of the stair doorway): the framed Paris painting hung over the new stair door
   (its spot from photo 04, on the dark wall). It now hangs on the wood planks right of the counter, where the old
   stair door was (`PAINTING` in `gaming-center/layout.ts`); the doorway is clear from both sides.
+
+## Phase 26 — «فوتبال نشسته» on the FOOTBALLS table ✅
+- Owner (2026-11-15, screenshot of the FOOTBALLS info panel): «برای این هم یه مینی گیم اوکی کن، بازی فوتبال نشسته است».
+  The FOOTBALLS tables (upper floor) now open the mini-game `seated-football` (`minigames/seatedFootball/`).
+- Seen from above: the red caged lane, you seated at the near end and the rival ATOM character at the far end
+  (walks in first, like the other games against the computer). Slide your foot under the ball (mouse / finger /
+  ← →) and kick (click / tap / Space); first to 5 goals. A ball that gets past a foot rolls on into that goal; the
+  lane is slightly domed so the ball never stops out of reach; every hit in a rally makes the ball a little faster,
+  so a match takes about a minute. Three levels (the computer's foot speed, aim and timing).
+- Achievements: «اولین برد فوتبال نشسته», «پای سخت‌کوش» (hard), «قفس بسته» (no goal conceded), hidden «پای طلایی».
+- Tests: `tests/unit/seatedFootball.test.ts` (matches always end, no stuck ball, missed ball = goal, levels ordered,
+  kick), mini-games e2e `ONLY=seated`.
